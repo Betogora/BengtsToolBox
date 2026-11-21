@@ -22,7 +22,6 @@ export async function updateRealtimeValue<T>(database: Database, path: string, u
   try { await ensureAnonymousUser() } catch (error) {
     throw createSyncError(error, 'auth', 'save')
   }
-  // Do not enqueue a press or a round change while disconnected.
   if ((typeof navigator !== 'undefined' && navigator.onLine === false) || !(await isRealtimeConnected(database))) {
     throw Object.assign(new Error('Realtime Database ist offline.'), { code: 'network-unavailable' })
   }

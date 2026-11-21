@@ -164,7 +164,6 @@ export function ColorPicker({
           )}
           disabled={disabled}
         >
-          {/* Runder Farbpunkt mit Ring; die Fläche bleibt der Farbe vorbehalten. */}
           <span
             aria-hidden="true"
             className={cn(
@@ -260,7 +259,6 @@ export function ColorPicker({
             }}
           />
         </div>
-        {/* Schnellwahl unter dem Farbrad; die gewählte Farbe trägt einen Ring. */}
         <div
           role="radiogroup"
           aria-label={t('common.colorPicker.presetsAria')}

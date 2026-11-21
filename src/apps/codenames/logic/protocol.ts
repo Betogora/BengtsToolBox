@@ -1,5 +1,3 @@
-// Vertrag zwischen App und KI-Proxy. Der Browser kennt nur den versiegelten Spielstand (`game`)
-// und die öffentliche Sicht. Der OpenRouter-Schlüssel liegt ausschließlich in der Vercel-Umgebung.
 import type { RevealKind } from './engine'
 import type { CardColor, Team } from './types'
 import type { PublicView } from './view'
@@ -38,7 +36,6 @@ export type RevealResponse = GameResponse & {
 
 export type HintResponse = GameResponse & { source: string; attempts: number; durationMs: number }
 
-/** Ob in der Vercel-Umgebung ein OpenRouter-Schlüssel hinterlegt ist; der Schlüssel selbst nie. */
 export type StatusResponse = { aiConfigured: boolean }
 
 export type ProxyErrorCode =

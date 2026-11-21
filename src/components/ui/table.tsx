@@ -11,7 +11,6 @@ function Table({
     <div
       data-slot="table-container"
       tabIndex={0}
-      // Ein Rahmen pro Ebene: Tabellen stehen in ihrer Karte ohne eigenen Kasten.
       className={cn('w-full min-w-0 overflow-x-auto', containerClassName)}
     >
       <table

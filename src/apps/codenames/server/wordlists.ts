@@ -1,6 +1,3 @@
-// Codenames-Wortlisten, eine Zeile pro Begriff (großer Anfangsbuchstabe).
-// Original: 400 Begriffe der deutschen Grundausgabe. Duett: 399 Begriffe der deutschen Duett-Ausgabe
-// (Speicher-Dublette entfernt, Suppe, Lunge, Maß und Großvater korrigiert). Keine Überschneidung.
 export const WORDLIST_TEXTS = {
   original: `Abgabe
 Absatz

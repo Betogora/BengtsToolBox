@@ -31,7 +31,6 @@ export function VotingArchiveCard({
 
   return (
     <div className="py-2 first:pt-0 last:pb-0" data-voting-archive={round.title}>
-      {/* Die ganze Kopfzeile klappt auf; Name und Löschen liegen als eigene Ziele darüber. */}
       <div className="relative flex items-center gap-1">
         <button
           type="button"

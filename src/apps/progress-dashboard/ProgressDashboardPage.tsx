@@ -203,20 +203,16 @@ export function ProgressDashboardPage() {
   const totalScore = playerScores.reduce((sum, entry) => sum + entry.score, 0)
   const unitLabel = activeDataset.unit.trim()
   const [isActiveDatasetOpen, setIsActiveDatasetOpen] = useState(false)
-  // Der Pfeil dreht sofort; die teure Tabelle folgt unterbrechbar im Hintergrund.
   const isActiveDatasetContentOpen = useDeferredValue(isActiveDatasetOpen)
   const [isPlayerSetupOpen, setIsPlayerSetupOpen] = useState(false)
-  // Der Schlüssel setzt den Dialog bei jedem Öffnen auf den Ausgangszustand zurück.
   const [entry, setEntry] = useState({ key: 0, open: false })
   const appTitle = t('app.progressDashboard.title')
   const rankedPlayerScores = rankPlayerScores(playerScores)
-  // Sortiert alle Ereignisse; nur bei neuen Daten, nicht bei jedem Aufklappen neu berechnen.
   const standings = useMemo(
     () => getPlayerStandings(playerScores, activeDataset.events),
     [activeDataset.events, playerScores],
   )
   const tooltipText = useProgressTooltipText()
-  // Ohne Punkte führt niemand.
   const shownLeader = leader && leader.score > 0 ? leader : undefined
   const leaderStanding = shownLeader && standings.get(shownLeader.player.id)
 
@@ -233,7 +229,6 @@ export function ProgressDashboardPage() {
     }
 
     toast.success(t('progress.savedDelta', { delta: `+${formatNumber(amount)}` }))
-    // Das zuletzt gewählte Getränk wird beim nächsten Eintrag vorgeschlagen.
     if (icon !== player.defaultEventIcon) {
       void updatePlayerDefaultEventIcon(player.id, icon)
     }
@@ -262,7 +257,6 @@ export function ProgressDashboardPage() {
             title={leaderStanding ? tooltipText.standing(leaderStanding) : ''}
             description={leaderStanding && tooltipText.lastEvent(leaderStanding)}
           >
-            {/* Führung als Status-Text im Kopf, nicht als Button-Attrappe. */}
             <span data-progress-leader className="inline-flex min-w-0 items-center gap-1.5">
               <Trophy aria-hidden="true" className="size-3.5 shrink-0" />
               {shownLeader ? (
@@ -315,7 +309,6 @@ export function ProgressDashboardPage() {
       )}
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8">
-        {/* Auf schmalen Ansichten bleibt das Diagramm angeheftet, solange die Rangliste läuft. */}
         <div className="sticky top-(--shell-offset) z-10 -mx-4 border-b bg-background px-4 pb-2 transition-[top] duration-200 motion-reduce:transition-none sm:-mx-6 sm:px-6 lg:top-[calc(var(--shell-offset)+1rem)] lg:mx-0 lg:border-0 lg:px-0 lg:pb-0">
           <DashboardProgressChart
             className="h-[250px] md:h-[400px] lg:h-[540px]"
@@ -501,7 +494,6 @@ export function ProgressDashboardPage() {
         </CardContent>
       </Card>
 
-      {/* Mobil und auf dem Tablet sitzt der zentrale Eintragen-Knopf am unteren Rand. */}
       <BottomActionBar className="lg:hidden">{entryButton()}</BottomActionBar>
 
       <ProgressEntryDialog

@@ -35,7 +35,6 @@ import { useI18n } from '@/lib/i18n'
 
 export function RankingBars({ standings }: { standings: ScoreboardStanding[] }) {
   const { formatNumber } = useI18n()
-  // Negative Stände reichen wie bisher von der Nulllinie nach links.
   const minScore = Math.min(0, ...standings.map((standing) => standing.score))
   const maxScore = Math.max(0, ...standings.map((standing) => standing.score))
   const range = Math.max(1, maxScore - minScore)
@@ -456,7 +455,6 @@ export function AddCard({
   onClick: () => void | Promise<unknown>
 }) {
   return (
-    // Eine gestrichelte Kachel ist selbst die Aktion; kein Button-Kasten in einer Karte.
     <button
       type="button"
       className="type-action flex h-full min-h-24 w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border-strong text-muted-foreground transition-colors outline-none hover:border-primary hover:bg-primary-soft hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50"

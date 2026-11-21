@@ -46,12 +46,10 @@ export function EfficiencyCard({ plots }: { plots: EfficiencyPlot[] }) {
   const { formatDateTime, t } = useI18n()
   const populated = plots.filter((plot) => plot.points.length > 0)
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
-  // Every plot stays selectable; without sessions it is simply empty.
   const plot =
     plots.find((candidate) => candidate.key === selectedKey) ??
     populated[0] ??
     plots[0]
-  // Hovering re-renders the card; the series only follow the selected plot.
   const data = useMemo(
     () =>
       plot

@@ -3,7 +3,6 @@ import { createContext, useContext, type ReactNode } from 'react'
 const canvasViewBox = '0 0 360 160'
 const IllustrationViewBox = createContext(canvasViewBox)
 
-// Nur Design-Tokens, damit die Motive dem dunklen Farbschema vollständig folgen.
 const primary = 'var(--brand-primary)'
 const secondary = 'var(--brand-secondary)'
 const accent = 'var(--brand-accent)'
@@ -11,7 +10,6 @@ const surface = 'var(--brand-surface)'
 const ink = 'var(--brand-ink)'
 const card = 'var(--card)'
 
-// Konturstil: kräftige Umrisslinie, feine Innenzeichnung.
 const outline = { stroke: primary, strokeWidth: 3.5 }
 const fineLine = { stroke: primary, strokeWidth: 2, fill: 'none' }
 
@@ -20,7 +18,6 @@ const sparkle = 'M0-6L1.5-1.5L6 0L1.5 1.5L0 6L-1.5 1.5L-6 0L-1.5-1.5Z'
 const illustrationFontFamily = 'Manrope Variable, Manrope, ui-sans-serif, system-ui'
 const illustrationFontWeight = '750'
 
-// Frames only the drawn motif on the right of the 360 x 160 canvas.
 const framedIllustrationViewBox = '146 -2 214 164'
 
 function SvgShell({ children }: { children: ReactNode }) {
@@ -43,14 +40,12 @@ function SvgShell({ children }: { children: ReactNode }) {
   )
 }
 
-/** Punkt auf einem Kreis; 0 Grad liegt oben, positive Winkel laufen im Uhrzeigersinn. */
 function polar(cx: number, cy: number, r: number, degrees: number) {
   const angle = (degrees * Math.PI) / 180
   const round = (value: number) => Math.round(value * 100) / 100
   return [round(cx + r * Math.sin(angle)), round(cy - r * Math.cos(angle))] as const
 }
 
-// Piktogramme für Schwimmen, Rad und Laufen; Farbe über `color` der umgebenden Gruppe.
 function Swimmer() {
   return (
     <>
@@ -188,7 +183,6 @@ function TriathlonIllustration() {
       <circle cx="34" cy="118" r="23" fill={card} {...outline} />
       <circle cx="86" cy="90" r="23" fill={card} {...outline} />
       <circle cx="138" cy="62" r="23" fill={card} {...outline} />
-      {/* Fortschritt je Disziplin: 75, 55 und 25 Prozent. */}
       <g stroke={accent} strokeWidth="5.5" fill="none">
         <path d="M34 95A23 23 0 1 1 11 118" />
         <path d="M86 67A23 23 0 1 1 78.89 111.87" />
@@ -298,11 +292,9 @@ function CostumeContestIllustration() {
       <circle cx="95.8" cy="83" r="1.7" fill={card} />
       <circle cx="119.8" cy="83" r="1.7" fill={card} />
       <path d="M99 103Q106 110 113 103" stroke={primary} strokeWidth="3" fill="none" />
-      {/* Hexenhut */}
       <path d="M84 54Q100 30 116 10Q128 30 134 48Z" fill={primary} {...outline} />
       <path d="M90 45Q110 39 131 40" stroke={accent} strokeWidth="6" fill="none" />
       <path d="M62 60Q104 38 150 50Q108 64 62 60Z" fill={primary} {...outline} />
-      {/* Siegerrosette */}
       <path d="M149 128L146 150L154 144L159 134Z" fill={accent} {...outline} />
       <path d="M169 128L172 150L164 144L159 134Z" fill={accent} {...outline} />
       <circle cx="159" cy="118" r="16" fill={accent} {...outline} />
@@ -433,7 +425,6 @@ function NextQuestionIllustration() {
 }
 
 function EveningScoreIllustration() {
-  // Abendstand zweier Personen als Ring aus einzelnen Punkten (5 zu 3) mit Mond in der Mitte.
   return (
     <SvgShell>
       <circle cx="97" cy="91" r="52" fill="none" stroke={secondary} strokeWidth="14" />
@@ -470,7 +461,6 @@ function EveningScoreIllustration() {
 }
 
 function CodenamesIllustration() {
-  // Agent mit Hut und Sonnenbrille, daneben die Schlüsselkarte des Geheimdienstchefs.
   const keyCard = [
     [primary, accent, secondary],
     [secondary, ink, primary],

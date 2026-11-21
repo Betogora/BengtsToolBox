@@ -1,5 +1,3 @@
-// Schnellwahl als Regenbogen über zwei Zeilen: Jede Spalte ist ein Farbton,
-// oben kräftig und darunter dieselbe Farbe aufgehellt.
 export const colorPickerPresets = [
   '#E5484D',
   '#F28C28',

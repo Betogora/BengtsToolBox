@@ -216,7 +216,6 @@ export function VotingPage() {
   } = voting
   const [isAdmin, setIsAdmin] = useState(() => isAdminUnlocked(unlockKey))
   const [isPeeking, setIsPeeking] = useState(false)
-  // Der Schlüssel setzt den Dialog bei jedem Öffnen auf den Ausgangszustand zurück.
   const [entry, setEntry] = useState({ key: 0, open: false, step: 'identity' as 'identity' | 'vote' })
   const autoOpened = useRef(false)
   const appTitle = t('app.voting.title')
@@ -227,7 +226,6 @@ export function VotingPage() {
   const openEntry = (step: 'identity' | 'vote') =>
     setEntry((current) => ({ key: current.key + 1, open: true, step }))
 
-  // Neue Geräte landen direkt in der Eintragung, solange die Abstimmung läuft.
   useEffect(() => {
     if (autoOpened.current || isLoading || isAdmin || !isOpen || me) return
     autoOpened.current = true
@@ -303,7 +301,6 @@ export function VotingPage() {
         }
         actions={
           <>
-            {/* Presenter und Schloss ab sm in der TopBar; mobil steht der Presenter im Menü, das Schloss in der Rundenkarte. */}
             <div className="hidden items-center gap-2 sm:flex">
               <PresenterLauncher
                 appTitle={appTitle}
@@ -356,7 +353,6 @@ export function VotingPage() {
                 </span>
               )}
               </div>
-              {/* Auf dem Handy bleibt neben Titel und QR-Code kein Platz für das Schloss. */}
               <div className="shrink-0 sm:hidden">
                 <AdminLockButton isAdmin={isAdmin} onChange={changeAdmin} />
               </div>
@@ -378,7 +374,6 @@ export function VotingPage() {
               )}
             </div>
 
-            {/* Beendet und nicht beigetreten: Das Badge „Beendet“ sagt bereits alles. */}
             {(me || isOpen) && (
             <div className="grid gap-4 rounded-md bg-muted p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
               <div className="grid min-w-0 gap-1.5">

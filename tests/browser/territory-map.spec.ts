@@ -1,6 +1,5 @@
 import { expect, test } from './browserApp'
 
-// Diese Abläufe bearbeiten den globalen Datensatz; die Sperre selbst prüft edit-lock.spec.ts.
 test.beforeEach(async ({ context }) => {
   await context.addInitScript(() =>
     window.sessionStorage.setItem('bengts-toolbox:edit-protection:unlocked', 'true'),
@@ -333,7 +332,6 @@ test('Sushi Map synchronisiert Ansichten und berücksichtigt Lennart', { tag: '@
   await scoreToggle.click()
   await expect(page.getByRole('table')).toHaveCount(0)
 
-  // Die TopBar ist nach dem Herunterscrollen ausgeblendet und kommt beim Hochscrollen zurück.
   await page.evaluate(() => window.scrollTo(0, 0))
   await page.getByRole('link', { name: 'Zurück', exact: true }).click()
   await page.getByRole('link', { name: 'Sushi Map öffnen' }).click()
@@ -428,7 +426,6 @@ test('Sushi Map verschiebt und zoomt per Touch über die Compositor-Bühne', { t
   const frameState = await page.evaluate(
     () => (window as MapPanTestWindow).__territoryMapRafTest?.flush(),
   )
-  // Während der Geste bewegt nur der Compositor die Bühne; die Vektoren werden erst am Ende neu gezeichnet.
   const readTransforms = () => mapLayer.evaluate((layer) => ({
     layer: (layer as SVGGElement).style.transform,
     stage: (layer as SVGGElement).ownerSVGElement?.style.transform,

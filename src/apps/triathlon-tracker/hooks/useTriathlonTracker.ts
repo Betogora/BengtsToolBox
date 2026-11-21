@@ -102,7 +102,6 @@ function getPerformanceAnalyticsChanges(
     'durationSeconds',
   ] as const
 
-  // Optional fields missing in older documents equal their empty value.
   const normalized = (field: (typeof structuralFields)[number], value: unknown) =>
     field === 'isWalk' ? Boolean(value) : (value ?? null)
   const structural = structuralFields.some(
@@ -190,7 +189,6 @@ export function useTriathlonTracker(lobbyId?: string) {
   const activeLobbyId = useActiveLobbyId(lobbyId)
   const session = useAnonymousSession()
   const editUnlock = useEditUnlock(activeLobbyId)
-  // Jede Änderung am globalen Datensatz wartet bei Bedarf auf die Bearbeitungs-PIN.
   const protect = <Args extends unknown[]>(
     write: (...args: Args) => Promise<SyncResult<void>>,
   ) => editUnlock.protect(write, editLockedResult(undefined))

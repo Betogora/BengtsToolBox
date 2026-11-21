@@ -10,12 +10,9 @@ import { isComparableContinuousTraining, linearRegression } from './performance'
 export type EfficiencyPoint = {
   activityId: string
   localDate: string
-  /** Continuous sessions: their average; interval sessions: their intervals. */
   averageHeartRateBpm: number
   speedMetersPerSecond: number
-  /** Speed the session implies at the reference heart rate. */
   normalizedSpeedMetersPerSecond: number
-  /** Rolling mean of normalized speed over the trend window. */
   trendSpeedMetersPerSecond: number
   source: 'continuous' | 'intervals'
 }
@@ -25,23 +22,14 @@ export type EfficiencyTrend = {
   points: EfficiencyPoint[]
 }
 
-// Short sessions are dominated by heart-rate lag rather than steady-state cost.
 const minimumDurationSeconds = 600
 const trendWindowDays = 28
-/** Heart rate follows a speed change with about this time constant. */
 const heartRateTimeConstantSeconds = 60
-// Below two time constants the end value says too little about steady state.
 const minimumPhaseSeconds = 2 * heartRateTimeConstantSeconds
-// Two speed levels at least 1 km/h apart make the heart-rate line meaningful.
 const minimumSpeedSpreadMetersPerSecond = 1 / 3.6
-// Below the usual walk-run transition (about 7 km/h) a phase counts as walked.
 const walkRunTransitionMetersPerSecond = 2
-// A session weighs by its usable minutes, at most 90, in the trend.
 const maximumWeightSeconds = 5_400
-// Sessions further than 15 % from the window median (heat, faulty strap)
-// count with proportionally less weight instead of shifting the trend.
 const outlierShare = 0.15
-// Sessions barely above rest give no usable heart-rate reserve.
 const minimumHeartRateReserve = 10
 
 function median(values: readonly number[]) {
@@ -69,7 +57,6 @@ export function steadyStateHeartRate(
   return (endBpm - startBpm * decay) / (1 - decay)
 }
 
-/** Weighted mean of a trend window with damped outliers. */
 function robustTrend(
   window: readonly { normalizedSpeedMetersPerSecond: number; weightSeconds: number }[],
 ) {
@@ -94,17 +81,11 @@ type Sample = {
   averageHeartRateBpm: number
   speedMetersPerSecond: number
   weightSeconds: number
-  /** Heart rates that may define the reference. */
   referenceCandidates: number[]
   normalizedAt: (referenceHeartRateBpm: number) => number
   source: EfficiencyPoint['source']
 }
 
-/**
- * Interval sessions yield one heart-rate line through their phases
- * (HR = a + b·speed); the speed at the reference heart rate is then
- * independent of how many and how long the intervals were.
- */
 function intervalSample(
   training: ActualTraining,
   equivalentSpeed: (rawSpeed: number, isWalk: boolean) => number,
@@ -132,7 +113,6 @@ function intervalSample(
         kind: phase.kind,
         durationSeconds: phase.durationSeconds,
         heartRate,
-        // A walked recovery costs far less than a run at the same speed.
         speed: equivalentSpeed(
           rawSpeed,
           Boolean(training.isWalk) || rawSpeed < walkRunTransitionMetersPerSecond,
@@ -172,15 +152,7 @@ function intervalSample(
   }
 }
 
-/**
- * Efficiency factor (speed / heart rate, Friel) scaled to one reference heart
- * rate, so sessions at different intensities become comparable. With a
- * resting heart rate only the reserve above it counts (Karvonen), which
- * matches the near-linear rise of heart rate with speed. Interval
- * sessions join through their own heart-rate line. The reference is the
- * rounded median heart rate of the continuous history (of the interval
- * phases without any); it stays stable when only the visible range changes.
- */
+/** Efficiency factor (speed / heart rate, Friel); with a resting heart rate only the reserve counts (Karvonen). */
 export function getEfficiencyTrend(
   trainings: readonly ActualTraining[],
   options: {
@@ -188,9 +160,7 @@ export function getEfficiencyTrend(
     context: TrainingContext
     fromLocalDate: string
     asOfLocalDate: string
-    /** Walks form their own trend instead of mixing with runs. */
     isWalk?: boolean
-    /** Scales by heart rate above rest instead of the whole heart rate. */
     restingHeartRateBpm?: number | null
   },
 ): EfficiencyTrend | null {
@@ -204,7 +174,6 @@ export function getEfficiencyTrend(
       'distance',
       { isWalk: options.isWalk, allowIncline: true, intervals },
     )
-  // Walks and inclined runs become comparable as flat running equivalent.
   const equivalentSpeed =
     (training: ActualTraining) => (rawSpeed: number, isWalk: boolean) =>
       options.discipline === 'run'
@@ -245,7 +214,6 @@ export function getEfficiencyTrend(
           speedMetersPerSecond,
           weightSeconds: Math.min(training.durationSeconds, maximumWeightSeconds),
           referenceCandidates: [heartRate],
-          // Speed grows with the heart rate above rest, not from zero.
           normalizedAt: (reference) =>
             (speedMetersPerSecond * (reference - restingHeartRate)) /
             (heartRate - restingHeartRate),

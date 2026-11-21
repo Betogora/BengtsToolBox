@@ -2,8 +2,6 @@ import type { LucideIcon } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 
-// Sichtbarer App-Titel in der schmalen TopBar. Die Überschrift für Screenreader steht in der Seite,
-// damit sie auch bei ausgeblendeter Leiste erhalten bleibt; dieser Titel ist deshalb nur Anzeige.
 export function ShellTitle({
   className,
   Icon,
@@ -12,8 +10,6 @@ export function ShellTitle({
 }: {
   className?: string
   Icon: LucideIcon
-  // Ersetzt den Titel, wo lange App-Namen sonst abgeschnitten würden: unter md (768 px) neben den Aktionen
-  // und von lg bis 72rem (1024–1151 px), wo die Navigation in der Mitte Platz kostet.
   shortTitle?: string
   title: string
 }) {

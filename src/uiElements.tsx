@@ -360,7 +360,6 @@ const tooltipShapes = [
   },
 ]
 
-// Ruhende Muster mit derselben Fläche wie der echte Tooltip, dazu echte Auslöser zum Überfahren.
 function TooltipDemo() {
   return <div className="grid gap-4">
     {(['light', 'dark'] as const).map((scheme) => <div

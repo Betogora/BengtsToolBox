@@ -34,7 +34,6 @@ describe('Pace, Dauer und Distanz', () => {
     expect(draft.pace).toBe('6:00')
     expect(draft.speed).toBe('10')
   })
-  // Swimming uses 100 m as the pace reference and shows no speed.
   it.each([
     { discipline: 'swim', distance: '1.2', pace: '3:00', speed: '', fasterPace: '1:30', fasterSpeed: '', longerDistance: '2.4' },
     { discipline: 'bike', distance: '6', pace: '6:00', speed: '10', fasterPace: '3:00', fasterSpeed: '20', longerDistance: '12' },

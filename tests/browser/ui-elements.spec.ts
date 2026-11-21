@@ -5,7 +5,6 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from './browserApp'
 
-// Vier unabhängige Abschnitte statt eines langen Ablaufs, damit sie parallel laufen.
 let errors: string[]
 
 test.beforeEach(async ({ page }, testInfo) => {

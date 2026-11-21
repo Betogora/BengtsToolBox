@@ -25,7 +25,6 @@ vi.mock('react', async (original) => {
     },
   }
 })
-// Diese Tests prüfen die Synchronisierung; die Bearbeitungssperre gilt hier als freigeschaltet.
 vi.mock('@/apps/shared/useEditUnlock', async (original) => ({
   ...await original<typeof import('@/apps/shared/useEditUnlock')>(),
   useEditUnlock: () => ({

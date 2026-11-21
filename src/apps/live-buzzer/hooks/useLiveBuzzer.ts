@@ -60,7 +60,6 @@ export function useLiveBuzzer(lobbyId?: string) {
       ? { ...current, players: { ...current.players, [selectedPlayerId]: { ...current.players[selectedPlayerId], ...patch } } }
       : undefined), [change, selectedPlayerId, session.userId])
 
-  // A recent reload keeps the approved epoch; a stale return waits for a host-triggered sync.
   useEffect(() => {
     if (store.isLoading || !session.isReady || !selectedPlayer) return
     if (!online) { refreshedPlayer.current = null; return }
@@ -77,7 +76,7 @@ export function useLiveBuzzer(lobbyId?: string) {
       if (Date.now() + offset - selectedPlayer.clockSyncedAtMs! >= CLOCK_RECENT_MS) {
         await updatePlayer({ joinedAtMs: await timestamp(), clockSyncId: null, clockSyncedAtMs: null })
       }
-    })().catch(() => { /* A failed check requires a new explicit clock sync. */
+    })().catch(() => {
       void timestamp().then((joinedAtMs) => updatePlayer({ joinedAtMs, clockSyncId: null, clockSyncedAtMs: null }))
     })
   }, [activeLobbyId, selectedPlayerId, selectedPlayer, session.isReady, store.isLoading, isRealtime, online, timestamp, updatePlayer])

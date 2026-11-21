@@ -18,7 +18,6 @@ const tournamentWebsiteUrl = 'https://bengtstoolbox.web.app/apps/swiss-tournamen
 const tiebreakHintClassName =
   'cursor-help underline decoration-muted-foreground/60 decoration-dotted underline-offset-4 print:no-underline'
 
-// Rundenkürzel wie „6W1“ ausgeschrieben: Runde und Ausgang oben, Gegner und Ergebnis darunter.
 function RoundHistoryChip({
   children,
   outcome,
@@ -125,7 +124,6 @@ export function StandingsTable({
     : t('swiss.standings.points')
   const mobilePrimaryPointsLabel = isMarioKart ? 'TP' : primaryPointsLabel
   const winsLabel = isMarioKart ? t('swiss.marioKartWins') : t('swiss.table.wins')
-  // Mario Kart kennt kein Remis; dort steht der Ausgang schon im Kürzel.
   const outcomeLabel = (cell: StandingHistoryCell) =>
     isMarioKart || cell.outcome === 'open' || cell.outcome === 'bye'
       ? undefined

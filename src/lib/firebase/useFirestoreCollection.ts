@@ -307,7 +307,6 @@ export function useFirestoreCollection<T extends CollectionItem>(
         try {
           return resolve(current)
         } catch {
-          // A changed server basis may invalidate the pending action; the transaction will report it.
           return current
         }
       }

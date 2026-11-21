@@ -46,7 +46,6 @@ export type WeeklyVolumeChartPoint = {
   swimHours: number
   bikeHours: number
   runHours: number
-  /** Strength has a duration only, so it joins the time view alone. */
   strengthHours: number
   swimKilometers: number
   bikeKilometers: number
@@ -60,22 +59,18 @@ export type EfficiencyChartPoint = {
   speedMetersPerSecond: number
   normalizedSpeedMetersPerSecond: number
   trendSpeedMetersPerSecond: number
-  /** Interval sessions are drawn as rings. */
   source?: 'continuous' | 'intervals'
 }
 
 export type EfficiencyPlot = {
-  /** Unique per plot; walking shares the running discipline. */
   key: string
   id: Discipline
   title: string
-  /** Walks are shown as flat running equivalent. */
   unitNote?: string
   referenceHeartRateBpm: number
   points: EfficiencyChartPoint[]
 }
 
-/** A clicked (pinned) or hovered data point, in axis units. */
 export type SelectedPoint = {
   key: string
   timestamp: number

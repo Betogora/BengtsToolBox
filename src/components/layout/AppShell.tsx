@@ -18,7 +18,6 @@ import { ShellTitle } from '@/components/layout/ShellTitle'
 import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
-// Firebase stays out of the startup bundle but starts loading immediately, so sign-in does not wait for the first render.
 const lobbyDeviceTrackerImport = import('@/lobbies/LobbyDeviceTracker')
 const LazyLobbyDeviceTracker = lazy(() =>
   lobbyDeviceTrackerImport.then(({ LobbyDeviceTracker }) => ({
@@ -26,7 +25,6 @@ const LazyLobbyDeviceTracker = lazy(() =>
   })),
 )
 
-// The dropdown (Radix menu and positioning) stays out of the startup bundle and loads right away.
 const navigationMenuImport = import('@/components/layout/NavigationMenu')
 const LazyNavigationMenu = lazy(() =>
   navigationMenuImport.then(({ NavigationMenu }) => ({
@@ -52,7 +50,6 @@ const navigationItems: readonly NavigationItem[] = [
   },
 ]
 
-// Hubs zeigen die Marke; jede andere Seite trägt ihren Titel in einer schmalen TopBar.
 const hubPathPattern = /^\/(schlag-den-raab|lobbies\/[^/]+)?\/?$/
 
 const parentHubPath = (pathname: string) =>
@@ -63,14 +60,11 @@ const parentHubPath = (pathname: string) =>
       ? '/lobbies'
       : '/')
 
-// App einer Route, auch innerhalb einer Lobby; liefert der Leiste den Titel, solange die Seite lädt oder gesperrt ist.
 const appForPath = (pathname: string) => {
   const path = pathname.replace(/^\/lobbies\/[^/]+/, '')
   return registeredApps.find((app) => path === `/${app.routePath}` || path.startsWith(`/${app.routePath}/`))
 }
 
-// Blendet die TopBar beim Herunterscrollen aus und beim Hochscrollen sofort wieder ein.
-// Der Zustand gilt nur für die Seite, auf der gescrollt wurde: Nach einem Routenwechsel steht die Leiste wieder.
 function useHiddenOnScrollDown(headerRef: RefObject<HTMLElement | null>, pathname: string) {
   const [hiddenOnPath, setHiddenOnPath] = useState<string | null>(null)
 
@@ -82,13 +76,10 @@ function useHiddenOnScrollDown(headerRef: RefObject<HTMLElement | null>, pathnam
     const onScroll = () => {
       const y = scrollY()
       if (Math.abs(y - lastY) < 8) return
-      // Mit Tastaturfokus in der Leiste bleibt sie stehen, sonst verlöre die Tastatur ihr Ziel.
       const hide = y > lastY && y > 96 && !headerRef.current?.matches(':has(:focus-visible)')
       setHiddenOnPath(hide ? pathname : null)
       lastY = y
     }
-    // Wer per Shift+Tab rückwärts navigiert, bekommt die Leiste sofort zurück und erreicht sie so auch ohne
-    // Hochscrollen. Vorwärts-Tab bleibt ohne Wirkung, damit die Leiste nicht über das nächste Ziel gleitet.
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Tab' && event.shiftKey) setHiddenOnPath(null)
     }
@@ -115,8 +106,6 @@ export function AppShell() {
     location.pathname.startsWith('/apps/') || location.pathname.startsWith('/schlag-den-raab')
   const isCompact = !hubPathPattern.test(location.pathname)
   const fallbackApp = isCompact ? appForPath(location.pathname) : undefined
-  // Beim Rückweg zum Hub blendet der Titel der verlassenen App mit aus, statt sofort zu verschwinden.
-  // Andere schmale Seiten zeigen nur ihren eigenen Titel, nie den einer zuvor besuchten App.
   const [lastApp, setLastApp] = useState(fallbackApp)
   if (fallbackApp && fallbackApp !== lastApp) setLastApp(fallbackApp)
   const titleApp = isCompact ? fallbackApp : lastApp
@@ -142,13 +131,10 @@ export function AppShell() {
         data-shell-mode={isCompact ? 'app' : 'hub'}
         className={cn(
           'app-shell-header sticky top-0 z-40',
-          // Unsichtbar statt nur verschoben: außerhalb des Bildes weder fokussierbar noch überdeckend.
           isHidden && 'invisible -translate-y-full',
         )}
       >
-        {/* Equal outer columns keep the navigation centred regardless of brand and control widths. */}
         <div className="app-shell-bar mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-1.5 px-1 sm:gap-3 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-          {/* Marke und Zurück-Gruppe liegen übereinander und bleiben gemountet, damit sie ineinander überblenden. */}
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-center *:[grid-area:1/1]">
             <Link
               to="/"
@@ -204,7 +190,6 @@ export function AppShell() {
 
           <div className="flex items-center gap-1.5 justify-self-end sm:gap-2">
             {isCompact && <div ref={setActionsSlot} className="flex items-center gap-2 empty:hidden" />}
-            {/* Unter sm stehen Sprache und Farbschema im Menü, damit Marke und Titel Platz haben. */}
             <div className="contents max-sm:hidden">
               <LanguageSelector />
               <ColorSchemeToggle />
@@ -222,7 +207,6 @@ export function AppShell() {
                     aria-haspopup="menu"
                     aria-expanded={false}
                     data-state="closed"
-                    // Same open gestures as the Radix trigger, recorded before the swap can split a click.
                     onPointerDown={(event) => {
                       if (event.button === 0 && !event.ctrlKey) setMenuRequest({ open: true, focus: true })
                     }}

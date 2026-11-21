@@ -9,7 +9,6 @@ import {
 } from '@/components/ui/dialog'
 import { QrCode } from '@/components/ui/QrCode'
 
-// Icon-Button, der den QR-Code bildschirmfüllend zum Scannen öffnet.
 export function QrCodeButton({
   className,
   label,

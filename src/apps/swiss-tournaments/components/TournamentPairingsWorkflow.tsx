@@ -869,7 +869,6 @@ export function TournamentPairingsWorkflow({
                       unitLabel={t(completedUnitLabelKey(tournament.format))}
                     />
                   )}
-                  {/* Laufende Runde als getönte Mulde, abgeschlossene Runden als Abschnitte ohne Trennlinie. */}
                   <Card
                     className={cn(
                       "overflow-hidden shadow-none",

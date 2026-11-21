@@ -71,8 +71,6 @@ function hasFirebaseModule(chunk) {
   })
 }
 
-// Everything index.html loads before the first render: its entry chunk, the static
-// import closure and the CSS of those chunks. Lazy chunks stay outside.
 function initialAppOutputs(bundle, chunks) {
   const entry = chunks.find(
     (chunk) => chunk.isEntry && normalizePath(chunk.facadeModuleId ?? '').endsWith('/index.html'),

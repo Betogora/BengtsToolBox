@@ -17,7 +17,6 @@ const chartRadius = 138
 const labelRadius = 96
 const minimumDirectLabelPoints = 4
 
-// Farben der Tortenstücke, als Farbpunkt im Tooltip.
 const sliceColor = {
   'player-1': 'var(--brand-primary)',
   'player-2': 'var(--brand-accent)',
@@ -104,7 +103,6 @@ export function ScoreProgressPie({
               (entry) => entry.id === slice.playerId,
             )
             const active = activeGameId === slice.game.id
-            // Der Tooltip zeigt auf die Mitte des Stücks, nicht auf den Rand seines Rahmens.
             const anchor = pointOnCircle(slice.labelAngle, labelRadius)
 
             return (

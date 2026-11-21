@@ -208,7 +208,6 @@ describe('tracker week statistics', () => {
   ]
 
   it('aggregates Monday through Sunday and fills empty weeks', () => {
-    // Strength counts towards total time but not as a discipline.
     expect(summarizeWeek(trainings, '2026-08-20')).toMatchObject({
       weekStart: '2026-08-17',
       totalTrainingCount: 3,

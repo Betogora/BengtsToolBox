@@ -9,7 +9,6 @@ import {
 } from '@/apps/codenames/logic/protocol'
 import type { CodenamesAiSettings } from '@/apps/codenames/types'
 
-// Modell und Denkaufwand gelten pro Gerät; der OpenRouter-Schlüssel liegt nie im Browser.
 const storageKey = 'bengtstoolbox:codenames:ai'
 
 const defaults: CodenamesAiSettings = { model: DEFAULT_MODEL, reasoning: DEFAULT_REASONING }

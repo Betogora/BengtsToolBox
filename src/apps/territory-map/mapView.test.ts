@@ -18,7 +18,6 @@ import type { MapFrame, MapPoint, MapView } from '@/apps/territory-map/mapView'
 
 const frame = getMapFrame(800, 400, parseMapViewBox('0 68 960 384'))
 
-// Bildschirmposition eines Kartenpunkts bei gezeichneter Ansicht plus Bühnen-Transform.
 function toScreen(point: MapPoint, drawn: MapView, live: MapView, mapFrame: MapFrame) {
   const stage = getStageTransform(drawn, live, mapFrame)
   const stageLeft = -mapFrame.width * mapStageOverscan

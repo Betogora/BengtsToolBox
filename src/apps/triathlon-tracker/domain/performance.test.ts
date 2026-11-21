@@ -236,7 +236,6 @@ describe('cycling performance', () => {
       performance('bike-5', 'bike', 'outdoor', 1_880, 20_000),
       performance('bike-6', 'bike', 'outdoor', 3_920, 40_000),
     )
-    // The power trials contain no route-distance measurements.
     trainings.slice(0, 3).forEach((training) => {
       training.distanceMeters = null
       training.isBenchmark = true

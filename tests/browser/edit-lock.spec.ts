@@ -7,7 +7,6 @@ test('Bearbeitungs-PIN schützt Triathlon und Sushi Map, lässt Ansicht aber fre
   await app.open('/apps/triathlon-tracker')
   const unlock = page.getByRole('dialog', { name: 'Bearbeitung freischalten' })
 
-  // Ansehen braucht keine PIN.
   await page.getByRole('tab', { name: 'Tagebuch', exact: true }).click()
   await page.getByRole('tab', { name: 'Planung', exact: true }).click()
   await expect(unlock).toHaveCount(0)
@@ -24,7 +23,6 @@ test('Bearbeitungs-PIN schützt Triathlon und Sushi Map, lässt Ansicht aber fre
   await unlock.getByRole('button', { name: 'Freischalten' }).click()
   await expect(unlock.getByText('Die PIN ist nicht korrekt.')).toBeVisible()
 
-  // Abbrechen lässt die Eingaben stehen und speichert nichts.
   await page.keyboard.press('Escape')
   await expect(unlock).toHaveCount(0)
   await expect(plan).toBeVisible()
@@ -37,7 +35,6 @@ test('Bearbeitungs-PIN schützt Triathlon und Sushi Map, lässt Ansicht aber fre
   await expect(plan).toHaveCount(0)
   await expect(page.locator('[data-planned-training]:visible')).toHaveCount(1)
 
-  // Die Freischaltung gilt appübergreifend bis zum Ende der Sitzung.
   await app.open('/apps/sushi')
   await page.getByRole('button', { name: 'Touristen bearbeiten' }).click()
   await expect(page.getByRole('button', { name: 'Sushi-Tourist hinzufügen' })).toBeVisible()
@@ -62,10 +59,8 @@ test('Sushi Map fragt die PIN erst beim Bearbeiten ab und hält Ansichtswechsel 
   await achievements.click()
   await expect(achievements).toHaveAttribute('aria-expanded', 'true')
   await expect(unlock).toHaveCount(0)
-  // Ohne PIN landet der Ansichtswechsel nicht im gemeinsamen Zustand.
   expect(await sharedState()).not.toMatch(/germany|"isAchievementsOpen":true/)
 
-  // Abbrechen lässt den Besuchsdialog samt Auswahl offen.
   await page.getByRole('button', { name: /^Bayern, / }).click()
   const claimDialog = page.getByRole('dialog', { name: 'Bayern Sushi-bereisen?' })
   await claimDialog.getByRole('button', { name: 'Nigiri gegessen' }).click()
@@ -78,11 +73,9 @@ test('Sushi Map fragt die PIN erst beim Bearbeiten ab und hält Ansichtswechsel 
   await unlock.getByLabel('PIN').fill('9696')
   await unlock.getByRole('button', { name: 'Freischalten' }).click()
   await expect(claimDialog).toBeHidden()
-  // Die lokale Ansicht bleibt nach dem Entsperren erhalten.
   await expect(page.getByRole('button', { name: 'Bayern, Bengt' })).toBeVisible()
   await expect(achievements).toHaveAttribute('aria-expanded', 'true')
 
-  // Entsperrt werden Ansichtswechsel wieder geteilt.
   await achievements.click()
   await expect(achievements).toHaveAttribute('aria-expanded', 'false')
   expect(await sharedState()).toContain('"isAchievementsOpen":false')

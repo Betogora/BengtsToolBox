@@ -1,6 +1,3 @@
-// KI-Proxy für Codenames (läuft als Vercel Function, siehe vercelEntry.ts). Zustandslos: Der
-// geheime Spielstand reist versiegelt mit jeder Anfrage. Der OpenRouter-Schlüssel liegt nur in
-// der Vercel-Umgebung und verlässt den Proxy nie.
 import * as engine from '../logic/engine'
 import { GameError } from '../logic/engine'
 import {
@@ -27,14 +24,11 @@ import { SealError, seal, unseal } from './sealing'
 import { WORDLIST_TEXTS } from './wordlists'
 
 export type ProxyEnv = {
-  /** Server-Geheimnis aus der Vercel-Umgebung (CODENAMES_SECRET). */
   secret: string
-  /** OpenRouter-Schlüssel aus der Vercel-Umgebung (OPENROUTER_API_KEY); ohne ihn Platzhalter. */
   openRouterKey?: string
   fetchImpl?: typeof fetch
   randomInt?: RandomInt
   limiter?: RateLimiter
-  /** Zusätzlich erlaubte Origins, etwa für Tests. */
   extraOrigins?: readonly string[]
 }
 
@@ -54,7 +48,6 @@ export function isAllowedOrigin(origin: string | null, extra: readonly string[] 
   return !!origin && (extra.includes(origin) || ORIGIN_PATTERNS.some((p) => p.test(origin)))
 }
 
-/** Gleitendes Fenster je Schlüssel; bewusst einfach, gilt pro Function-Instanz. */
 export class RateLimiter {
   private readonly hits = new Map<string, number[]>()
 

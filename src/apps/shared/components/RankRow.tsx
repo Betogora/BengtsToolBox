@@ -6,8 +6,6 @@ import { cn } from '@/lib/utils'
 
 type RankSize = 'compact' | 'default' | 'large'
 
-// Ranglisten-Zeile für alle Apps: Podium-Plättchen, Farbpunkt und Name, Wert rechts;
-// optional ein dünner Balken und eine Unterzeile. Zeilen trennt die Liste mit Haarlinien.
 export function RankList({ className, ...props }: ComponentProps<'ol'>) {
   return <ol className={cn('grid divide-y', className)} {...props} />
 }

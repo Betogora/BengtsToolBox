@@ -1,7 +1,6 @@
 import { expect, test } from './browserApp'
 import type { Page } from '@playwright/test'
 
-// Diese Abläufe bearbeiten den globalen Datensatz; die Sperre selbst prüft edit-lock.spec.ts.
 test.beforeEach(async ({ context }) => {
   await context.addInitScript(() =>
     window.sessionStorage.setItem('bengts-toolbox:edit-protection:unlocked', 'true'),
@@ -24,7 +23,6 @@ function berlinToday() {
   return `${values.year}-${values.month}-${values.day}`
 }
 
-// A fading toast would fail the contrast check in expectHealthy.
 async function waitForToastsToFade(page: Page) {
   await page.mouse.move(1, 1)
   await expect(page.locator('[data-sonner-toast]')).toHaveCount(0, {
@@ -186,7 +184,6 @@ test('Tagebuch erfasst, bearbeitet, speichert und löscht ein Training', async (
   await actual.getByRole('combobox', { name: 'RPE (1–10)' }).click()
   await page.getByRole('option', { name: '6 · deutlich anstrengend' }).click()
   await waitForToastsToFade(page)
-  // The sticky footer covers fields mid-scroll; at the end nothing is hidden.
   await actual.evaluate((dialog) => dialog.scrollTo(0, dialog.scrollHeight))
   await app.expectHealthy()
   await actual.getByRole('button', { name: 'Speichern' }).click()
@@ -410,7 +407,6 @@ test('Triathlon-Tracker zeigt Modelle und Aktivitätspunkte zugänglich an', asy
         `bike-${index + 1}`,
         index + 7,
         'bike',
-        // Ohne Kontext gespeicherte Altfahrten zählen zum Ergometer.
         null,
         duration,
         duration * 10,
@@ -449,9 +445,7 @@ test('Triathlon-Tracker zeigt Modelle und Aktivitätspunkte zugänglich an', asy
   await expect(page.getByLabel('Plantempo Laufen (min/km)')).toHaveValue('7:54')
   await page.getByLabel('Plantempo Laufen (km/h)').blur()
   await expect(page.getByText('Plantempo gespeichert.')).toBeVisible()
-  // The typed speed is stored exactly, not via whole seconds per kilometre.
   await expect(page.getByLabel('Plantempo Laufen (km/h)')).toHaveValue('7.6')
-  // A fading toast would fail the contrast check in expectHealthy later on.
   await waitForToastsToFade(page)
   await page.getByRole('tab', { name: 'Rekorde', exact: true }).click()
   await expect(page.getByText(/W\/kg/)).toBeVisible()
@@ -491,20 +485,16 @@ test('Triathlon-Tracker zeigt Modelle und Aktivitätspunkte zugänglich an', asy
     'aria-checked',
     'true',
   )
-  // Strength joins the time view as a fourth series.
   await expect(page.locator('[data-volume-filter="strength"]')).toBeVisible()
   const swimFilter = page.locator('[data-volume-filter="swim"]')
   await swimFilter.click()
   await expect(swimFilter).toHaveAttribute('aria-pressed', 'true')
   await swimFilter.click()
   await expect(swimFilter).toHaveAttribute('aria-pressed', 'false')
-  // After a filter round trip the stack keeps the legend order from top to
-  // bottom, and only the highest segment is rounded.
   const stacks = await page
     .locator('[data-volume-segment]')
     .evaluateAll((segments) =>
       segments
-        // Empty segments have no height and no position in the stack.
         .filter((segment) => segment.getBoundingClientRect().height > 0)
         .map((segment) => ({
           discipline: segment.getAttribute('data-volume-segment'),
@@ -778,7 +768,6 @@ test(
       page.locator('[data-walking-record="climbRate"]'),
     ).toContainText('257 Hm/h')
 
-    // Strength: grey plan entry, duration only, counted in total time only.
     await page.getByRole('tab', { name: 'Planung', exact: true }).click()
     const strength = page.locator('[data-planned-training="strength-plan"]')
     await expect(strength).toHaveAttribute('data-discipline', 'strength')
@@ -837,14 +826,11 @@ test('Geplante Intervalle öffnen eine Phasentabelle, die unterwegs ausfüllbar 
   await expect(phases).toHaveCount(7)
   await expect(phases.first()).toContainText('Einlaufen')
   await expect(phases.last()).toContainText('Auslaufen')
-  // Each phase shows the running time at which it ends.
   await expect(form.locator('[data-phase-elapsed]')).toHaveText([
     '10:00', '14:00', '18:00', '22:00', '26:00', '30:00', '35:00',
   ])
   await expect(form.getByLabel('Dauer (m:ss / h:mm:ss)')).toHaveValue('35:00')
-  // Interval sessions never feed records or estimates, so they are no tests.
   await expect(form.getByLabel('Maximaler Leistungstest / Wettkampf')).toHaveCount(0)
-  // Interval runs stay flat, even on the treadmill.
   await form.getByRole('combobox', { name: 'Kontext', exact: true }).click()
   await page.getByRole('option', { name: 'Laufband', exact: true }).click()
   await expect(form.getByLabel('Steigung (%)')).toHaveCount(0)
@@ -853,7 +839,6 @@ test('Geplante Intervalle öffnen eine Phasentabelle, die unterwegs ausfüllbar 
   await form.getByLabel('Intervall 1 · Ø Tempo (km/h)').fill('13')
   const firstEndPulse = form.getByLabel('Intervall 1 · Puls am Phasenende')
   await firstEndPulse.fill('185')
-  // Enter jumps to the next phase instead of saving the dialog.
   await firstEndPulse.press('Enter')
   await expect(form.getByLabel('Erholung · Puls am Phasenende').first()).toBeFocused()
   await expect(form.getByLabel('Intervall 2 · Ø Tempo (km/h)')).toHaveAttribute(
@@ -877,14 +862,12 @@ test('Geplante Intervalle öffnen eine Phasentabelle, die unterwegs ausfüllbar 
   await expect(edit.getByLabel('Intervall 1 · Puls am Phasenende')).toHaveValue('185')
   await expect(edit.getByLabel('Intervall 3 · Ø Tempo (km/h)')).toHaveValue('13')
 
-  // Rebuilding starts again from a scheme.
   await edit.getByRole('button', { name: 'Neu aufbauen' }).click()
   await edit.getByRole('button', { name: 'Bestätigen' }).click()
   await edit.getByLabel('Anzahl').fill('4')
   await edit.getByRole('button', { name: 'Tabelle erzeugen' }).click()
   await expect(edit.locator('[data-phase-kind="work"]')).toHaveCount(4)
   await expect(edit.getByLabel('Dauer (m:ss / h:mm:ss)')).toHaveValue('43:00')
-  // The sticky footer covers rows mid-scroll; at the end nothing is hidden.
   await edit.evaluate((dialog) => dialog.scrollTo(0, dialog.scrollHeight))
   await app.expectHealthy()
 })

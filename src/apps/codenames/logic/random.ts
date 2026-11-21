@@ -1,4 +1,3 @@
-/** Liefert eine ganze Zahl in [0, n). */
 export type RandomInt = (n: number) => number
 
 /**
@@ -16,7 +15,6 @@ export const cryptoRandomInt: RandomInt = (n) => {
   }
 }
 
-/** Fisher-Yates in place. */
 export function shuffle<T>(items: T[], randomInt: RandomInt = cryptoRandomInt): T[] {
   for (let i = items.length - 1; i > 0; i--) {
     const j = randomInt(i + 1)
@@ -25,7 +23,6 @@ export function shuffle<T>(items: T[], randomInt: RandomInt = cryptoRandomInt): 
   return items
 }
 
-/** Reproduzierbarer Zufall für Tests (mulberry32). */
 export function seededRandomInt(seed: number): RandomInt {
   let a = seed >>> 0
   return (n) => {

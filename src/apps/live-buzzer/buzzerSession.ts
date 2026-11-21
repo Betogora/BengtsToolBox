@@ -56,6 +56,5 @@ export async function loadExistingBuzzer(lobbyId: string): Promise<BuzzerSession
     state: normalizeBuzzerState(state.data() as BuzzerSessionState | undefined),
     players: Object.fromEntries(players.docs.map((p, i) => [p.id, normalizePlayer({ ...p.data(), id: p.id } as BuzzerPlayer, i)])),
   }
-  // Keep existing fields; serialize Firestore timestamps for Realtime Database.
   return JSON.parse(JSON.stringify(seed)) as BuzzerSession
 }

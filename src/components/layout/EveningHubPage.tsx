@@ -2,7 +2,6 @@ import { eveningApps } from '@/apps/registry'
 import { AppTileGrid } from '@/components/layout/DashboardPage'
 import { useI18n } from '@/lib/i18n'
 
-/** Zweiter App-Hub hinter der PIN: Apps für den Abend zu zweit oder in kleiner Runde. */
 export function EveningHubPage() {
   const { t } = useI18n()
 

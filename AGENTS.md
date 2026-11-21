@@ -64,6 +64,10 @@ Die Projektregeln zu Port, Prüfbreiten, Zuständen und Kennzeichnung gelten zus
 - Bestehende Design-Tokens, Lucide Icons und gemeinsame UI-Komponenten bevorzugen. Mobile Nutzung, Lade-, Leer- und Fehlerzustände mitdenken.
 - Oberflächen standardmäßig kompakt und ohne erklärende Untertitel gestalten. Untertitel nur ergänzen, wenn sie ausdrücklich gewünscht oder für einen notwendigen Status beziehungsweise Fehler unverzichtbar sind.
 
+## Kommentare
+
+- Nur Werkzeuganweisungen, Gründe für nicht offensichtlichen Code (Plattform- und Bibliothekseigenheiten, Kopplungen ohne Compilerprüfung, Formelquellen) und was der Typ nicht sagt (`null`, Fehlen, Einheiten). Kein Nacherzählen des Codes, keine UI-Beschreibungen, keine Regeln aus `docs/specs.md`, keine Änderungsgeschichte.
+
 ## Typischer Änderungsweg
 
 1. Arbeitsbaum mit `git status --short` prüfen und fremde Änderungen bewahren.

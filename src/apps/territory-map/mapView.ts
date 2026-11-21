@@ -17,7 +17,6 @@ export type MapViewBox = {
   y: number
 }
 
-// Lage der eingepassten viewBox im Kartenausschnitt, in CSS-Pixeln relativ zu dessen Ecke.
 export type MapFrame = {
   height: number
   left: number
@@ -37,7 +36,6 @@ export const minMapZoom = mapZoomLevels[0]
 export const maxMapZoom = mapZoomLevels[mapZoomLevels.length - 1]
 export const defaultMapView: MapView = { offset: { x: 0, y: 0 }, zoom: minMapZoom }
 
-// Die Bühne ragt je Seite um diesen Anteil über den Ausschnitt hinaus, damit Gesten Rand zeigen.
 export const mapStageOverscan = 0.5
 const maxStageScale = 2
 const minVisibleOverscan = 0.1
@@ -81,7 +79,6 @@ export function toMapPoint(frame: MapFrame, x: number, y: number): MapPoint {
   }
 }
 
-// Zoomt so, dass der SVG-Punkt `anchor` der Ausgangsansicht unter `target` landet.
 export function zoomMapView(
   view: MapView,
   anchor: MapPoint,
@@ -113,7 +110,6 @@ export function panMapView(view: MapView, frame: MapFrame, deltaX: number, delta
   }
 }
 
-// CSS-Transform der Bühne (Ursprung oben links), der die gezeichnete Ansicht auf die Live-Ansicht abbildet.
 export function getStageTransform(
   committed: MapView,
   live: MapView,
@@ -135,7 +131,6 @@ export function getStageTransform(
   }
 }
 
-// Neu zeichnen, sobald die Bühne sichtbar unscharf würde oder ihr Überstand fast aufgebraucht ist.
 export function shouldRedrawStage(transform: StageTransform, frame: MapFrame) {
   const stageSize = 1 + 2 * mapStageOverscan
   const left = -frame.width * mapStageOverscan + transform.x
@@ -163,7 +158,6 @@ export function getNextZoomLevel(zoom: number, direction: 1 | -1) {
   )
 }
 
-// Mausrad: ca. drei Rasten je Verdopplung; Trackpad-Pinch (ctrlKey) reagiert feiner und schneller.
 export function getWheelZoomFactor(
   deltaY: number,
   deltaMode: number,

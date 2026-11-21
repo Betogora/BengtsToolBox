@@ -31,7 +31,6 @@ export function summarizeWeek(
   let strengthDurationSeconds = 0
 
   inWeek.forEach((training) => {
-    // Strength counts towards time only, never as a discipline.
     if (training.discipline === 'strength') {
       strengthDurationSeconds += training.durationSeconds ?? 0
       return

@@ -26,12 +26,9 @@ type ChartTip = {
   x: number
   y: number
   size: number
-  // Gesetzt bei einem Ereignispunkt, leer bei der Linie.
   point?: { event: ProgressDataset['events'][number]; value: number }
 }
 
-// Zeichnet in echten Pixeln der Containergröße, damit Schrift, Linien und Marker überall gleich groß bleiben.
-// Die Höhe kommt aus der Klasse des Containers.
 export function DashboardProgressChart({
   className,
   dataset,
@@ -71,7 +68,6 @@ export function DashboardProgressChart({
   }, [])
 
   const isNarrow = width < 560
-  // Ereignisse werden nur bei neuen Daten sortiert, nicht bei jeder Größenänderung.
   const chartModel = useMemo(
     () => getProgressChartModel(dataset, players),
     [dataset, players],
@@ -105,7 +101,6 @@ export function DashboardProgressChart({
     () => getPlayerStandings(getPlayerScores(players, dataset.events), dataset.events),
     [dataset.events, players],
   )
-  // Der Tooltip erscheint zusammen mit der Hervorhebung, aber nur mit Maus oder Stift.
   const [tip, setTip] = useState<ChartTip | null>(null)
   const showTip = (event: PointerEvent, next: ChartTip) => {
     if (event.pointerType !== 'touch') setTip(next)
@@ -119,7 +114,6 @@ export function DashboardProgressChart({
   const lineWidth = isNarrow ? 2.5 : 3
   const plotBottom = height - padding.bottom
 
-  // Das SVG liegt absolut, damit seine Größe nicht auf den gemessenen Container zurückwirkt.
   return (
     <div ref={containerRef} className={cn('relative min-w-0', className)}>
       {width > 0 && !chartData.hasValidEvents && (
@@ -328,7 +322,6 @@ export function DashboardProgressChart({
               : `${t('progress.rank', { rank: tipStanding.rank })} · ${tooltipText.standing(tipStanding)}`
           }
         >
-          {/* Unsichtbarer Anker am Punkt; der Schlüssel setzt ihn bei jedem Ziel neu. */}
           <span
             key={`${tip.playerId}-${tip.x}-${tip.y}`}
             aria-hidden="true"

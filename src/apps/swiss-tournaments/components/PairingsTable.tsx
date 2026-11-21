@@ -38,8 +38,6 @@ function ColorSwatch({ color }: { color: 'white' | 'black' }) {
   )
 }
 
-// Namen brechen nur an Leerzeichen oder nach Bindestrich auf höchstens zwei Zeilen um;
-// ein einzelnes zu langes Wort endet mit „…“ statt mitten im Wort getrennt zu werden.
 function WrappedName({ children }: { children: ReactNode }) {
   if (typeof children !== 'string') {
     return <span className="min-w-0">{children}</span>
@@ -83,7 +81,6 @@ function resultLabel(
   )
 }
 
-// Kurzform im schmalen mobilen Auswahlfeld, damit ein kampfloses Ergebnis nicht die ganze Ergebnisspalte verbreitert; das Menü zeigt weiter die vollen Bezeichnungen.
 const compactResultLabels: Partial<Record<GameResult, string>> = {
   '0.5-0.5': '½ - ½',
   'forfeit-1-0': '+ - -',
@@ -258,7 +255,6 @@ const warningBadgeMeta: Record<string, PairingWarningBadgeDefinition> = {
 
 const pairingHintBadgeClassName = 'type-action align-middle'
 
-// Gleiche Maße wie die übrigen Hinweis-Badges; nur als Span gebaut, weil der Entfernen-Knopf darin sitzt.
 const fixedPairingHintClassName = cn(
   pairingHintBadgeClassName,
   'inline-flex h-[1.375rem] items-center overflow-hidden rounded-full border border-yellow-300 bg-yellow-100 text-xs leading-none font-semibold whitespace-nowrap text-yellow-950',
@@ -936,7 +932,6 @@ export function PairingsTable({
 
   return (
     <>
-      {/* Mobil eine Zeile pro Brett mit festen Spalten Weiß | Schwarz; die Ergebnisspalte ist über alle Bretter nur so breit wie nötig. */}
       <div className="grid grid-cols-[1.25rem_minmax(0,1fr)_minmax(0,1fr)_auto] gap-x-2 divide-y overflow-hidden rounded-lg border bg-card md:hidden">
         <div className="type-field-label col-span-full grid grid-cols-subgrid bg-muted/50 px-2.5 py-1.5 text-muted-foreground">
           <span>#</span>
@@ -982,7 +977,6 @@ export function PairingsTable({
         })}
       </div>
 
-      {/* Ohne Mindestbreite: Ab md passt die Tabelle ohne seitliche Scrollleiste, lange Namen brechen um. */}
       <Table className="table-fixed" containerClassName="hidden rounded-lg border bg-card md:block">
           <colgroup>
             <col className="w-16" />

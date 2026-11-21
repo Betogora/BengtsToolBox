@@ -6,14 +6,12 @@ export type VotingPerson = {
   color: string
   position: number
   source: VotingPersonSource
-  // Zusammengeführte Schreibweisen bleiben als Alias erhalten und zählen für die Zielperson.
   mergedIntoId: string | null
   createdAtClientIso: string
   lastUpdatedBy?: string
 }
 
 export type VotingBallot = {
-  // Eine Stimme je Person und Runde: Die Dokument-ID ist die Personen-ID der wählenden Person.
   id: string
   // Firestore sortiert Collections nach `position`; Stimmen nutzen dafür ihren Zeitstempel.
   position: number
@@ -37,7 +35,6 @@ export type VotingResultEntry = {
 
 export type VotingRound = {
   id: string
-  // Neue Runden erhalten einen neuen Schlüssel; Stimmen älterer Runden zählen dadurch nie mit.
   key: string
   position: number
   title: string
@@ -60,7 +57,6 @@ export type VotingState = {
 export type VotingTally = {
   ballotCount: number
   results: VotingResultEntry[]
-  // Aufgelöste Wahl je wählender Person, nur für die Spielleitung bestimmt.
   choiceByVoterId: Map<string, string>
 }
 

@@ -1,6 +1,5 @@
 import { readFile } from 'node:fs/promises'
 
-// Fields read by parseQuestionCatalog; the rest of each NDJSON line is source metadata.
 const runtimeFields = ['id', 'category', 'question', 'answer']
 
 export function slimQuestionCatalog(rawCatalog) {
@@ -15,7 +14,6 @@ export function slimQuestionCatalog(rawCatalog) {
   return `${lines.join('\n')}\n`
 }
 
-// Ships only the runtime fields of the quiz catalog; the source file keeps its full metadata.
 export function questionCatalogPlugin() {
   return {
     name: 'bengtstoolbox-question-catalog',

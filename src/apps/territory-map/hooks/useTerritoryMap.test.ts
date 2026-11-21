@@ -58,7 +58,6 @@ vi.mock('@/lib/firebase/useAnonymousSession', () => ({
   }),
 }))
 
-// Simuliert die Bearbeitungssperre: entsperrt oder mit abgebrochener PIN-Abfrage.
 const editLock = vi.hoisted(() => ({ unlocked: true }))
 
 vi.mock('@/apps/shared/useEditUnlock', async (importOriginal) => {

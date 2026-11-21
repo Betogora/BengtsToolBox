@@ -75,7 +75,6 @@ export function LazyAppRoute({ appId }: { appId: string }) {
   )
 }
 
-/** Abend-Hub unter `/schlag-den-raab` (ohne `appId`) oder eine seiner Apps; dieselbe PIN schützt alle. */
 export function LazyEveningRoute({ appId }: { appId?: string }) {
   const { t } = useI18n()
 

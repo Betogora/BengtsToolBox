@@ -21,7 +21,6 @@ import type { TranslationKey } from '@/lib/i18n'
 export type HubApp = {
   id: string
   titleKey: TranslationKey
-  /** Kürzerer Name für die TopBar, wo der volle Titel abgeschnitten würde (unter 768 px und 1024–1151 px). */
   shortTitleKey?: TranslationKey
   descriptionKey: TranslationKey
   href: string
@@ -29,7 +28,6 @@ export type HubApp = {
   status: 'Live' | 'Preview'
   Icon: LucideIcon
   loadPage: () => Promise<{ default: ComponentType }>
-  /** `evening`: Abend-Hub hinter der PIN unter `/schlag-den-raab`, ohne Lobbys. Standard ist der Haupt-Hub. */
   hub?: 'evening'
 }
 
@@ -218,10 +216,8 @@ const appDefinitions: readonly HubApp[] = [
 
 export const registeredApps: readonly HubApp[] = appDefinitions
 
-/** Haupt-Hub unter `/` und in jeder Lobby. */
 export const dashboardApps: readonly HubApp[] = appDefinitions.filter((app) => !app.hub)
 
-/** Abend-Hub hinter der PIN unter `/schlag-den-raab`. */
 export const eveningApps: readonly HubApp[] = appDefinitions.filter((app) => app.hub === 'evening')
 
 export const isEveningApp = (appId: string) => eveningApps.some((app) => app.id === appId)

@@ -29,7 +29,6 @@ function getArchivePlayerColor(event: ProgressEvent) {
   return event.playerColor || '#0d8e90'
 }
 
-/** Players of an archived dataset as recorded in its chronologically sorted events. */
 export function getArchivePlayers(sortedEvents: ProgressEvent[]) {
   const playersById = new Map<string, ProgressPlayer>()
 
@@ -181,7 +180,6 @@ export function getProgressChartModel(
   }
 }
 
-// Scales, ticks and paths depend on the drawing size; the model above does not.
 export function getProgressChartLayout(
   model: ReturnType<typeof getProgressChartModel>,
   locale: string,

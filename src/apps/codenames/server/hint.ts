@@ -1,6 +1,3 @@
-// Läuft nur im KI-Proxy. Ein Prompt pro Zugwechsel: Spielstand als JSON an OpenRouter, Antwort
-// deterministisch prüfen, bei Regelverstoß genau ein zweiter Versuch. Der Schlüssel taucht nie in
-// Meldungen oder Logs auf.
 import { indexOfWord, leftovers, remaining, type NewClue } from '../logic/engine'
 import { OTHER, type GameState } from '../logic/types'
 import { displayWord, norm } from '../logic/wordlist'
@@ -93,7 +90,6 @@ export const RESPONSE_SCHEMA = {
 
 const up = (w: string) => displayWord(w)
 
-/** Spielstand für den Prompt: alle offenen Begriffe nach Farbe, Kartenzahlen und Verlauf beider Teams. */
 export function buildPromptState(state: GameState) {
   const team = state.turn
   const open = (pred: (c: string) => boolean) =>
@@ -111,7 +107,6 @@ export function buildPromptState(state: GameState) {
       gegnerOffen: remaining(state, OTHER[team]),
       resteEigen: leftovers(state, team).map(up),
     },
-    // Gegnerische Hinweise hört der Geheimdienstchef mit, ihre gemeinten Ziele kennt er nicht.
     verlauf: state.clues.map((c) => ({
       team: c.team,
       hinweis: up(c.word),
@@ -125,7 +120,6 @@ export function buildPromptState(state: GameState) {
 
 export type ValidationResult = { ok: true; clue: NewClue } | { ok: false; error: string }
 
-/** Deterministische Prüfung einer Modellantwort gegen die Hinweisregeln; die Strategie entscheidet das Modell. */
 export function validateResponse(raw: unknown, state: GameState): ValidationResult {
   const errors: string[] = []
   const fail = (error: string): ValidationResult => ({ ok: false, error })
@@ -180,7 +174,6 @@ export function validateResponse(raw: unknown, state: GameState): ValidationResu
   return { ok: true, clue: { word: up(word), number, targets } }
 }
 
-/** Liest JSON aus der Modellantwort, auch wenn es in einem Codeblock steckt. */
 export function parseModelJson(content: string): unknown {
   const trimmed = content.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')
   try {
@@ -260,7 +253,6 @@ async function callOpenRouter(config: HintConfig, messages: ChatMessage[]): Prom
   return content
 }
 
-/** Baut die beiden Nachrichten des ersten Aufrufs: fester Systemprompt plus Spielstand als JSON. */
 export function promptMessages(state: GameState): ChatMessage[] {
   return [
     { role: 'system', content: SYSTEM_PROMPT },
@@ -268,7 +260,6 @@ export function promptMessages(state: GameState): ChatMessage[] {
   ]
 }
 
-/** Fragt das Modell (höchstens zwei Aufrufe) oder nutzt ohne Schlüssel den Platzhalter. */
 export async function generateClue(state: GameState, config: HintConfig): Promise<GeneratedClue> {
   const started = Date.now()
   if (isPlaceholder(config)) {
@@ -296,7 +287,6 @@ export async function generateClue(state: GameState, config: HintConfig): Promis
 
 const PLACEHOLDER_WORDS = ['Platzhalter', 'Probelauf', 'Testhinweis', 'Übungswort', 'Geheimtipp']
 
-/** Ohne Modell: regelkonformer Platzhalter-Hinweis, damit die App durchspielbar bleibt. */
 export function placeholderClue(state: GameState): NewClue {
   const own = state.words.filter((_, i) => state.colors[i] === state.turn && !state.revealed[i])
   const targets = own.slice(0, Math.min(2, own.length))

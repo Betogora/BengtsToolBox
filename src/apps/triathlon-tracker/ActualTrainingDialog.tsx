@@ -137,7 +137,6 @@ function formatKilometersInput(meters: number) {
 
 type ActualTrainingDialogProps = {
   defaultContexts: DefaultTrainingContexts
-  /** Enables the running power estimate. */
   weightKg: number | null
   initialDate: string
   open: boolean
@@ -174,7 +173,6 @@ function ActualTrainingDialogContent({
   const { t } = useI18n()
   const initial = training ?? template
   const initialKind = initial?.discipline ?? 'run'
-  // Strength has no endurance metrics; their hidden drafts behave like running.
   const initialDiscipline: Discipline =
     initialKind === 'strength' ? 'run' : initialKind
   const [localDate, setLocalDate] = useState(initial?.localDate ?? initialDate)
@@ -186,16 +184,13 @@ function ActualTrainingDialogContent({
   const enduranceDiscipline: Discipline = isStrength ? 'run' : discipline
   const [context, setContext] = useState<TrainingContext>(
     initial?.context ??
-      // Saved trainings without one keep the context the analysis assumes.
       (training
         ? defaultContext(initialDiscipline, defaultTrainingContexts, training.isWalk)
-        : // A planned incline only exists on the treadmill.
-          initial?.inclinePercent
+        : initial?.inclinePercent
           ? 'treadmill'
           : defaultContext(initialDiscipline, defaultContexts, initial?.isWalk)),
   )
   const [incline, setIncline] = useState(inclineToInput(initial?.inclinePercent))
-  // A manually chosen context survives switching between running and walking.
   const [contextChosen, setContextChosen] = useState(Boolean(initial?.context))
   const [metrics, setMetrics] = useState<TrainingMetricDraft>(() =>
     trainingMetricDraft(
@@ -267,18 +262,12 @@ function ActualTrainingDialogContent({
       updateTrainingMetrics(current, field, value, enduranceDiscipline),
     )
   }
-  // The field outside the last two inputs is derived from the other two.
-  // Speed in km/h only exists alongside a pace per kilometre.
   const hasSpeed = discipline !== 'swim'
   const metricSpan = hasSpeed ? 'sm:col-span-3' : 'sm:col-span-4'
-  // Records and estimates skip interval sessions, so they are never tests.
   const hasIntervals = intervals.length > 0
-  // Interval runs are always flat; only continuous treadmill sessions incline.
   const showIncline =
     discipline === 'run' && context === 'treadmill' && !hasIntervals
   const detailSpan = showIncline ? 'sm:col-span-3' : 'sm:col-span-4'
-  // Running phases are the source of the totals. Only the distance stays
-  // editable while a phase has no speed yet.
   const runPhases =
     discipline === 'run' && intervals.length > 0
       ? runIntervalSegments(intervals)
@@ -299,8 +288,6 @@ function ActualTrainingDialogContent({
     : null
   const shownPace = phaseTotals ? formatPace(phasePace) : averagePace
   const shownSpeed = phaseTotals ? formatSpeed(phasePace) : averageSpeed
-  // Without a measured value the field shows the running or cycling estimate,
-  // which is derived on display and never stored.
   const powerDraft = {
     discipline,
     isWalk: discipline === 'run' && isWalk,
@@ -327,7 +314,6 @@ function ActualTrainingDialogContent({
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
     const parsedDuration = parseTrainingDuration(shownDuration)
-    // Strength keeps only the duration; hidden endurance drafts are ignored.
     const parsedDistance = isStrength ? null : optionalNumber(shownDistance)
     const parsedAveragePace =
       !isStrength && shownPace ? parsePace(shownPace) : null
@@ -568,7 +554,6 @@ function ActualTrainingDialogContent({
                   />
                 </div>
               )}
-              {/* Status nur, wenn die Werte aus den Intervallen stammen; die Rechenregel erklären die grauen Felder. */}
               {phaseTotals && (
                 <p className="type-caption col-span-2 text-muted-foreground sm:col-span-12">
                   {t('triathlon.form.metricsFromIntervals')}

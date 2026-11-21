@@ -15,8 +15,6 @@ import { defaultLobby, type Lobby } from '@/lobbies/types'
 
 type TileSize = 'large' | 'wide' | 'small'
 
-// Display order at every width and size of the wide-screen tiles; complex
-// multi-view apps get more room. Unlisted apps follow as small tiles in registry order.
 const bentoLayout: Record<string, TileSize> = {
   'swiss-tournaments': 'large',
   'territory-map': 'large',
@@ -70,13 +68,9 @@ function AppLink({
   )
 }
 
-// Only the hover properties animate; the background must switch together with the
-// title glow when the color scheme changes.
 const tileCardClass =
   'relative h-full overflow-hidden transition-[translate,border-color,box-shadow] duration-200 group-hover:-translate-y-0.5 group-hover:border-primary/45 group-hover:shadow-[0_18px_46px_-34px_rgba(6,52,79,0.55)]'
 
-// A glyph-tight card-colored glow keeps the title readable over illustrations
-// without masking a whole area of the motif.
 const titleHaloClass =
   'relative w-fit [text-shadow:0_0_1px_var(--card),0_0_3px_var(--card),0_0_6px_var(--card),0_0_10px_var(--card)]'
 
@@ -174,7 +168,6 @@ function CompactTile({ app, href }: AppTileProps) {
 export function DashboardPage({ lobby }: { lobby?: Lobby }) {
   const { locale, t } = useI18n()
   const activeLobby = lobby ?? defaultLobby
-  // Der Tooltip nennt, was der Button nicht zeigt: bei eigenen Lobbys Beitrittscode und Alter.
   const isDefaultLobby = activeLobby.kind === 'default'
   const lobbyDetail = isDefaultLobby
     ? undefined
@@ -195,7 +188,6 @@ export function DashboardPage({ lobby }: { lobby?: Lobby }) {
         </h1>
 
         <div className="flex min-w-0 max-w-full items-center justify-end gap-2 justify-self-end max-[28rem]:justify-start max-[28rem]:justify-self-start">
-          {/* Die aktive Lobby führt in den Lobby-Bereich. */}
           <Tooltip
             side="bottom"
             title={isDefaultLobby ? t('lobby.defaultDescription') : activeLobby.name}
@@ -224,7 +216,6 @@ export function DashboardPage({ lobby }: { lobby?: Lobby }) {
   )
 }
 
-/** Kachelraster eines Hubs; ohne `sizeOf` gilt das Bento-Layout des Haupt-Hubs. */
 export function AppTileGrid({
   apps,
   hrefOf = (app) => app.href,
@@ -238,7 +229,6 @@ export function AppTileGrid({
 
   return (
     <>
-      {/* Phones get uniform picture tiles; wider screens weight tiles by app complexity. */}
       <section className="grid grid-cols-2 gap-3 sm:hidden">
         {bentoApps.map((app) => (
           <CompactTile key={app.id} app={app} href={hrefOf(app)} />

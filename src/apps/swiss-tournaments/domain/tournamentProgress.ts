@@ -95,7 +95,6 @@ export function getTournamentProgress(
     isComplete:
       tournament.numberOfRounds > 0 &&
       completedUnitCount >= tournament.numberOfRounds,
-    // The input follows the progress shown to the user, including fully scored drafts.
     minimumEditableUnitCount:
       tournament.format === 'marioKart'
         ? completedUnitCount
@@ -103,7 +102,6 @@ export function getTournamentProgress(
             tournament,
             isRoundCompleteForProgress,
           ),
-    // Saving must not truncate any officially completed round or played race.
     minimumSavableUnitCount:
       tournament.format === 'marioKart'
         ? (marioKartProgress?.highestCompletedCycle ?? 0)

@@ -69,7 +69,6 @@ export function useVoting(lobbyId?: string) {
     lobbyId: activeLobbyId,
     personId: readIdentity(activeLobbyId),
   }))
-  // Beim Lobbywechsel gilt sofort die Identität der neuen Lobby.
   const storedPersonId =
     identity.lobbyId === activeLobbyId ? identity.personId : readIdentity(activeLobbyId)
 
@@ -173,7 +172,6 @@ export function useVoting(lobbyId?: string) {
     let personId = existingId
     const result = await commitSyncBatch((batch) => {
       if (existingId) {
-        // Wer schon als Kandidat genannt wurde, übernimmt beim Anmelden diesen Eintrag.
         peopleStore.mergeItem(existingId, { source: 'self', color, lastUpdatedBy: session.userId }, batch)
       } else {
         personId = stagePerson(batch, name, 'self', color)
@@ -226,7 +224,6 @@ export function useVoting(lobbyId?: string) {
   const recolorPerson = (personId: string, color: string) =>
     peopleStore.mergeItem(personId, { color, lastUpdatedBy: session.userId })
 
-  // Löscht die Person samt Aliasen und eigener Stimmen; Stimmen für sie entfallen in der Auszählung.
   const deletePerson = (personId: string) => {
     const ids = allPeople
       .filter((person) => resolvePersonId(peopleById, person.id) === personId)
@@ -275,7 +272,6 @@ export function useVoting(lobbyId?: string) {
 
   const setVotersVisible = (votersVisible: boolean) => saveActiveRound({ votersVisible })
 
-  // Archiviert die aktuelle Runde mit festem Ergebnis und startet mit denselben Personen neu.
   const startNewRound = () => {
     const now = new Date().toISOString()
     const archiveId = `round-${createRandomId()}`

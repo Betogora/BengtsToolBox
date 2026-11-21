@@ -39,8 +39,6 @@ export function getPersonalRecords(
     asOfLocalDate: string
   },
 ): PersonalRecords {
-  // Whole-session averages cannot establish a faster segment inside a session.
-  // Exact distance/duration matches avoid presenting estimates as measurements.
   const comparable = trainings
     .filter(
       (training) =>
@@ -123,11 +121,9 @@ export type ClimbRecord = {
 }
 
 export type WalkingClimbRecords = {
-  /** Best average climbing rate in vertical metres per hour. */
   climbRate: ClimbRecord | null
 }
 
-// Shorter sessions overstate the sustainable climbing rate.
 const minimumClimbRateDurationSeconds = 1_200
 
 function betterRecord(
@@ -144,7 +140,6 @@ function betterRecord(
     : current
 }
 
-/** Walking records come from continuous inclined treadmill walks. */
 export function getWalkingClimbRecords(
   trainings: readonly ActualTraining[],
   asOfLocalDate: string,

@@ -46,8 +46,6 @@ function writeStoredLanguage(language: Language) {
     return
   }
 
-  // Language persistence is deliberately best-effort; the active UI language
-  // remains usable even when the browser blocks local storage.
   localStore.writeText(storageKey, language)
 }
 
@@ -69,8 +67,6 @@ function normalizeDate(value: Date | number | string) {
 
 export function LanguageProvider({ children }: PropsWithChildren) {
   const [language, setLanguageState] = useState<Language>(readStoredLanguage)
-  // A stored non-default language renders only once its texts are there, so the
-  // first paint is never German for English users.
   const [isReady, setIsReady] = useState(() => isLanguageLoaded(language))
   const requestedLanguage = useRef(language)
   const locale = locales[language]
@@ -100,9 +96,7 @@ export function LanguageProvider({ children }: PropsWithChildren) {
       return undefined
     }
 
-    // Preload English while idle so switching stays instant.
     const preload = () => void loadLanguage('en')
-    // Safari has no requestIdleCallback; a short delay serves the same purpose.
     if (typeof window.requestIdleCallback === 'function') {
       const id = window.requestIdleCallback(preload, { timeout: 3_000 })
       return () => window.cancelIdleCallback(id)
@@ -120,7 +114,6 @@ export function LanguageProvider({ children }: PropsWithChildren) {
       return
     }
 
-    // Keep the current texts until the dictionary arrives; German stays the fallback if it fails.
     void loadLanguage(nextLanguage).then(() => {
       if (requestedLanguage.current === nextLanguage) setLanguageState(nextLanguage)
     })

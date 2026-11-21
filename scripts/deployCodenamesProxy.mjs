@@ -1,5 +1,3 @@
-// Bündelt den Codenames-KI-Proxy zu einer einzigen Vercel Function und deployt sie in das
-// eigene Vercel-Projekt (nie in ein anderes). Aufruf: node scripts/deployCodenamesProxy.mjs [--dry-run]
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdir, rm, writeFile } from 'node:fs/promises'

@@ -10,7 +10,6 @@ const languageOptions: {
   { labelKey: 'language.en.label', value: 'en' },
 ]
 
-// Text-Umschalter im Segmented-Stil; ohne Flaggen bleibt das Chrome einfarbig.
 export function LanguageSelector() {
   const { language, setLanguage, t } = useI18n()
   const { listRef, indicatorRef } = useSlidingIndicator()

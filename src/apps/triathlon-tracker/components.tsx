@@ -12,7 +12,6 @@ function formatDistance(meters: number | null, locale: string) {
   return `${numberFormat(locale, { maximumFractionDigits: 2 }).format(meters / 1000)} km`
 }
 
-// Kennzahlenband: eine Fläche, Haarlinien als Teiler, Werte auf der Metrik-Skala.
 export function StatBand({
   children,
   className,

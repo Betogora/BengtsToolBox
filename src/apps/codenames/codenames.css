@@ -1,4 +1,3 @@
-/* Codenames: Spielfarben. Kontrast Begriff auf Kartenfarbe jeweils mindestens 4,5 : 1. */
 .codenames-page {
   --cn-red: #b42318;
   --cn-red-soft: #fdecea;
@@ -23,7 +22,6 @@
   --cn-assassin-foreground: #0e141b;
 }
 
-/* Begriffe brechen auf schmalen Karten an weichen Trennstellen (components/hyphenate.ts). */
 .codename-word {
   hyphens: manual;
   -webkit-hyphens: manual;

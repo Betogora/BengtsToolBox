@@ -115,7 +115,6 @@ export function TournamentPlayersWorkflow({
             </div>
           </form>
 
-          {/* Mobil eine Tabellenzeile pro Spieler – Name, DWZ, Status und Löschen nebeneinander. */}
           <div className="divide-y overflow-hidden rounded-lg border bg-card md:hidden">
             <div className="type-field-label grid grid-cols-[1rem_minmax(0,1fr)_4rem_4.5rem_2rem] gap-1 bg-muted/50 px-2 py-1.5 text-muted-foreground max-[374px]:grid-cols-[1rem_minmax(0,1fr)_4rem]">
               <span>#</span>
@@ -160,7 +159,6 @@ export function TournamentPlayersWorkflow({
                       })
                     }
                   />
-                  {/* Unter 375 px rutschen Status und Löschen in eine zweite Zeile. */}
                   <div className="contents max-[374px]:col-span-2 max-[374px]:col-start-2 max-[374px]:grid max-[374px]:grid-cols-[minmax(0,1fr)_2rem] max-[374px]:gap-1">
                     <Select
                       value={player.status}

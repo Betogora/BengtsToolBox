@@ -38,7 +38,6 @@ import {
 import { useI18n } from '@/lib/i18n'
 import { isValidLocalDate } from '@/lib/localDates'
 
-// Nur eine Darstellung wird aufgebaut; beide gleichzeitig verdoppeln die teuren Zeilen.
 const desktopQuery = '(min-width: 48rem)'
 const subscribeDesktop = (onChange: () => void) => {
   const query = window.matchMedia(desktopQuery)
@@ -52,7 +51,6 @@ const useIsDesktop = () =>
     () => false,
   )
 
-// So viele Zeilen erscheinen sofort beim Aufklappen, der Rest folgt im Hintergrund.
 const initialRowCount = 12
 
 const drinkValueOptions = [

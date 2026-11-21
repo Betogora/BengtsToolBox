@@ -1,5 +1,3 @@
-// Wählt die Browser-Specs, die eine Änderung betreffen kann. Unbekannte Pfade gelten
-// als gemeinsame Infrastruktur und starten die volle Suite.
 import { execFileSync, spawnSync } from 'node:child_process'
 import { appendFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -7,13 +5,11 @@ import { fileURLToPath } from 'node:url'
 const specDirectory = 'tests/browser'
 const translationFiles = ['src/lib/i18n/translations.ts', 'src/lib/i18n/englishTranslations.ts']
 
-// Zusätzlich zur Konvention src/apps/<id>/ → tests/browser/<id>.spec.ts.
 export const specDependencies = {
   'browser-smoke': [
     'src/apps/coinflip/',
     'src/apps/schlag-den-raab/',
     'src/apps/scoreboard/',
-    // Texte gehören meist zur App im selben Commit; der Smoke-Lauf deckt gemeinsame Texte ab.
     ...translationFiles,
   ],
   'color-picker': [
@@ -42,7 +38,6 @@ export const specDependencies = {
   ],
 }
 
-// Dateien ohne Einfluss auf die im lokalen Modus ausgelieferte App.
 const irrelevantPatterns = [
   /\.md$/,
   /^docs\//,
@@ -108,8 +103,6 @@ function changedFilesSince(base, includeWorkingTree) {
   ]
 }
 
-// CI: --base <sha> schreibt run/specs nach GITHUB_OUTPUT; ohne Basis läuft alles.
-// Lokal: --base origin/main --run startet Playwright für Commits und Arbeitsbaum.
 function main(args) {
   const baseIndex = args.indexOf('--base')
   const base = baseIndex >= 0 ? args[baseIndex + 1] : ''
@@ -132,7 +125,6 @@ function main(args) {
     console.log('Keine Browser-Specs betroffen.')
   }
 
-  // Bei voller Suite keine Dateiliste, damit auch neue Specs sicher laufen.
   const specArgs =
     selection.mode === 'some'
       ? selection.specs.map((spec) => `${specDirectory}/${spec}.spec.ts`)

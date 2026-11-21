@@ -1,8 +1,4 @@
 export type Discipline = 'swim' | 'bike' | 'run'
-/**
- * Strength training is a plannable and loggable training kind with duration
- * only. It is no discipline: no tiles, records, contexts or performance data.
- */
 export type TrainingDiscipline = Discipline | 'strength'
 
 export const trainingContexts = {
@@ -28,7 +24,6 @@ export const defaultTrainingContexts = {
 
 export const defaultWalkContext = 'treadmill' satisfies RunningContext
 
-/** Preselected for new trainings; runs mostly happen on the treadmill. */
 export const newTrainingContexts = {
   ...defaultTrainingContexts,
   run: 'treadmill',
@@ -36,7 +31,6 @@ export const newTrainingContexts = {
 
 export type RunVariant = 'run' | 'walk'
 
-/** Purpose of a run: Zone 2, threshold or VO2max. Walks are always easy. */
 export const runIntensities = ['easy', 'threshold', 'vo2max'] as const
 export type RunIntensity = (typeof runIntensities)[number]
 
@@ -51,7 +45,6 @@ export type PlanPaces = Record<RunVariant, number>
 export type TrackerSettings = {
   schemaVersion: 1
   weightKg: number | null
-  /** Optional; lets efficiency count only the heart rate above rest. */
   restingHeartRateBpm?: number | null
   /** Missing values fall back to `defaultPlanPaces`. */
   planPaceSecondsPerKilometer?: Partial<Record<RunVariant, number>>
@@ -64,7 +57,6 @@ export type PlannedTraining = {
   localDate: string
   startMinutes: number | null
   discipline: TrainingDiscipline
-  /** Walking is a variant of running, never a discipline of its own. */
   isWalk?: boolean
   /** Treadmill incline in percent; only for walks and runs. */
   inclinePercent?: number | null
@@ -98,7 +90,6 @@ export type ActualTraining = {
   localDate: string
   startMinutes: number | null
   discipline: TrainingDiscipline
-  /** Walking is a variant of running, never a discipline of its own. */
   isWalk?: boolean
   /** Treadmill incline in percent; only for walks and runs. */
   inclinePercent?: number | null

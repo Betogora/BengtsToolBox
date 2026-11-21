@@ -12,7 +12,6 @@ import {
 import { AppShell } from '@/components/layout/AppShell'
 import { DashboardPage } from '@/components/layout/DashboardPage'
 
-// Haupt-Hub-Apps laufen global und in Lobbys; Abend-Hub-Apps nur global hinter der PIN.
 const mainAppRoutes = appRoutes.filter((route) => !isEveningApp(route.appId))
 const eveningAppRoutes = appRoutes.filter((route) => isEveningApp(route.appId))
 
@@ -33,7 +32,6 @@ export const router = createBrowserRouter([
         path: route.path,
         element: <LazyEveningRoute appId={route.appId} />,
       })),
-      // Frühere Adresse von Codenames vor dem Umzug in den Abend-Hub.
       {
         path: 'apps/codenames',
         element: <Navigate to="/schlag-den-raab/codenames" replace />,

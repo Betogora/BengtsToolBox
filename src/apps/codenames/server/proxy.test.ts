@@ -26,7 +26,6 @@ function setup(fetchImpl?: typeof fetch, openRouterKey?: string) {
 
 const secretOf = (game: string) => unseal<GameState>(game, SECRET, 'codenames-state-v1')
 
-/** Die öffentliche Sicht verrät weder Farben offener Karten noch Ziele, Zuversicht oder Undo-Stände. */
 async function assertNoSecrets({ game, view }: GameResponse) {
   if (view.phase === 'ende') return
   const secret = await secretOf(game)

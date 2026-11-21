@@ -57,7 +57,6 @@ test('A new player waits for sync and twelve players remain readable', async ({ 
   await page.getByLabel('Dein Spielername').fill('Keyboard')
   await page.getByRole('button', { name: 'Beitreten', exact: true }).click()
   await expect(page.getByText('Spieler 12', { exact: true })).toBeVisible()
-  // A late join waits for a new explicit host sync.
   await expect(page.getByRole('button', { name: 'Gesperrt', exact: true })).toBeDisabled()
   await app.expectHealthy()
   await page.getByRole('button', { name: 'Profil', exact: true }).click()

@@ -22,7 +22,6 @@ type BrowserFixtures = {
 const productionFirebaseHost =
   /(^|\.)(googleapis\.com|firebaseio\.com|firebasedatabase\.app|firebaseapp\.com)$/
 
-// Emulator-Projekte heißen demo-*; alles andere wäre ein echtes Firebase-Projekt.
 export function isProductionFirebaseRequest(url: URL) {
   return productionFirebaseHost.test(url.hostname) && !url.hostname.startsWith('demo-')
 }
@@ -42,8 +41,6 @@ function formatAxeViolations(
 }
 
 export const test = base.extend<BrowserFixtures>({
-  // Browsertests dürfen nie echte Daten verändern, auch nicht über einen
-  // wiederverwendeten Server mit .env.local.
   context: async ({ context }, provideContext) => {
     const blockedRequests: string[] = []
     await context.route(isProductionFirebaseRequest, (route) => {

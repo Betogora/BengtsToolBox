@@ -1,5 +1,3 @@
-// Spiellogik als reine Funktionen, portiert aus dem Skill-Skript `codenames.mjs`.
-// Jede Funktion gibt einen neuen Spielstand zurück; der übergebene bleibt unverändert.
 import { cryptoRandomInt, shuffle, type RandomInt } from './random'
 import {
   OTHER,
@@ -58,13 +56,11 @@ export function createGame(
   }
 }
 
-/** Index eines Begriffs (ohne Groß-/Kleinschreibung, Umlaute tolerant) oder -1. */
 export function indexOfWord(s: GameState, word: string): number {
   const key = norm(word)
   return s.words.findIndex((w) => norm(w) === key)
 }
 
-/** Offene Ziele früherer Hinweise eines Teams (in Reihenfolge, ohne Dubletten). */
 export function leftovers(s: GameState, team: Team): string[] {
   const open = new Set<string>()
   for (const c of s.clues) {
@@ -83,7 +79,6 @@ export type NewClue = {
   targets: string[]
 }
 
-/** Registriert einen (bereits geprüften) Hinweis und eröffnet die Ratephase. */
 export function giveClue(state: GameState, clue: NewClue): GameState {
   if (state.phase !== 'hinweis') {
     throw new GameError(state.phase === 'ende' ? 'Das Spiel ist beendet.' : 'Es läuft bereits ein Hinweis.')
@@ -133,7 +128,6 @@ export type RevealOutcome = {
   turnEnded: boolean
 }
 
-/** Deckt eine Karte auf und wertet sie nach den Regeln. */
 export function reveal(state: GameState, index: number): { state: GameState; outcome: RevealOutcome } {
   if (state.phase !== 'raten') {
     throw new GameError(state.phase === 'ende' ? 'Das Spiel ist beendet.' : 'Erst muss ein Hinweis gegeben werden.')
@@ -169,7 +163,6 @@ export function reveal(state: GameState, index: number): { state: GameState; out
   return { state: s, outcome: { word, color, kind, turnEnded: s.phase !== 'raten' } }
 }
 
-/** Beendet den Zug freiwillig; erst nach mindestens einem Rateversuch erlaubt. */
 export function pass(state: GameState): GameState {
   if (state.phase !== 'raten') throw new GameError('Passen geht nur während des Ratens.')
   if (state.clue!.guessesMade === 0) throw new GameError('Pro Hinweis ist mindestens ein Rateversuch Pflicht.')
@@ -181,7 +174,6 @@ export function pass(state: GameState): GameState {
 
 export const canUndo = (s: GameState) => s.undo.length > 0
 
-/** Nimmt den letzten Rateversuch bzw. das letzte Passen zurück. */
 export function undo(state: GameState): GameState {
   if (!state.undo.length) throw new GameError('Es gibt nichts rückgängig zu machen.')
   const stack = [...state.undo]

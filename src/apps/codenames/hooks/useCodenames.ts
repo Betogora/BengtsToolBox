@@ -73,7 +73,6 @@ export function useCodenames(lobbyId?: string) {
       const { model, reasoning } = settingsRef.current
       try {
         const response = await codenamesProxy.hint({ game, model, reasoning })
-        // Inzwischen rückgängig gemacht oder neu gestartet: Hinweis verwerfen.
         if (latest.current.game === game) await commit(response)
         if (hintGame.current === game) setHint({ status: 'idle' })
       } catch (error) {
@@ -90,7 +89,6 @@ export function useCodenames(lobbyId?: string) {
       setBusy(true)
       try {
         const response = await action()
-        // commit setzt den neuen Stand sofort; der Hinweis wartet nicht auf das Speichern in Firestore.
         const saved = commit(response, wordlist)
         if (response.view.phase === 'hinweis') void requestHint(response.game)
         else setHint({ status: 'idle' })

@@ -18,8 +18,6 @@ export function insertUiCatalogBundle(html, { style, script }) {
   return removeUiCatalogBundle(html).replace('</body>', () => `${bundle}\n</body>`)
 }
 
-// docs/ui-elements.html bettet seine Live-Demos für den direkten Dateiaufruf ein.
-// Dev-Server und Build ersetzen dieses Bundle durch das Modul aus src.
 export function uiCatalogPlugin() {
   return {
     name: 'bengtstoolbox-ui-catalog',

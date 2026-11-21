@@ -107,7 +107,6 @@ function PlannedTrainingDialogContent({
   const [incline, setIncline] = useState(
     inclineToInput((training ?? template)?.inclinePercent),
   )
-  // Only walks and runs have a default pace to complete the plan with.
   const planPace = (nextDiscipline: TrainingDiscipline, nextIsWalk: boolean) =>
     nextDiscipline === 'run' ? planPaces[nextIsWalk ? 'walk' : 'run'] : null
   const updatePlanMetric = (field: PlanMetricField, value: string) =>

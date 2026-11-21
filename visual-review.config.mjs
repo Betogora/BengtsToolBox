@@ -26,13 +26,11 @@ const review = {
   },
   settle: 700,
   setup: async (page, base) => {
-    // Aufnahmen verändern nie echte Daten, auch nicht über einen Server mit .env.local.
     await page.context().route(
       (url) => /(^|\.)(googleapis\.com|firebaseio\.com|firebasedatabase\.app|firebaseapp\.com)$/.test(url.hostname),
       (route) => route.abort('blockedbyclient'),
     )
     await page.goto(base + '/apps/triathlon-tracker')
-    // Szenen zeigen auch Bearbeitungsabläufe; die Bearbeitungs-PIN gilt als eingegeben.
     await page.addInitScript(() =>
       window.sessionStorage.setItem('bengts-toolbox:edit-protection:unlocked', 'true'),
     )
@@ -365,7 +363,6 @@ Object.assign(review.scenes, {
   },
 })
 
-// Sushi-Map: vier Touristen mit Besuchen auf beiden Karten, Deutschlandkarte aktiv.
 const sushiPath = '/apps/sushi'
 const seedSushi = () => {
   const base = 'apps/territory-map/sessions/default'
@@ -447,7 +444,6 @@ review.scenes['sushi-umbenennen'] = {
   },
 }
 
-// Fortschritts-Dashboard: fünf Spieler (einer mit langem Namen) über einen Abend, ein Archiv.
 const progressPath = '/apps/progress-dashboard'
 const seedProgress = () => {
   const base = 'apps/progress-dashboard/sessions/default'
@@ -517,7 +513,6 @@ Object.assign(review.scenes, {
       await page.evaluate(() => scrollTo(0, 640))
     },
   },
-  // Zentraler Eintragsdialog mit Spieler Paul und halber Menge.
   'progress-eintragen': {
     path: progressPath,
     run: async ({ page }) => {
@@ -549,7 +544,6 @@ Object.assign(review.scenes, {
   'progress-leer': { path: `${progressPath}?review-empty=1` },
 })
 
-// Schweizer Turnier: Turnier über die Oberfläche anlegen, eine Runde auswerten, zweite Runde erzeugen.
 const swissPath = '/apps/swiss-tournaments'
 const startSwiss = async (page) => {
   await page.getByRole('button', { name: 'Neues Turnier' }).click()
@@ -600,7 +594,6 @@ Object.assign(review.scenes, {
         .evaluate((el) => el.scrollIntoView({ block: 'center' }))
     },
   },
-  // Wie oben, Maus über der ersten Ergebniskorrektur.
   'swiss-paarungen-hover': {
     path: swissPath,
     run: async ({ page }) => {
@@ -649,7 +642,6 @@ const sceneDisciplines = {
 for (const [name, discipline] of Object.entries(sceneDisciplines))
   review.scenes[name].discipline = discipline
 
-// Layouts with a discipline switcher show one sport at a time.
 async function focusDiscipline(page, discipline) {
   const switcher = page.locator('[data-discipline-switch]:visible')
   if (!(await switcher.count())) return
@@ -662,7 +654,6 @@ async function focusDiscipline(page, discipline) {
 
 for (const scene of Object.values(review.scenes)) {
   const run = scene.run
-  // Mobile icon tabs show only the active label, so tabs are opened by role.
   const tab = scene.click?.find((text) => triathlonTabs.has(text))
   if (tab) scene.click = scene.click.filter((text) => text !== tab)
   scene.run = async (context) => {

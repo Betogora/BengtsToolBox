@@ -2,8 +2,6 @@ import type { ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
 
-// Mobil sitzt die eine Primäraktion einer Ansicht unten angeheftet.
-// Die Seite braucht darunter genug Abstand (z. B. pb-28), damit nichts verdeckt wird.
 export function BottomActionBar({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div

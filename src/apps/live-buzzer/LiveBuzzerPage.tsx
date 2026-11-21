@@ -179,7 +179,6 @@ export function LiveBuzzerPage() {
             <CardHeader><CardTitle className="flex items-center justify-between gap-2">
               {t('liveBuzzer.host')}<Badge variant="secondary"><Lock className="size-3" />{t('liveBuzzer.hostProtected')}</Badge>
             </CardTitle></CardHeader>
-            {/* Eine Primäraktion, darunter der Status und die Nebenaktionen als ruhige Zeile. */}
             <CardContent className="grid gap-2">
               <Button disabled={!app.canOpenRound} onClick={() => { void app.openRound() }}>{t('liveBuzzer.nextRound')}</Button>
               <div role="status" className="type-caption text-muted-foreground">{t('liveBuzzer.syncProgress', { ready: app.syncReadyCount, total: app.players.length })}</div>

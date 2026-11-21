@@ -9,9 +9,6 @@ import { cn } from '@/lib/utils'
 
 const statusClassName = 'type-label flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground'
 
-// Ein Seitenkopf für alle Apps. In der Shell stehen Icon, Titel und Aktionen sichtbar in der TopBar; in der
-// Seite bleiben die Überschrift für Screenreader (auch bei ausgeblendeter Leiste) und der Status als ruhige
-// Textzeile. Ohne Shell erscheint alles als eigene Kopfzeile.
 export function AppPageHeader({
   actions,
   className,
@@ -23,7 +20,6 @@ export function AppPageHeader({
   actions?: ReactNode
   className?: string
   Icon: LucideIcon
-  // Kürzere Fassung für die TopBar, wo der volle Titel nicht passt (unter 768 px und 1024–1151 px).
   shortTitle?: string
   status?: ReactNode
   title: string
@@ -61,7 +57,6 @@ export function AppPageHeader({
   )
 }
 
-// Statuseintrag im Seitenkopf: Text mit optionalem Icon, nie eine Button-Attrappe.
 export function AppPageStatus({
   children,
   className,

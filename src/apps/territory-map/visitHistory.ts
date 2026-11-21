@@ -14,10 +14,6 @@ export type TerritoryVisitHistory = {
   hiddenDayCount: number
 }
 
-/**
- * Besuchstage eines Gebiets, neueste zuerst. Der erste Tag ist der, nach dem
- * die Karte das Gebiet einfärbt; ältere Tage werden nach `limit` gekürzt.
- */
 export function getTerritoryVisitHistory(
   events: TerritoryVisitEvent[],
   mapId: TerritoryMapId,

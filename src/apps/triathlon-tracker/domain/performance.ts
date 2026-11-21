@@ -62,7 +62,6 @@ export type PowerActivityPerformancePoint = {
   averagePowerWatts: number
 }
 
-// Conservative product guards, not statistical confidence intervals.
 const maximumModelError = 0.1
 const performanceWindowMonths = 3
 
@@ -108,8 +107,6 @@ export function isComparableContinuousTraining(
   context: TrainingContext,
   asOfLocalDate: string,
   metric: 'distance' | 'power',
-  // Walks and inclined runs only enter efficiency trends via their equivalent;
-  // interval sessions only via their phase table.
   variant: { isWalk?: boolean; allowIncline?: boolean; intervals?: boolean } = {},
 ) {
   const baseAvailability =
@@ -120,7 +117,6 @@ export function isComparableContinuousTraining(
       : training.powerAnalyticsAvailableFromLocalDate
   return (
     training.discipline === discipline &&
-    // Walks count towards running volume but never towards running performance.
     Boolean(training.isWalk) === Boolean(variant.isWalk) &&
     (variant.allowIncline || !(training.inclinePercent ?? 0)) &&
     (training.context === context ||
@@ -357,8 +353,6 @@ function buildDistanceResult(
   const maximumDistance = Math.max(...distances)
   const estimates = targetDistances.flatMap<PerformanceEstimate>(
     (targetDistance) => {
-      // The CSS test pair can support the requested 1,500 m extrapolation,
-      // but does not justify unlimited projection beyond its anchor range.
       if (allowPartialEstimates && (
         !Number.isFinite(targetDistance) || targetDistance <= 0 ||
         targetDistance > maximumDistance * 4
@@ -422,7 +416,6 @@ function supportedRunTargets(
       distance > 0 &&
       (distance >= 5_000 || distance >= minimumDistance / 2) &&
       distance <= maximumDistance * 2 &&
-      // The factor-two limit for longer targets is a conservative product guard.
       // Short CS trials do not establish half-marathon endurance. Riegel alone
       // systematically underestimates recreational runners' marathon times.
       (distance <= 10_000 || model.kind === 'power-law') &&

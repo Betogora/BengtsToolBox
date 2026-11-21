@@ -40,7 +40,6 @@ export function SushiScoreCard({
   isOpen: boolean
   onAdd: () => Promise<void>
   onColorChange: (playerId: string, color: string) => unknown
-  /** Liefert, ob die Tabelle bearbeitet werden darf, und fragt dafür bei Bedarf die PIN ab. */
   onEditRequest: () => Promise<boolean>
   onNameChange: (playerId: string, name: string) => Promise<unknown> | void
   onRemove: (playerId: string) => unknown
@@ -50,9 +49,7 @@ export function SushiScoreCard({
 }) {
   const { t } = useI18n()
   const [isEditRequested, setIsEditRequested] = useState(false)
-  // Ohne synchronisierten Datensatz bleibt die Tabelle schreibgeschützt.
   const isEditing = isEditRequested && isDatasetReady
-  // Die drei Stammspieler bleiben immer erhalten.
   const removableIds = new Set(players.slice(3).map((player) => player.id))
 
   return (
@@ -108,7 +105,6 @@ export function SushiScoreCard({
                           value={player.color}
                           onValueCommit={(color) => onColorChange(player.id, color)}
                         />
-                        {/* Beim Umbenennen überdeckt das Eingabefeld die ganze Zeile. */}
                         <span className="min-w-0 flex-1 has-[input]:absolute has-[input]:inset-0 has-[input]:z-10 has-[input]:flex has-[input]:items-center has-[input]:bg-card has-[input]:px-1.5">
                           <InlineTextEdit
                             ariaLabel={t('territory.touristNameAria', { name: player.name })}

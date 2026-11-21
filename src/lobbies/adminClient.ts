@@ -25,8 +25,6 @@ type AdminDeviceOverview = {
   nextCursor: null
 }
 
-// Deliberately a convenience barrier, not a security boundary. The value is visible
-// in the web bundle; Firestore Rules remain responsible for protecting normal data.
 export const LOBBY_ADMIN_PIN = '5340'
 
 export function isLobbyAdminPin(pin: string) {

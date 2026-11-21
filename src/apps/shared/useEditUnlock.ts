@@ -25,7 +25,6 @@ export function isEditLocked(error: unknown) {
 }
 
 const listeners = new Set<() => void>()
-// Ohne Session Storage bleibt die Freischaltung bis zum Neuladen der Seite erhalten.
 let unlockedInMemory = false
 
 function subscribe(listener: () => void) {
@@ -46,13 +45,9 @@ function markUnlocked() {
 }
 
 export type EditUnlock = {
-  /** Änderungen sind ohne weitere PIN-Abfrage erlaubt. */
   isUnlocked: boolean
-  /** Eine Änderung wartet gerade auf die PIN. */
   isPrompting: boolean
-  /** Fragt bei Bedarf die PIN ab; liefert, ob danach geändert werden darf. */
   requestUnlock: () => Promise<boolean>
-  /** Umhüllt eine Änderung: sofort oder erst nach richtiger PIN ausführen, sonst `lockedResult` liefern. */
   protect: <Args extends unknown[], T>(
     write: (...args: Args) => T | Promise<T>,
     lockedResult: T,
@@ -61,10 +56,6 @@ export type EditUnlock = {
   cancel: () => void
 }
 
-/**
- * Schützt Änderungen am globalen Datensatz mit der Bearbeitungs-PIN; Lobby-Daten bleiben frei.
- * Die Freischaltung gilt für alle geschützten Apps bis zum Ende der Browser-Sitzung.
- */
 export function useEditUnlock(lobbyId: string): EditUnlock {
   const isStoredUnlocked = useSyncExternalStore(subscribe, readUnlocked, () => false)
   const isUnlocked = lobbyId !== defaultLobby.id || isStoredUnlocked

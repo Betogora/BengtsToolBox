@@ -7,7 +7,6 @@ import { cn } from '@/lib/utils'
 const iconClassName =
   'absolute size-4 transition-[rotate,scale,opacity] duration-300 ease-out motion-reduce:transition-none'
 
-// One button flips between light and dark; the icon shows the active scheme and turns into the other.
 export function ColorSchemeToggle({ className }: { className?: string }) {
   const { colorScheme, setColorScheme } = useColorScheme()
   const { t } = useI18n()

@@ -1,6 +1,5 @@
 import { expect, test } from './browserApp'
 
-// Diese Abläufe bearbeiten den globalen Datensatz; die Sperre selbst prüft edit-lock.spec.ts.
 test.beforeEach(async ({ context }) => {
   await context.addInitScript(() =>
     window.sessionStorage.setItem('bengts-toolbox:edit-protection:unlocked', 'true'),
@@ -55,7 +54,6 @@ test('Globaler Farbkreis zeigt live an und speichert direkte Änderungen', async
   await expect.poll(() => colorPickerFrames.count()).toBeGreaterThan(1)
 
   const picker = colorPickerFrames.first()
-  // Alle kompakten Farbwähler sind runde Farbpunkte gleicher Form.
   const swatchesAreRound = await colorPickerFrames.evaluateAll((frames) =>
     frames.map((frame) => {
       const dot = frame.querySelector('span[aria-hidden="true"]')

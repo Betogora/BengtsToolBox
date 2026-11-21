@@ -34,11 +34,9 @@ type DatePickerProps = {
   onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void
   required?: boolean
   disabled?: boolean
-  /** Single-line field without visible label, e.g. inside a toolbar. */
   compact?: boolean
 }
 
-// Formatierer sind teuer anzulegen; lange Listen mit vielen Datumsfeldern teilen sie sich.
 const formattersByLocale = new Map<string, Record<'month' | 'monthYear' | 'weekday' | 'weekdayShort' | 'day', Intl.DateTimeFormat>>()
 
 function getFormatters(locale: string) {
@@ -58,7 +56,6 @@ function getFormatters(locale: string) {
   return formatters
 }
 
-// Der Kalender wird erst beim Öffnen berechnet, nicht für jedes geschlossene Feld.
 function RenderWhenOpen({ children }: { children: () => ReactNode }) {
   return children()
 }

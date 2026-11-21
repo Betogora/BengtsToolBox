@@ -21,7 +21,6 @@ const toneIcon: Record<NoticeTone, LucideIcon> = {
   danger: CircleAlert,
 }
 
-// Ein Hinweis ist ein Icon und ein Satz auf weicher Tönung, ohne Rand.
 function Notice({
   action,
   children,

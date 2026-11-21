@@ -17,12 +17,6 @@ function byStartTime(
   )
 }
 
-/**
- * Plans count as done when an actual session of the same day, discipline and
- * running variant exists. Several plans of one kind consume actual sessions in
- * planned order, so two planned runs need two logged runs. Each done plan maps
- * to the session that completed it.
- */
 export function getCompletedPlannedTrainings(
   plannedTrainings: readonly PlannedTraining[],
   actualTrainings: readonly ActualTraining[],

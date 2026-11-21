@@ -8,7 +8,6 @@ type EmptyStateProps = ComponentProps<'div'> & {
   icon?: LucideIcon
 }
 
-// Leerzustand ohne Kasten: als ruhige Zeile, mit Icon oder Aktion zentriert gestapelt.
 export function EmptyState({
   action,
   children,

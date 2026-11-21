@@ -21,7 +21,6 @@ export function sanitizeVotingName(value: string) {
   return value.normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, maxVotingNameLength)
 }
 
-// Vergleichsform: Groß- und Kleinschreibung sowie Leerzeichen spielen keine Rolle.
 export function normalizeVotingName(value: string) {
   return sanitizeVotingName(value).toLocaleLowerCase('de')
 }
@@ -89,7 +88,6 @@ export function sortPeople(people: VotingPerson[]) {
   )
 }
 
-// Folgt Aliasketten bis zur sichtbaren Person; gelöschte Ziele ergeben null.
 export function resolvePersonId(peopleById: ReadonlyMap<string, VotingPerson>, id: string | null | undefined) {
   let currentId = id ?? null
   const visited = new Set<string>()
@@ -120,7 +118,6 @@ export function getAliases(people: VotingPerson[], personId: string) {
   )
 }
 
-// Findet auch Aliasnamen, damit eine bekannte Schreibweise wieder bei der richtigen Person landet.
 export function findPersonIdByName(people: VotingPerson[], name: string) {
   const normalizedName = normalizeVotingName(name)
   if (!normalizedName) return null
@@ -140,7 +137,6 @@ export function getNextPersonPosition(people: VotingPerson[]) {
   return people.reduce((max, person) => Math.max(max, person.position), 0) + 1
 }
 
-// Neue Personen erhalten reihum die Schnellwahlfarben des Farbwählers, zuerst die kräftigen.
 export function pickNextColor(people: VotingPerson[]) {
   const usage = new Map<string, number>(colorPickerPresets.map((color) => [color, 0]))
 
@@ -154,7 +150,6 @@ export function pickNextColor(people: VotingPerson[]) {
   )
 }
 
-// Wettkampfrangfolge: Gleichstand teilt den Platz, der nächste Platz wird übersprungen.
 export function rankResults(entries: Omit<VotingResultEntry, 'rank'>[]): VotingResultEntry[] {
   const sorted = [...entries].sort(
     (left, right) => right.votes - left.votes || left.name.localeCompare(right.name, 'de'),
@@ -181,7 +176,6 @@ export function tallyVotes(
     if (!voterId || !candidateId) continue
     const updatedAt = Date.parse(ballot.updatedAtClientIso) || 0
     const previous = latestByVoter.get(voterId)
-    // Zusammengeführte Personen behalten nur ihre jüngste Stimme.
     if (!previous || updatedAt >= previous.updatedAt) {
       latestByVoter.set(voterId, { candidateId, updatedAt })
     }
@@ -215,7 +209,6 @@ export function tallyVotes(
   }
 }
 
-// Alle Personen, die auf eine der Quellen zeigen, wandern direkt zur Zielperson.
 export function getMergeUpdates(people: VotingPerson[], targetId: string, sourceIds: string[]) {
   const peopleById = new Map(people.map((person) => [person.id, person]))
   const sourceSet = new Set(sourceIds.filter((id) => id !== targetId))
@@ -257,11 +250,9 @@ function looksLikeSamePerson(left: string, right: string) {
   if (left === right) return true
   const leftWords = left.split(' ')
   const rightWords = right.split(' ')
-  // „Heinz“ und „Heinz Müller“: Vorname plus Nachname.
   if (leftWords[0] === rightWords[0] && leftWords[0].length >= 3 && leftWords.length !== rightWords.length) {
     return true
   }
-  // Ein vergessener oder vertauschter Buchstabe bei längeren Namen.
   return Math.min(left.length, right.length) >= 4 && editDistanceAtMostOne(left, right)
 }
 
@@ -269,7 +260,6 @@ export function getDuplicateHintKey(hint: VotingDuplicateHint) {
   return [hint.keepId, hint.mergeId].sort().join('|')
 }
 
-// Ähnliche Schreibweisen als Vorschlag; zusammengeführt wird nur nach Bestätigung.
 export function findDuplicateHints(people: VotingPerson[], dismissedKeys: readonly string[] = []) {
   const visiblePeople = getVisiblePeople(people)
   const dismissed = new Set(dismissedKeys)
@@ -278,7 +268,6 @@ export function findDuplicateHints(people: VotingPerson[], dismissedKeys: readon
   visiblePeople.forEach((left, leftIndex) => {
     for (const right of visiblePeople.slice(leftIndex + 1)) {
       if (!looksLikeSamePerson(normalizeVotingName(left.name), normalizeVotingName(right.name))) continue
-      // Selbst angemeldete Personen behalten ihren Namen; sonst gewinnt der ausführlichere.
       const keepLeft =
         left.source === 'self' && right.source !== 'self' ? true
           : right.source === 'self' && left.source !== 'self' ? false

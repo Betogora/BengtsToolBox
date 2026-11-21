@@ -11,8 +11,6 @@ import { insertUiCatalogBundle } from './uiCatalogPlugin.mjs'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const catalogPath = path.join(root, 'docs/ui-elements.html')
 
-// Der Katalog nutzt nur die Metadaten der Registry. Ihre Lazy Loader würden im
-// Einzeldatei-Bundle sonst alle Apps samt Fragenkatalog einbetten.
 const withoutAppLoaders = {
   name: 'ui-catalog-without-app-loaders',
   transform(code, id) {
@@ -21,7 +19,6 @@ const withoutAppLoaders = {
   },
 }
 
-// Ein klassisches Skript kennt kein import.meta; als Basis eingebetteter Bilder genügt die Seite.
 const withDocumentBase = {
   name: 'ui-catalog-document-base',
   enforce: 'post',
@@ -30,13 +27,10 @@ const withDocumentBase = {
   },
 }
 
-// Baut die Live-Demos aus src/uiElements.tsx als ein klassisches Skript samt CSS,
-// damit docs/ui-elements.html auch direkt als Datei ohne Server funktioniert.
 async function buildBundle() {
   const output = await build({
     configFile: false,
     envDir: false,
-    // Bilder aus public/ werden so als Data-URI eingebettet statt absolut verlinkt.
     publicDir: false,
     root,
     logLevel: 'warn',
@@ -50,7 +44,6 @@ async function buildBundle() {
       rolldownOptions: {
         input: path.join(root, 'src/uiElements.tsx'),
         output: { format: 'iife', codeSplitting: false },
-        // Vites Preload-Helfer bleibt ungenutzt, weil die Registry keine Loader mehr hat.
         onLog: (level, log, handler) => log.code !== 'EMPTY_IMPORT_META' && handler(level, log),
       },
     },
@@ -59,12 +52,10 @@ async function buildBundle() {
   const inlineImages = await publicImageDataUris()
   return {
     script: inlineImages(files.filter((file) => file.type === 'chunk').map((file) => file.code).join('\n')),
-    // CSS-Bilder sind Hintergründe von App-Seiten, die im Katalog nicht vorkommen.
     style: files
       .filter((file) => file.type === 'asset' && file.fileName.endsWith('.css'))
       .map((file) => String(file.source))
       .join('\n')
-      // Die Seite bettet Manrope selbst ein; der absolute Pfad der App existiert hier nicht.
       .replace(/@font-face\{[^}]*\/fonts\/manrope\/[^}]*\}/g, '')
       .replace(/\b(?:ok)?(?:lab|lch)\([^)]*\)/g, roundColorDigits),
   }
@@ -79,7 +70,6 @@ function roundColorDigits(color) {
   })
 }
 
-// Absolute App-Pfade wie /sk-anderten-watermark.png gibt es ohne Server nicht.
 async function publicImageDataUris() {
   const publicDir = path.join(root, 'public')
   const types = { '.png': 'image/png', '.svg': 'image/svg+xml' }

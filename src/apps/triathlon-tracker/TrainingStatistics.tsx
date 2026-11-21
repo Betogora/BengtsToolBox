@@ -46,7 +46,6 @@ const TrainingCharts = lazy(() => import('./TrainingCharts'))
 
 type I18n = ReturnType<typeof useI18n>
 
-/** Weekly model estimates of one distance discipline at two race distances. */
 type DistanceHistoryPoint = {
   localDate: string
   basis: PerformanceChartPoint['basis']
@@ -204,7 +203,6 @@ function efficiencyPlot(
     isWalk,
     restingHeartRateBpm: options.restingHeartRateBpm,
   })
-  // Plots without sessions stay as empty, selectable charts.
   return {
     key: isWalk ? 'walk' : discipline,
     id: discipline,
@@ -236,8 +234,6 @@ function TrainingStatistics({
   const [bikeContext, setBikeContext] = useState<CyclingContext>(
     defaultTrainingContexts.bike,
   )
-  // Every analysis only reads its own discipline, so each one works on its
-  // pre-filtered sessions and a context change recomputes only that one.
   const runTrainings = useMemo(
     () => actualTrainings.filter((training) => training.discipline === 'run'),
     [actualTrainings],
@@ -359,7 +355,6 @@ function TrainingStatistics({
 
   const progressPoints = useMemo<ProgressChartPoint[]>(
     () =>
-      // All histories share the same weeks, so equal indices align.
       visibleRunHistory.map((runPoint, index) => {
         const swimPoint = visibleSwimHistory[index]
         const bikePoint = visibleBikeHistory[index]
@@ -561,7 +556,6 @@ function TrainingStatistics({
       efficiencyPlot(t, runTrainings, 'run', runContext, false, efficiencyOptions),
     [efficiencyOptions, runContext, runTrainings, t],
   )
-  // Inclined walking only exists on the treadmill.
   const walkEfficiency = useMemo(
     () =>
       efficiencyPlot(t, runTrainings, 'run', 'treadmill', true, efficiencyOptions),
@@ -701,6 +695,4 @@ function TrainingStatistics({
   )
 }
 
-// The tab stays mounted in the background; unrelated page updates (other tabs,
-// dialogs) must not redraw every chart.
 export default memo(TrainingStatistics)

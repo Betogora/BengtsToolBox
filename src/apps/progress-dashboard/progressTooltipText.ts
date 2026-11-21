@@ -7,7 +7,6 @@ import { dateTimeFormat } from '@/lib/i18n/formatters'
 
 const drinkLabels = new Map(progressEventIcons.map((icon) => [icon.id, icon.label]))
 
-// Kurze Tooltip-Texte: was eine Person zuletzt eingetragen hat und wie weit sie vom Nachbarplatz entfernt ist.
 export function useProgressTooltipText() {
   const { locale, t } = useI18n()
 

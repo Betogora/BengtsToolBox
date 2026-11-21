@@ -39,7 +39,6 @@ function archiveFromState(
 }
 
 describe('Schlag den Raab scoreboard state', () => {
-  // Each case also covers archived games and idempotence of the migration.
   it.each([
     [
       'migrates exact legacy titles',

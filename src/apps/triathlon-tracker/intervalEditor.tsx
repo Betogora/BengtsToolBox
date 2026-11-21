@@ -186,11 +186,8 @@ export function IntervalEditor({
   )
 }
 
-// Narrow columns leave the phase name readable at 320 px.
 const phaseGridClass =
   'grid grid-cols-[minmax(0,1fr)_3.5rem_2.75rem_2.75rem_1.75rem] items-center gap-1 sm:grid-cols-[minmax(0,1fr)_3.5rem_4.5rem_4.5rem_4.5rem_2.25rem] sm:gap-2'
-// The elapsed time stands below the phase name on phones and gets its own
-// column left of the duration from `sm` on.
 const elapsedCellClass = 'flex min-w-0 flex-col sm:contents'
 const phaseInputClass = 'h-9 px-1 text-center tabular-nums'
 
@@ -276,11 +273,6 @@ function SchemeForm({
   )
 }
 
-/**
- * Running phases as one compact table that can be filled in on the go:
- * kinds alternate by position, speeds repeat until changed and the heart
- * rate is the value read at the end of each phase.
- */
 export function RunIntervalTable({
   phases,
   totals,
@@ -288,9 +280,7 @@ export function RunIntervalTable({
   onChange,
 }: {
   phases: IntervalDraft[]
-  /** Sums the dialog already derived from the same phases. */
   totals: ReturnType<typeof intervalTotals> | null
-  /** Picks the scheme the empty table starts from. */
   intensity: RunIntensity
   onChange: (phases: IntervalDraft[]) => void
 }) {
@@ -320,7 +310,6 @@ export function RunIntervalTable({
       ? t('triathlon.intervals.workNumber', { number: (index + 1) / 2 })
       : t(`triathlon.intervals.phase.${phase}`)
   }
-  // Enter moves down the column instead of submitting the whole dialog.
   const focusNextRow = (
     event: KeyboardEvent<HTMLInputElement>,
     field: string,
@@ -421,7 +410,6 @@ export function RunIntervalTable({
         )
       })}
       <div className={`${phaseGridClass} type-caption border-t px-1 pt-2 font-semibold tabular-nums`}>
-        {/* The total sits under the running time it ends, not the inputs. */}
         <div className={elapsedCellClass}>
           <span>{t('triathlon.intervals.total')}</span>
           <span className="sm:text-center">

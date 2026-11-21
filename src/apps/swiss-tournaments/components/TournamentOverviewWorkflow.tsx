@@ -233,7 +233,6 @@ export function TournamentOverviewWorkflow({
           onCreate={onCreateTournament}
           tournaments={tournaments}
           trigger={
-            // Vereinslogo über die volle Breite des Buttons, oben und unten beschnitten.
             <Button className="relative h-full min-h-20 w-full justify-start overflow-hidden rounded-lg px-4 text-base shadow-sm max-[374px]:gap-1.5 max-[374px]:px-2.5 max-[374px]:text-sm md:min-h-0 md:px-6">
               <span
                 aria-hidden="true"

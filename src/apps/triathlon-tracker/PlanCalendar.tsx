@@ -69,7 +69,6 @@ function CalendarDateJump({
   )
 }
 
-/** Up to three dots in the colors of the day's planned trainings. */
 function PlanDots({ trainings }: { trainings: readonly PlannedTraining[] }) {
   return (
     <span aria-hidden="true" className="flex h-1 justify-center gap-0.5">
@@ -84,7 +83,6 @@ function PlanDots({ trainings }: { trainings: readonly PlannedTraining[] }) {
   )
 }
 
-/** Today and a selected day share the outlined tint; today's column is shaded. */
 function dayStateClass(isToday: boolean, selected: boolean) {
   if (isToday || selected) {
     return 'bg-primary/10 text-primary ring-1 ring-inset ring-primary/40'
@@ -96,14 +94,12 @@ type PlanCalendarProps = {
   activeLocalDate: string
   today: string
   plannedTrainings: PlannedTraining[]
-  /** Done plans with the session that completed them. */
   completedTrainings: ReadonlyMap<string, ActualTraining>
   onDateChange: (date: string) => void
   onAdd: (date: string) => void
   onEdit: (training: PlannedTraining) => void
   onCopy: (training: PlannedTraining) => void
   onLog: (training: PlannedTraining) => void
-  /** Logs a training without a plan. */
   onLogActual: () => void
   onCopyWeek: () => void
   onMove: (training: PlannedTraining, date: string) => Promise<void>
@@ -130,7 +126,6 @@ export function PlanCalendar({
   const [moving, setMoving] = useState(false)
   const kilometers = (meters: number) =>
     `${formatNumber(meters / 1000, { maximumFractionDigits: 1 })} km`
-  // Was tatsächlich gelaufen ist, zum Vergleich mit den Planwerten auf der Karte.
   const actualSummary = (training: ActualTraining) =>
     [
       training.durationSeconds === null ? null : formatTrainingDuration(training.durationSeconds),
@@ -185,7 +180,6 @@ export function PlanCalendar({
       className="tri-calendar grid min-w-0 gap-4"
       aria-label={t('triathlon.tabs.calendar')}
     >
-      {/* Kopf: Zeitraum und Nebenaktionen; die Primäraktion sitzt mobil unten angeheftet. */}
       <div className="flex items-center justify-between gap-3">
         <h2 className="type-section-title flex min-h-12 min-w-0 items-center">{title}</h2>
         <div className="flex shrink-0 items-center gap-2">
@@ -374,7 +368,6 @@ export function PlanCalendar({
               className="type-caption px-3 py-3 font-medium text-muted-foreground"
               key={day}
             >
-              {/* Same width as the day number box below, so both align. */}
               <span className="inline-block w-8 text-center">
                 {dateLabel(addDaysToLocalDate(firstDay, day), {
                   weekday: 'short',
@@ -651,7 +644,6 @@ export function PlanCalendar({
                 aria-label={`${t('triathlon.calendar.weekSummary')} ${weekStart}`}
               >
                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                  {/* The week view title already names the calendar week. */}
                   <p
                     className={cn(
                       'type-caption w-full font-semibold text-muted-foreground',

@@ -42,14 +42,12 @@ export function ArchiveDatasetCard({
 }) {
   const { t, locale } = useI18n()
   const [isOpen, setIsOpen] = useState(false)
-  // Der Pfeil dreht sofort; Diagramm und Rangliste folgen unterbrechbar im Hintergrund.
   const isContentOpen = useDeferredValue(isOpen)
   const eventCount = dataset.events.length
   const toggle = () => setIsOpen((current) => !current)
 
   return (
     <div className="py-2 first:pt-0 last:pb-0">
-      {/* Die ganze Kopfzeile klappt auf; Name und Löschen liegen als eigene Ziele darüber. */}
       <div className="relative flex items-center gap-1">
         <button
           type="button"
@@ -61,7 +59,6 @@ export function ArchiveDatasetCard({
           onClick={toggle}
         />
         <div className="pointer-events-none relative min-w-0 flex-1">
-          {/* Ein Klick auf den Namen klappt ebenfalls auf; nur Stift und Eingabefeld bearbeiten. */}
           <div
             className="pointer-events-auto w-fit max-w-full has-[input]:w-full"
             onClick={(event) => {

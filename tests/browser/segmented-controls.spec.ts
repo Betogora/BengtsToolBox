@@ -67,12 +67,10 @@ test('Auswahlindikator gleitet und richtet sich nach Größenwechseln aus @deskt
 })
 
 test('Farbschema wechselt global, wird gespeichert und ist im Dunkelmodus barrierefrei', async ({ app, page }) => {
-  // Ohne gespeicherte Wahl startet die App hell, auch bei dunkler Systemeinstellung.
   await page.emulateMedia({ colorScheme: 'dark' })
   await app.open('/')
   const root = page.locator('html')
   await expect(root).not.toHaveClass(/\bdark\b/)
-  // Unter sm steht der Schalter im Navigationsmenü statt in der TopBar.
   const toDark = page.getByRole('button', { name: 'Zum dunklen Farbschema wechseln' })
   const inMenu = page.viewportSize()!.width < 640
   if (inMenu) {
@@ -91,7 +89,6 @@ test('Farbschema wechselt global, wird gespeichert und ist im Dunkelmodus barrie
   }
   expect(await page.evaluate(() => localStorage.getItem('bengtstoolbox.colorScheme'))).toBe('dark')
   await app.expectHealthy()
-  // app.open() leert LocalStorage; clientseitige Navigation prüft, dass das Schema in Apps gilt.
   await page.getByRole('link', { name: /Fortschritts-Dashboard/ }).first().click()
   await expect(page.getByRole('heading', { name: 'Fortschritts-Dashboard' })).toBeVisible()
   await expect(root).toHaveClass(/\bdark\b/)
@@ -107,7 +104,6 @@ test('Nachgeladenes Englisch wechselt live und startet gespeichert ohne deutsche
   await page.getByRole('radio', { name: 'Switch language to German' }).click()
   await expect(page.getByRole('radiogroup', { name: 'Sprache auswählen' })).toBeVisible()
 
-  // Registriert nach der Fixture und gilt damit bei jedem weiteren Laden.
   await page.addInitScript(() => {
     window.localStorage.setItem('bengtstoolbox.language', 'en')
     // Init-Skripte laufen vor dem Parsen; document existiert dann schon, documentElement noch nicht.

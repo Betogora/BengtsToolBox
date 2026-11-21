@@ -198,10 +198,6 @@ function getNextEventPosition(events: TerritoryVisitEvent[]) {
   )
 }
 
-/**
- * Ein Bundesland-Besuch zählt am selben Tag auch als Besuch von Deutschland
- * auf der Weltkarte. Die Ableitung gilt nur in diese Richtung.
- */
 export function addGermanyCountryEvent(
   events: TerritoryVisitEvent[],
   stateEvent: TerritoryVisitEvent,
@@ -398,7 +394,6 @@ export function useTerritoryMap(lobbyId?: string) {
   const datasetInitializationStarted = useRef(false)
   const session = useAnonymousSession()
   const editUnlock = useEditUnlock(activeLobbyId)
-  // Ohne Freischaltung wirken Ansichtswechsel nur auf diesem Gerät.
   const [localView, setLocalView] = useState<LocalView>({})
   const statePath = useMemo(
     () => firebasePaths.territoryMapState(activeLobbyId),
@@ -554,7 +549,6 @@ export function useTerritoryMap(lobbyId?: string) {
       setLocalView((current) => ({ ...current, ...partial }))
       return Promise.resolve(syncSuccess(undefined))
     }
-    // Lokale Ansichten aus der Sperrzeit bleiben nach dem Entsperren, bis sie geteilt geändert werden.
     setLocalView((current) => {
       const next = { ...current }
       for (const key of Object.keys(partial) as Array<keyof LocalView>) delete next[key]

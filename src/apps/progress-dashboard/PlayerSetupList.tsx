@@ -9,7 +9,6 @@ import { ColorPicker } from '@/components/ui/ColorPicker'
 import { DeleteButton } from '@/components/ui/DeleteButton'
 import { useI18n } from '@/lib/i18n'
 
-// Spieler verwalten: Name, Farbe, Löschen, Hinzufügen und Einheit.
 export function PlayerSetupList({
   onAdd,
   onColorChange,

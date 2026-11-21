@@ -48,7 +48,6 @@ export const tooltipItemStyle = {
   whiteSpace: 'normal' as const,
 }
 
-/** Dotted horizontal guides only, like a printed chart. */
 export const gridProps = {
   stroke: 'var(--border-strong, var(--border))',
   strokeDasharray: '1 5',
@@ -56,7 +55,6 @@ export const gridProps = {
   vertical: false,
 }
 export const tickStyle = { fill: 'var(--muted-foreground)', fontSize: 11 }
-/** Lighter sport tints mark measured history and secondary series. */
 export const activityOpacity = 0.45
 export const secondaryOpacity = 0.55
 export const dimmedOpacity = 0.25
@@ -95,7 +93,6 @@ export function useElementWidth<T extends HTMLElement>() {
   return [ref, width] as const
 }
 
-/** Direct series label at the end of a line instead of a legend box. */
 export function endLabel(lastIndex: number, text: string, color: string, opacity = 1) {
   return function EndLabel(props: { x?: number | string; y?: number | string; index?: number }) {
     const x = Number(props.x)
@@ -165,17 +162,12 @@ export function useValueFormatters(plot: Pick<PerformancePlot, 'id' | 'modelUnit
   return { isPace, unitLabel, axisValue, valueWithUnit, modelValue, difference, delta }
 }
 
-/**
- * Pin and hover state plus the padded date axis of a scatter card. The axis
- * only follows the plotted span and the canvas width, not the hover state.
- */
 export function usePinnedTimeAxis(span: readonly [number, number] | null) {
   const [pinned, setPinned] = useState<SelectedPoint | null>(null)
   const [hovered, setHovered] = useState<SelectedPoint | null>(null)
   const [canvasRef, width] = useElementWidth<HTMLDivElement>()
   const start = span?.[0] ?? null
   const end = span?.[1] ?? null
-  // An empty plot spans the last four weeks so its date axis stays readable.
   const emptyEndDate = new Date().toISOString().slice(0, 10)
   const axis = useMemo(() => {
     const emptyEnd = Date.parse(`${emptyEndDate}T12:00:00Z`)

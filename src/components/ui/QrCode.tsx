@@ -13,7 +13,6 @@ type QrCodeProps = {
   value: string
 }
 
-// Punktraster mit abgerundeten Positionsmarken, damit der Code weich statt kantig wirkt.
 export function QrCode({ className, label, value }: QrCodeProps) {
   const { dots, finders, size } = useMemo(() => {
     const qr = encode(value, { ecc: 'M', border })
@@ -31,7 +30,6 @@ export function QrCode({ className, label, value }: QrCodeProps) {
 
     qr.data.forEach((row, y) => {
       row.forEach((isDark, x) => {
-        // Ein Pfad mit zwei Halbkreisen je Punkt hält das SVG auch bei langen URLs schlank.
         if (isDark && !isInFinder(x, y)) dotPositions.push(`M${x + 0.06} ${y + 0.5}a.44.44 0 1 0 .88 0a.44.44 0 1 0-.88 0`)
       })
     })

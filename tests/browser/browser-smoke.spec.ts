@@ -36,7 +36,6 @@ test('Navigationsmenü öffnet auch nach einem Klick vor dem Nachladen @desktop'
   await app.open('/')
 
   const navigation = page.getByRole('button', { name: 'Navigation' })
-  // Der Austausch des Platzhalters fällt zwischen Drücken und Loslassen.
   await navigation.hover()
   await page.mouse.down()
   releaseMenu()
@@ -59,17 +58,14 @@ test('verschachtelte Scoreboard-Route unterstützt Aktion und Dialog per Tastatu
     '/lobbies/default',
   )
 
-  // Die TopBar weicht beim Herunterscrollen und kommt beim Hochscrollen zurück.
   const viewport = page.viewportSize()!
   await page.setViewportSize({ width: viewport.width, height: 420 })
   await page.evaluate(() => window.scrollTo(0, 300))
   await expect(page.getByRole('banner')).toBeHidden()
   await page.evaluate(() => window.scrollBy(0, -60))
   await expect(page.getByRole('banner')).toBeVisible()
-  // Per Shift+Tab kommt sie auch ohne Hochscrollen zurück.
   await page.evaluate(() => window.scrollTo(0, 300))
   await expect(page.getByRole('banner')).toBeHidden()
-  // Fokus auf einen sichtbaren Button in der unteren Hälfte, damit Shift+Tab ein Ziel im Bild trifft.
   await page.evaluate(() => {
     const target = [...document.querySelectorAll<HTMLElement>('main button')].find((element) => {
       const rect = element.getBoundingClientRect()
@@ -119,13 +115,10 @@ test('verschachtelte Scoreboard-Route unterstützt Aktion und Dialog per Tastatu
   await expect(archiveTrigger).toBeFocused()
   await app.expectHealthy()
 
-  // Auch der Titel führt zurück, ohne die Seite neu zu laden: Der Titel kommt per Portal in die
-  // TopBar und erreicht die Klickbehandlung des Router-Links sonst nicht.
   await page.evaluate(() => {
     Object.assign(window, { withoutReload: true })
     window.scrollTo(0, 0)
   })
-  // Erst messen, wenn die eingleitende TopBar steht.
   await page.waitForFunction(() => document.querySelector('header')?.getBoundingClientRect().top === 0)
   const title = await page.locator('header [data-shell-title]').filter({ visible: true }).boundingBox()
   await page.mouse.click(title!.x + title!.width / 2, title!.y + title!.height / 2)
@@ -157,7 +150,6 @@ test('Schlag-den-Raab-Passwortfehler ist mit dem Feld verknüpft', async ({
 test('Presenter bleibt read-only und stellt den Fokus wieder her', async ({ app, page }) => {
   await app.open('/apps/coinflip')
 
-  // Unter sm steht der Presenter im Navigationsmenü; der Fokus kehrt dann zum Menü-Button zurück.
   const inMenu = page.viewportSize()!.width < 640
   const presenterTrigger = inMenu
     ? page.getByRole('button', { name: 'Navigation' })

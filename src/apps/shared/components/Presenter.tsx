@@ -69,7 +69,6 @@ export function PresenterLauncher({
   const registerMenuAction = shellSlots?.registerMenuAction
   const label = buttonLabel ?? t('common.presenter')
 
-  // Startet der Presenter aus dem Menü, ist der Button verborgen; dann kehrt der Fokus zum Menü-Button zurück.
   const returnFocusRef = useRef<HTMLElement | null>(null)
   const restoreFocus = useCallback(() => {
     window.requestAnimationFrame(() => {
@@ -130,7 +129,6 @@ export function PresenterLauncher({
     setIsChooserOpen(true)
   }
 
-  // In der Shell steht der Presenter unter sm im Navigationsmenü statt als Button in der TopBar.
   const launchRef = useRef(handleLaunch)
   useEffect(() => {
     launchRef.current = handleLaunch
@@ -149,7 +147,6 @@ export function PresenterLauncher({
 
   return (
     <>
-      {/* Ohne Shell mobil als Icon-Button, ab sm mit Beschriftung. */}
       <Button
         ref={launcherRef}
         className={cn(registerMenuAction ? 'max-sm:hidden' : 'max-sm:size-9 max-sm:px-0', className)}

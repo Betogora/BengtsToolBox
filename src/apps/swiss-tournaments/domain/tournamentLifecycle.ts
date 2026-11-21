@@ -156,7 +156,6 @@ function configureTournament(
     : applyByeScoreToOpenRounds(configured, changes.settings.byeScore)
 }
 
-// Der Bye-Wert gilt ab der laufenden Runde; abgeschlossene Runden behalten ihr Ergebnis.
 function applyByeScoreToOpenRounds(tournament: Tournament, byeScore: ByeScore): Tournament {
   const completedRoundNumbers = new Set(
     tournament.rounds

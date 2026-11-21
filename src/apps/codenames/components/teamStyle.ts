@@ -13,7 +13,6 @@ export const COLOR_LABEL_KEY: Record<CardColor, TranslationKey> = {
   attentaeter: 'codenames.color.attentaeter',
 }
 
-/** Volle Kartenfarbe (aufgedeckt). */
 export const SOLID: Record<CardColor, string> = {
   rot: 'border-[var(--cn-red)] bg-[var(--cn-red)] text-white',
   blau: 'border-[var(--cn-blue)] bg-[var(--cn-blue)] text-white',
@@ -21,7 +20,6 @@ export const SOLID: Record<CardColor, string> = {
   attentaeter: 'border-[var(--cn-assassin)] bg-[var(--cn-assassin)] text-[var(--cn-assassin-foreground)]',
 }
 
-/** Auflösung: nicht aufgedeckte Karten zart bzw. gestrichelt, damit sie sich von aufgedeckten abheben. */
 export const SOFT: Record<CardColor, string> = {
   rot: 'border-2 border-[var(--cn-red)] bg-[var(--cn-red-soft)] text-[var(--cn-red-text)]',
   blau: 'border-2 border-[var(--cn-blue)] bg-[var(--cn-blue-soft)] text-[var(--cn-blue-text)]',

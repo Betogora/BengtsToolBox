@@ -4,7 +4,6 @@ export type HoldPhase = 'idle' | 'holding' | 'hint' | 'confirming' | 'done'
 
 export const holdToConfirmTiming = { holdMs: 1500, hintMs: 1200, doneMs: 1600 }
 
-/** Framework-free hold gesture: completes only after an uninterrupted hold. */
 export function createHoldGesture({
   onPhaseChange,
 }: {
@@ -22,7 +21,6 @@ export function createHoldGesture({
 
   const complete = async (onComplete: () => Promise<boolean>) => {
     setPhase('confirming')
-    // A rejected action counts as not confirmed; the caller surfaces its own error state.
     const succeeded = await onComplete().catch(() => false)
     setPhase(succeeded ? 'done' : 'idle', succeeded ? holdToConfirmTiming.doneMs : undefined)
   }

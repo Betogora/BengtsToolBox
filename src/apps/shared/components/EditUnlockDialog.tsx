@@ -15,7 +15,6 @@ import { useI18n } from '@/lib/i18n'
 
 const errorId = 'edit-unlock-error'
 
-/** Fragt die Bearbeitungs-PIN ab, sobald eine geschützte Änderung darauf wartet. */
 export function EditUnlockDialog({ editUnlock }: { editUnlock: EditUnlock }) {
   const { t } = useI18n()
   const [value, setValue] = useState('')
@@ -28,7 +27,6 @@ export function EditUnlockDialog({ editUnlock }: { editUnlock: EditUnlock }) {
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    // Der Dialog kann innerhalb eines anderen Formulars liegen.
     event.stopPropagation()
     if (!editUnlock.submit(value)) {
       setError(true)

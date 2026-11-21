@@ -7,7 +7,6 @@ import { expect, test } from './browserApp'
 
 const proxyUrl = 'https://bengtstoolbox-ki.vercel.app/api/codenames'
 
-// Der KI-Proxy läuft im Testprozess ohne OpenRouter-Schlüssel; weder Vercel noch OpenRouter werden erreicht.
 async function unlockEveningHub(page: Page) {
   await page.addInitScript(() => window.sessionStorage.setItem('bengts-toolbox:schlag-den-raab:unlocked', 'true'))
 }

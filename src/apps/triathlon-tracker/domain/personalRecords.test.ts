@@ -73,7 +73,6 @@ describe('measured personal records', () => {
       walk({ id: 'flat', inclinePercent: 0 }),
       training({ id: 'incline-run', context: 'treadmill', inclinePercent: 8 }),
     ], '2026-10-03')
-    // Unter 20 Minuten zählt eine Einheit nicht für die Steigrate.
     expect(result.climbRate).toMatchObject({ trainingId: 'steady' })
     expect(result.climbRate?.value).toBeCloseTo(299.6, 1)
     expect(getPersonalRecords(

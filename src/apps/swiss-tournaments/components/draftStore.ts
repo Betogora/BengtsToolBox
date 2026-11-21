@@ -39,7 +39,6 @@ function createDraftStore<T>(initialValue: T): DraftStore<T> {
   };
 }
 
-// Entwurfszustand lebt so lange wie der besitzende Workflow, rendert bei Änderungen aber nur die lesenden Teilkomponenten neu.
 export function useDraftStore<T>(initialValue: T) {
   const [store] = useState(() => createDraftStore(initialValue));
 

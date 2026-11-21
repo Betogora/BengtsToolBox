@@ -77,7 +77,6 @@ export function PersonalBestsPanel({
     }),
     [actualTrainings, selectedContexts, settings.weightKg, today],
   )
-  // Walks are never benchmarks, so the record basis does not apply to them.
   const walkingRecords = useMemo(
     () => getWalkingClimbRecords(actualTrainings, today),
     [actualTrainings, today],

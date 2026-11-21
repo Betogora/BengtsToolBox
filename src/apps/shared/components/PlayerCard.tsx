@@ -44,7 +44,6 @@ function createTeamDotIcon(dotClassName: string) {
     )
   }
 
-  // SegmentedControl only passes className and aria-hidden to option icons.
   return TeamDotIcon as unknown as LucideIcon
 }
 
@@ -108,7 +107,6 @@ export function PlayerCard({
         }))}
         onValueChange={(value) => {
           const teamId = isTeamId(value) ? value : null
-          // Clicking the active team clears the assignment, as before.
           onTeamChange(teamId === player.teamId ? null : teamId)
         }}
       />

@@ -1,7 +1,3 @@
-// Versiegelt Werte mit AES-GCM: Der Browser hält nur unlesbare Pakete, öffnen kann sie allein
-// der Proxy mit seinem Server-Geheimnis. Der Zweck geht als zusätzliche Authentifizierung ein,
-// damit ein Paket nie für einen anderen Zweck durchgeht.
-
 export type SealPurpose = 'codenames-state-v1'
 
 export class SealError extends Error {}

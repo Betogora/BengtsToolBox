@@ -30,7 +30,6 @@ function formatLocalDate(date: Date): string {
   ].join('-')
 }
 
-// Created once: pages call getCurrentLocalDate on every render.
 const berlinDateFormat = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit',
   month: '2-digit',

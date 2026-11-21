@@ -73,7 +73,6 @@ describe('Raten', () => {
 
   it('Aufdecken der letzten gegnerischen Karte lässt den Gegner gewinnen', () => {
     let s = game()
-    // Blau bis auf eine Karte aufdecken.
     for (let k = 0; k < 7; k++) s = { ...s, revealed: s.revealed.map((v, i) => v || i === idx(s, 'blau')) }
     s = giveClue(s, { word: 'HINWEIS', number: 1, targets: ownTargets(s, 1) })
     const r = reveal(s, idx(s, 'blau'))

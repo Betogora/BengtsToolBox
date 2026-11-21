@@ -39,7 +39,6 @@ export function WheelGraphic({
     () => getWheelLabelFontSize(segments),
     [segments],
   )
-  // Labels are measured on a canvas, so measure again once web fonts finish loading.
   const [fontLoadCount, setFontLoadCount] = useState(0)
   useEffect(() => {
     const fonts = typeof document === 'undefined' ? undefined : document.fonts

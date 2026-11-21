@@ -87,7 +87,6 @@ describe('progress dashboard ranking', () => {
   })
 
   it('shares tied ranks, skips the following rank and lists who got there first on top', () => {
-    // Cleo erreicht 2 vor Ben, Anna fällt von 3 auf 2 zurück und kommt damit zuletzt auf 2.
     const events = [
       event('person-1', 1),
       event('person-1', 2),
@@ -98,7 +97,6 @@ describe('progress dashboard ranking', () => {
       event('person-2', 7),
       event('person-1', 8, -1),
       event('person-4', 9),
-      // Ein Minus bei 0 ändert den Stand nicht und verschiebt Dana nicht.
       event('person-4', 10, -1),
       event('person-4', 11, -1),
     ]

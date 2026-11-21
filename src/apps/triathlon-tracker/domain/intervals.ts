@@ -5,18 +5,12 @@ import {
   parseTrainingDuration,
 } from './units'
 
-/**
- * Running intervals alternate strictly: a session starts easy, every odd
- * position is an interval and every even position an easy phase (warm-up,
- * recovery or cool-down). The kind therefore follows from the position.
- */
 export function intervalKindAt(index: number): IntervalSegment['kind'] {
   return index % 2 === 0 ? 'rest' : 'work'
 }
 
 export type IntervalPhase = 'warm-up' | 'work' | 'recovery' | 'cool-down'
 
-/** Role of a phase in an alternating sequence of `count` phases. */
 export function intervalPhaseAt(index: number, count: number): IntervalPhase {
   if (index % 2 === 1) return 'work'
   if (index === 0) return 'warm-up'
@@ -41,16 +35,10 @@ export const defaultIntervalScheme: IntervalScheme = {
 
 export const maximumIntervalRepetitions = 49
 
-// Quality sessions start with a longer warm-up and end with ten easy minutes.
 const qualityWarmUpSeconds = 900
 const qualityCoolDownSeconds = 600
 const minimumCoolDownSeconds = 300
 
-/**
- * Threshold reps rest about one minute per five (1–3 min) so the intensity
- * stays continuous; VO2max reps rest three minutes, short ones as long as
- * they last.
- */
 function qualityRecoverySeconds(
   intensity: Exclude<RunIntensity, 'easy'>,
   workSeconds: number,
@@ -73,14 +61,12 @@ function qualityScheme(
   }
 }
 
-/** Starting scheme of the table for each kind of run. */
 export const intervalSchemeDefaults: Record<RunIntensity, IntervalScheme> = {
   easy: defaultIntervalScheme,
   threshold: qualityScheme('threshold', 3, 600),
   vo2max: qualityScheme('vo2max', 4, 240),
 }
 
-/** Phase durations of a scheme; a cool-down of zero ends on the last interval. */
 export function buildIntervalScheme(scheme: IntervalScheme): number[] {
   const durations = [scheme.warmUpSeconds]
   for (let repetition = 0; repetition < scheme.repetitions; repetition += 1) {
@@ -91,11 +77,6 @@ export function buildIntervalScheme(scheme: IntervalScheme): number[] {
   return durations
 }
 
-/**
- * Reads plan labels such as "Intervalle 3×4 min". The recovery fills the
- * planned duration around the default warm-up and cool-down, rounded to half
- * minutes; without a fitting duration it equals the interval.
- */
 export function plannedIntervalScheme(
   label: string,
   plannedDurationSeconds: number | null,
@@ -113,7 +94,6 @@ export function plannedIntervalScheme(
     return null
   }
   if (intensity !== 'easy') {
-    // Quality runs rest by purpose; the cool-down absorbs the plan duration.
     const scheme = qualityScheme(intensity, repetitions, workSeconds)
     if (plannedDurationSeconds === null) return scheme
     const remaining =
@@ -146,7 +126,6 @@ export function plannedIntervalScheme(
   }
 }
 
-/** Empty phases for a scheme, ready to be filled in during the session. */
 export function intervalSegmentsFromScheme(
   scheme: IntervalScheme,
   createId: () => string,
@@ -163,10 +142,6 @@ export function intervalSegmentsFromScheme(
   }))
 }
 
-/**
- * Adds one interval with its recovery. A trailing cool-down stays last; a
- * session that ends on an interval grows at its end.
- */
 export function insertIntervalPair<Phase>(
   phases: readonly Phase[],
   createPhase: (kind: IntervalSegment['kind'], template: Phase | undefined) => Phase,
@@ -182,8 +157,6 @@ export function insertIntervalPair<Phase>(
   const lastOf = (matches: (index: number) => boolean) =>
     phases.findLast((_, index) => matches(index))
   const lastWork = lastOf((index) => intervalKindAt(index) === 'work')
-  // Recoveries lie between two intervals; without one the pause equals the
-  // interval, as in most schemes.
   const lastRecovery = lastOf(
     (index) =>
       index > 0 && index < phases.length - 1 && intervalKindAt(index) === 'rest',
@@ -198,10 +171,6 @@ export function insertIntervalPair<Phase>(
     : [...phases, ...pair]
 }
 
-/**
- * Removes a phase without breaking the alternation: an interval leaves with
- * its recovery, a trailing cool-down alone. The warm-up always stays.
- */
 export function removeIntervalPhase<Phase>(
   phases: readonly Phase[],
   index: number,
@@ -210,8 +179,6 @@ export function removeIntervalPhase<Phase>(
   if (intervalKindAt(index) === 'rest') {
     return index === phases.length - 1 ? phases.slice(0, -1) : [...phases]
   }
-  // An interval leaves with the recovery before it, the first one with the
-  // easy phase after it, so the warm-up and a cool-down both survive.
   const start = index > 1 ? index - 1 : index
   return [...phases.slice(0, start), ...phases.slice(start + 2)]
 }
@@ -220,7 +187,6 @@ export function countWorkPhases(segments: readonly { kind: IntervalSegment['kind
   return segments.filter((segment) => segment.kind === 'work').length
 }
 
-/** Distance of a phase from its duration and speed; standing still is 0 m. */
 export function intervalDistanceMeters(
   durationSeconds: number | null,
   speedKilometersPerHour: number | null,
@@ -229,7 +195,6 @@ export function intervalDistanceMeters(
   return Math.round((durationSeconds * speedKilometersPerHour) / 0.36) / 10
 }
 
-/** Speed in km/h of a stored phase, at most one decimal. */
 export function intervalSpeedKilometersPerHour(
   segment: Pick<IntervalSegment, 'durationSeconds' | 'distanceMeters'>,
 ): number | null {
@@ -245,7 +210,6 @@ export function intervalSpeedKilometersPerHour(
   )
 }
 
-/** Totals of a sequence; the distance only when every phase has one. */
 export function intervalTotals(
   segments: readonly Pick<IntervalSegment, 'durationSeconds' | 'distanceMeters'>[],
 ) {
@@ -259,10 +223,6 @@ export function intervalTotals(
   }
 }
 
-/**
- * Elapsed time at the end of each phase, as a treadmill or watch counts it;
- * unknown from the first phase without a duration on.
- */
 export function elapsedAtPhaseEnds(
   durations: readonly (number | null)[],
 ): (number | null)[] {

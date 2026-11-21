@@ -24,7 +24,6 @@ export function oxygenCost(
   )
 }
 
-/** Flat running speed with the same oxygen cost, the common continuum axis. */
 export function flatRunningEquivalentSpeed(
   speedMetersPerSecond: number,
   inclinePercent: number,
@@ -38,7 +37,6 @@ export function flatRunningEquivalentSpeed(
   )
 }
 
-/** Vertical metres for a treadmill belt distance at the given incline. */
 export function climbMeters(distanceMeters: number, inclinePercent: number) {
   const grade = inclinePercent / 100
   return (distanceMeters * grade) / Math.sqrt(1 + grade * grade)
@@ -85,10 +83,6 @@ export function getTrainingIntensity(
 // Running power convention (Stryd): about 1.04 W per kg and m/s on the flat.
 const runningPowerPerKilogramAndSpeed = 1.04
 
-/**
- * Estimated running power from the flat running equivalent, so walks and
- * inclines share the scale of running power meters. Needs the body weight.
- */
 export function estimateRunningPowerWatts(
   training: Parameters<typeof getTrainingIntensity>[0],
   weightKg: number | null,

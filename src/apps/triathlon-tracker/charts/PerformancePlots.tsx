@@ -84,7 +84,6 @@ const PerformancePlotCard = memo(function PerformancePlotCard({
   const fill = disciplineFillColors[plot.id]
   const { isPace, unitLabel, axisValue, valueWithUnit, modelValue, delta } =
     useValueFormatters(plot)
-  // Hovering re-renders the card; the series only follow the plot itself.
   const {
     modelPoints,
     activityPoints,
@@ -316,7 +315,6 @@ const PerformancePlotCard = memo(function PerformancePlotCard({
                   label={<AxisBadge axis="y" fill={fill} text={axisValue(pinned.value)} />}
                 />
               )}
-              {/* Model estimates are dashed; measured sessions are dots. */}
               <Line
                 connectNulls={false}
                 dataKey="primaryValue"
@@ -405,7 +403,6 @@ const PerformancePlotCard = memo(function PerformancePlotCard({
   )
 })
 
-// Plots without comparable sessions stay visible as empty charts.
 export function PerformancePlots({ plots }: { plots: PerformancePlot[] }) {
   return (
     <div className="tri-performance-plots grid gap-3">

@@ -4,7 +4,6 @@ import type { ReactNode } from 'react'
 import { getReadableTextColor } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 
-// Auswahlkachel für eine Person in einer Radiogruppe; die Auswahl übernimmt Rahmen und Ton der Personenfarbe.
 export function PersonOption({
   checked,
   className,

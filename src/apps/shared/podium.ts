@@ -1,7 +1,5 @@
 import { cn } from '@/lib/utils'
 
-// Podium-Plättchen: Gold, Silber und Bronze für die Plätze 1 bis 3, ab Platz 4 (und Platz 0)
-// nur die Ziffer. Größe und Schrift ergänzt der Aufrufer passend zur Zeilenhöhe.
 export function getPodiumRankClass(rank: number) {
   return cn(
     'inline-flex shrink-0 items-center justify-center rounded-md tabular-nums',

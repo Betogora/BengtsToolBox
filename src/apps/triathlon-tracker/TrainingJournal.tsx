@@ -46,7 +46,6 @@ const PAGE_SIZE = 20
 
 const chipClass = (active: boolean) =>
   cn(
-    // Filter sind bedienbar: 10-px-Radius wie Buttons, Pillen bleiben reinem Status vorbehalten.
     'type-label inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-3 leading-none whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/45 [&_svg]:size-3.5 [&_svg]:shrink-0',
     active
       ? 'border-transparent bg-primary-soft text-primary'
@@ -240,7 +239,6 @@ export function TrainingJournal({
               setTo('')
               setBenchmarksOnly(false)
               setPage(0)
-              // Der Knopf verschwindet ohne aktiven Filter; der Fokus bleibt in der Filterzeile.
               disciplineFilterRef.current?.focus()
             }}
           >

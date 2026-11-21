@@ -3,16 +3,13 @@ import type * as React from 'react'
 
 import { cn } from '@/lib/utils'
 
-// Gemeinsame Verzögerung: 500 ms bis zum ersten Tooltip, beim Weiterwandern sofort.
 function TooltipProvider(props: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
   return <TooltipPrimitive.Provider delayDuration={500} skipDelayDuration={300} {...props} />
 }
 
 type TooltipBodyProps = {
-  // Einzeilig: nur `title`. Zweizeilig: `title` plus `description` in gedämpfter Farbe.
   title: React.ReactNode
   description?: React.ReactNode
-  // Farbpunkte vor dem Titel, etwa für Spieler- oder Gebietsfarben.
   swatch?: string | string[]
 }
 
@@ -51,7 +48,6 @@ function TooltipBody({ description, swatch, title }: TooltipBodyProps) {
   )
 }
 
-// Ruhender Tooltip ohne Auslöser, Pfeil nach unten; der UI-Katalog zeigt damit die Ausprägungen.
 function TooltipPanel(props: TooltipBodyProps) {
   return (
     <div className={tooltipClassName(props.description)} style={{ display: 'grid' }}>
@@ -63,8 +59,6 @@ function TooltipPanel(props: TooltipBodyProps) {
   )
 }
 
-// Tooltip der Toolbox: Popover-Fläche, folgt dem Farbschema, nur mit Maus oder Tastatur.
-// Er ergänzt sichtbare Inhalte und ist nie die einzige Quelle einer Information.
 function Tooltip({
   align,
   children,

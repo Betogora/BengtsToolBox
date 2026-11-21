@@ -31,7 +31,6 @@ test('Kostümwettbewerb: Spielleitung führt Schreibweisen zusammen, wertet aus 
   await app.open('/apps/voting')
   await registerAndVote(page, 'Heinz', 'Franz')
 
-  // Zweite Person am selben Gerät; der bereits genannte Name wird übernommen.
   await page.getByRole('button', { name: 'Nicht Heinz? Person wechseln' }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByLabel('Dein Name').fill('franz ')
@@ -64,7 +63,6 @@ test('Kostümwettbewerb: Spielleitung führt Schreibweisen zusammen, wertet aus 
   await page.getByRole('button', { name: 'Zwischenstand zeigen' }).click()
   await expect(heinz).toContainText('wählt Franz')
   await page.getByRole('button', { name: 'Abstimmung beenden' }).click()
-  // Gleichstand an der Spitze: Beide Zeilen tragen Platz 1, ein eigenes Gewinner-Banner gibt es nicht.
   await expect(page.locator('[data-voting-winner]')).toHaveCount(0)
   await expect(page.locator('[data-voting-result="Franz"]').getByLabel('Platz 1')).toBeVisible()
   await expect(page.locator('[data-voting-result="Heinz"]').getByLabel('Platz 1')).toBeVisible()

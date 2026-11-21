@@ -1,7 +1,6 @@
 import { getReadableTextColor } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 
-// Kompakte Namens-Pill: Initiale in der Personenfarbe, Name auf leicht getöntem Grund.
 export function PersonChip({
   className,
   color,

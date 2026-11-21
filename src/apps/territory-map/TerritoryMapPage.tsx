@@ -157,7 +157,6 @@ export function TerritoryMapPage() {
     if (!isDatasetReady || !selectedTerritory) {
       return
     }
-    // Bei abgebrochener PIN-Abfrage bleibt der Dialog mit der Auswahl offen.
     if (!(await editUnlock.requestUnlock())) {
       return
     }

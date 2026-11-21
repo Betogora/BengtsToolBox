@@ -35,7 +35,6 @@ export function LegendLine({ color, dash, opacity = 1 }: { color: string; dash: 
   )
 }
 
-/** Value badge drawn onto an axis where a crosshair line meets it. */
 export function AxisBadge({
   viewBox,
   axis,
@@ -78,7 +77,6 @@ export function AxisBadge({
   )
 }
 
-/** Data point with a generous invisible hit area for touch. */
 export function ClickablePoint({
   cx,
   cy,

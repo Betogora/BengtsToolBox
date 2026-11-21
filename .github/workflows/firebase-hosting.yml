@@ -6,7 +6,6 @@ on:
     branches:
       - main
 
-# Only the newest push matters; an older run still in progress is cancelled.
 concurrency:
   group: firebase-hosting-live
   cancel-in-progress: true
@@ -17,8 +16,6 @@ permissions:
   pull-requests: write
 
 jobs:
-  # Deploys without waiting for the browser suite, which runs alongside in
-  # three shards and marks the commit red if a flow broke.
   build-and-deploy:
     name: Build and deploy
     runs-on: ubuntu-latest
@@ -75,8 +72,6 @@ jobs:
           channelId: live
           firebaseToolsVersion: 15.22.1
 
-  # Compares against the last fully green run, so changes from cancelled or
-  # failed runs are tested again. Without a usable base the full suite runs.
   select-browser-specs:
     name: Select browser specs
     runs-on: ubuntu-latest

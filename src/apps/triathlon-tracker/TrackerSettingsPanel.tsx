@@ -14,7 +14,6 @@ import { isEditLocked } from '@/apps/shared/useEditUnlock'
 import { IftaInput } from '@/components/ui/ifta-field'
 import { useI18n } from '@/lib/i18n'
 
-/** An optional number saved on blur, such as the weight or resting pulse. */
 function OptionalNumberInput({
   label,
   invalidMessage,
@@ -93,8 +92,6 @@ function PlanPaceInput({
   const [saving, setSaving] = useState(false)
   const save = async () => {
     if (!draft.source) return
-    // A typed speed is kept exactly so that 7.6 km/h does not come back as
-    // 7.59 after rounding to whole seconds per kilometre.
     const parsed =
       draft.source === 'speed' ? parseSpeed(draft.speed) : parsePace(draft.pace)
     if (parsed === null || !isValidPlanPace(parsed)) {
@@ -169,7 +166,6 @@ function PlanPaceInput({
   )
 }
 
-/** General inputs used by planning, power estimates, W/kg and efficiency. */
 export function TrackerSettingsPanel({
   weightKg,
   restingHeartRateBpm,

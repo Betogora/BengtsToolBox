@@ -231,7 +231,6 @@ function isSameStoredValue(left: unknown, right: unknown): boolean {
   )
 }
 
-// Archivierte Turniere ändern sich selten; inhaltsgleiche Snapshots verwenden das letzte Ergebnis weiter.
 export function summarizeTournamentResults(
   value: Tournament,
 ): TournamentResultSummary {

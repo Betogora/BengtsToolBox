@@ -4,7 +4,6 @@ import runde3 from './runde3-matador.json'
 
 type Archive = typeof runde2 | typeof runde3
 
-/** Spielstand unmittelbar vor dem Hinweis Nr. `clueIndex` (0-basiert) eines archivierten Spiels. */
 export function stateBefore(archive: Archive, clueIndex: number): GameState {
   const clues: ClueRecord[] = archive.clues.slice(0, clueIndex).map((c) => ({
     team: c.team as ClueRecord['team'],

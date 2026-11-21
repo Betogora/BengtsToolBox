@@ -35,10 +35,6 @@ import {
   useElementWidth,
 } from './chartUtils'
 
-/**
- * Outer edges of one stacked segment, so the segments of a pinned week share
- * a single outline around the whole column instead of one per segment.
- */
 function ColumnOutline({
   x,
   y,
@@ -73,20 +69,16 @@ function ColumnOutline({
   )
 }
 
-/** Discipline name with its icon in the sport color. */
 function DisciplineLabel({
   discipline,
   compact = false,
 }: {
   discipline: TrainingDiscipline
-  /** Icon only on phones; the name stays available to screen readers. */
   compact?: boolean
 }) {
   const { t } = useI18n()
   const Icon = trainingIcons[discipline]
   return (
-    // Baseline alignment keeps the name level with a larger value next to it;
-    // the icon is nudged down to sit centered on the text instead of above it.
     <span className="inline-flex items-baseline gap-1.5">
       <Icon
         aria-hidden="true"
@@ -140,7 +132,6 @@ export const WeeklyVolumeCard = memo(function WeeklyVolumeCard({
   const series = allSeries.filter(
     ({ discipline }) => focus === null || focus === discipline,
   )
-  // The legend reads top to bottom, so bars stack from its last entry upwards.
   const stack = [...series].reverse()
   const totalOf = (point: WeeklyVolumeChartPoint) =>
     series.reduce((sum, { dataKey }) => sum + point[dataKey], 0)
@@ -162,10 +153,8 @@ export const WeeklyVolumeCard = memo(function WeeklyVolumeCard({
   )
   const accent = focus ? trainingFillColors[focus] : 'var(--foreground)'
   const accentText = focus ? '#fff' : 'var(--background)'
-  // Full sport colors; only a pinned week dims the others.
   const barOpacity = (weekStart: string) =>
     pinnedWeek && weekStart !== pinnedWeek ? dimmedOpacity : 1
-  // The rounded top belongs to the highest visible segment of each week.
   const topKey = (point: WeeklyVolumeChartPoint) =>
     series.find(({ dataKey }) => point[dataKey] > 0)?.dataKey
   const bottomKey = (point: WeeklyVolumeChartPoint) =>
@@ -174,7 +163,6 @@ export const WeeklyVolumeCard = memo(function WeeklyVolumeCard({
   return (
     <Card className="min-w-0 shadow-none" data-weekly-volume>
       <CardHeader className="p-4 pb-2">
-        {/* Title, unit switch and discipline legend share one row. */}
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <CardTitle>{t('triathlon.charts.weeklyVolume')}</CardTitle>
@@ -185,7 +173,6 @@ export const WeeklyVolumeCard = memo(function WeeklyVolumeCard({
                 value={volumeKind}
                 onValueChange={(value) => {
                   setVolumeKind(value as 'duration' | 'distance')
-                  // Strength has no distance, so its focus would hide every bar.
                   if (value === 'distance' && focus === 'strength') setFocus(null)
                 }}
                 options={(['duration', 'distance'] as const).map((value) => ({

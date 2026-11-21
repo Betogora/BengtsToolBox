@@ -47,7 +47,6 @@ describe('Prompt-Spielstand', () => {
 
 describe('Serverprüfung', () => {
   it('prüft nur Regeln, keine Strategie, und kennt kein „unbegrenzt“', () => {
-    // Kurz vor dem Sieg des Gegners ist auch ein kleiner Hinweis zulässig; das Modell entscheidet.
     expect(validateResponse(answer('MATADOR', 1, ['BULLE']), MATADOR())).toMatchObject({ ok: true, clue: { word: 'Matador', number: 1, targets: ['Bulle'] } })
     expect(validateResponse(answer('SCHACH', 1, ['PFERD']), SCHACH()).ok).toBe(true)
     const unlimited = validateResponse(answer('ARKTIS', 'unbegrenzt', ['EIS', 'BULLE']), MATADOR())

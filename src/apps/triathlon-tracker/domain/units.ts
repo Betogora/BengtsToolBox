@@ -88,7 +88,6 @@ export function formatTrainingDurationInput(seconds: number | null): string {
     : `${minutes}:${remainder}`
 }
 
-/** Speed in km/h for a pace in seconds per kilometre, at most two decimals. */
 export function formatSpeed(paceSecondsPerKilometer: number | null): string {
   if (paceSecondsPerKilometer === null || paceSecondsPerKilometer <= 0) {
     return ''
@@ -96,7 +95,6 @@ export function formatSpeed(paceSecondsPerKilometer: number | null): string {
   return String(Number((3_600 / paceSecondsPerKilometer).toFixed(2)))
 }
 
-/** Pace in seconds per kilometre for a speed in km/h. */
 export function parseSpeed(value: string): number | null {
   const kilometersPerHour = Number(value.trim().replace(',', '.'))
   return value.trim() !== '' &&
@@ -111,7 +109,6 @@ function formatKilometers(meters: number) {
 }
 
 export type TrainingMetricField = 'duration' | 'distance' | 'pace'
-/** Speed is the pace in km/h and therefore counts as a pace input. */
 export type TrainingMetricInput = TrainingMetricField | 'speed'
 export type TrainingMetricDraft = Record<TrainingMetricInput, string> & {
   inputs: [TrainingMetricField, TrainingMetricField]
@@ -154,7 +151,6 @@ export function updateTrainingMetrics(
   )!
   const duration = parseTrainingDuration(next.duration) ?? 0
   const distance = Number(next.distance.replace(',', '.')) * 1000
-  // A typed speed keeps full precision instead of the rounded pace text.
   const pace =
     next.paceSource === 'speed' && discipline !== 'swim'
       ? parseSpeed(next.speed)
@@ -193,15 +189,9 @@ export function updateTrainingMetrics(
 
 export type PlanMetricField = 'duration' | 'distance'
 export type PlanMetricDraft = Record<PlanMetricField, string> & {
-  /** The field completed from the default pace, if any. */
   derived: PlanMetricField | null
 }
 
-/**
- * Completes a plan from one entered value and the default pace. Editing the
- * derived field turns it into an entered value; without a pace or with both
- * or no values entered nothing is derived.
- */
 export function updatePlanMetrics(
   current: PlanMetricDraft,
   field: PlanMetricField | null,

@@ -25,7 +25,6 @@ test('Abend-Hub: alte Codenames-Adresse leitet hinter die PIN weiter', async ({ 
 test('Abendstand: Tortenstück zeigt Spiel, Person und Punkte im Tooltip @desktop', async ({ app, page }) => {
   await page.addInitScript(() => window.sessionStorage.setItem('bengts-toolbox:schlag-den-raab:unlocked', 'true'))
   await app.open('/schlag-den-raab/abendstand')
-  // Paul gewinnt Spiel 10 über den Zeilenschalter der Tabelle.
   await page.getByRole('button', { name: 'Paul gewinnt Spiel 10 eintragen' }).click()
 
   await page.locator('path[data-game="10"]').hover()

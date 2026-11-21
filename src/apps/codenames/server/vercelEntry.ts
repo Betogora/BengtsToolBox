@@ -1,4 +1,3 @@
-// Einstieg der Vercel Function; scripts/deployCodenamesProxy.mjs bündelt ihn nach api/codenames.js.
 import { handleCodenamesRequest } from './proxy'
 
 /** Zwei Modellaufrufe zu je höchstens 110 s passen in das Hobby-Maximum von 300 s. */

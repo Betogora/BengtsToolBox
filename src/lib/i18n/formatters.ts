@@ -1,5 +1,3 @@
-// Creating an Intl formatter is far more expensive than using one; charts and lists format
-// hundreds of values per render. Options come from code, so the caches stay small.
 const dateTimeFormats = new Map<string, Intl.DateTimeFormat>()
 const numberFormats = new Map<string, Intl.NumberFormat>()
 

@@ -9,19 +9,16 @@ export const disciplineColors = {
   run: '#c4563d',
 } satisfies Record<Discipline, string>
 
-// Gleiche Werte wie --sport-fill in triathlon-tracker.css: dunklere Töne, auf
-// denen weiße Schrift WCAG AA erfüllt (Plankarten, Achsen-Badges).
+// Gleiche Werte wie --sport-fill in triathlon-tracker.css.
 export const disciplineFillColors = {
   swim: '#2a72a6',
   bike: '#97680c',
   run: '#b04a33',
 } satisfies Record<Discipline, string>
 
-// Genau ein Icon je Disziplin; Varianten wie Gehen erhalten kein eigenes.
 export const disciplineIcons = { swim: Waves, bike: Bike, run: Footprints }
 export const disciplines = ['swim', 'bike', 'run'] as const
 
-/** Icons for every plannable kind; strength is shown but no discipline. */
 export const trainingIcons = { ...disciplineIcons, strength: Dumbbell }
 // Gleicher Wert wie --sport-color für Krafttraining in triathlon-tracker.css.
 export const trainingColors = { ...disciplineColors, strength: '#6b7280' }

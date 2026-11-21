@@ -3,7 +3,6 @@ import { useMemo, useState } from 'react'
 import type { getProgressChartLayout } from '@/apps/progress-dashboard/progressChartModel'
 import type { ProgressPlayer } from '@/apps/progress-dashboard/types'
 
-// Hover und Anheften einer Person im Diagramm; die aktive Person wird zuletzt gezeichnet.
 export function useHighlightedPlayer(
   players: ProgressPlayer[],
   chartData: Pick<ReturnType<typeof getProgressChartLayout>, 'chartSeries' | 'eventPoints'>,

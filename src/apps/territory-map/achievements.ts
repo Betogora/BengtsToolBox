@@ -26,7 +26,6 @@ type AchievementDefinition = {
 
 type AchievementResult = AchievementDefinition & {
   winnerNames: string[]
-  // Der erste passende Besuch je Person, also womit sie den Erfolg freigeschaltet hat.
   unlocks: TerritoryVisitEvent[]
 }
 

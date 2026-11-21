@@ -1,7 +1,4 @@
-/* Sport palette: the strong color marks icons, dots and stripes; the soft
-   tint only backs small icon boxes. --sport-fill is a darker shade that keeps
-   white text at WCAG AA (≥ 4.5:1) on filled plan entries.
-   --sport-color mirrors disciplineColors in presentation.ts. */
+/* --sport-color and --sport-fill mirror the colors in presentation.ts. */
 .triathlon-tracker [data-discipline='swim'] {
   --sport-color: #2f7fb8;
   --sport-soft: #eef6fc;
@@ -20,7 +17,6 @@
   --sport-fill: #b04a33;
 }
 
-/* Strength is a neutral training kind for the plan, not a discipline. */
 .triathlon-tracker [data-discipline='strength'] {
   --sport-color: #6b7280;
   --sport-soft: #f1f2f4;
@@ -66,12 +62,10 @@
 }
 
 
-/* Computed form values sit on a muted surface; keep their label readable. */
 .triathlon-tracker input[data-computed]:not(:focus-visible) + label {
   color: var(--muted-foreground);
 }
 
-/* Planned sessions are calendar event chips filled with the sport color. */
 .tri-plan-entry {
   background: var(--sport-fill);
   color: #fff;
@@ -82,7 +76,6 @@
   filter: brightness(1.08);
 }
 
-/* Secondary text stays solid white: any transparency drops below AA. */
 .tri-plan-entry .tri-plan-meta {
   color: #fff;
 }
@@ -132,8 +125,6 @@
     padding: 1.5rem;
     border-right: 1px solid var(--border);
   }
-  /* In the side column the unit sits below the title, both top-aligned
-     with the chart legend. */
   .tri-performance-heading > div:first-child {
     flex-direction: column;
     align-items: flex-start;
@@ -151,7 +142,6 @@
   }
 }
 
-/* Estimate marker (* / **) follows a value like a footnote reference. */
 .tri-estimate-mark {
   margin-left: 0.05em;
   font-size: 0.62em;

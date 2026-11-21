@@ -24,7 +24,6 @@ import { useI18n } from '@/lib/i18n'
 
 const entryAmountPresets = [0.25, 0.5, 1, 2, 3]
 
-// Ein Dialog für alle Eintragungen: wer, was, wie viel.
 export function ProgressEntryDialog({
   drinkIcons,
   onOpenChange,
@@ -39,7 +38,6 @@ export function ProgressEntryDialog({
   players: ProgressPlayer[]
 }) {
   const { t } = useI18n()
-  // Bewusst ohne Vorauswahl, damit kein Eintrag beim falschen Spieler landet.
   const [playerId, setPlayerId] = useState<string | null>(null)
   const [icon, setIcon] = useState<ProgressDrinkIcon>(defaultProgressDrinkIcon)
   const [amount, setAmount] = useState(getDrinkIconEventDelta(defaultProgressDrinkIcon))

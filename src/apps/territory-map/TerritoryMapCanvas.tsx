@@ -48,12 +48,9 @@ type MapGesture =
 // Safari meldet Trackpad-Pinch als GestureEvent statt als Mausrad mit ctrlKey.
 type SafariGestureEvent = UIEvent & { clientX: number; clientY: number; scale: number }
 
-// Läuft gerade Seitenscrollen über die Karte, bleibt das Mausrad beim Seitenscrollen.
 const pageScrollGraceMs = 400
-// Eine begonnene Rad-Zoomgeste läuft auch an den Zoomgrenzen weiter, statt die Seite zu scrollen.
 const wheelGestureGraceMs = 250
 const wheelRedrawDelayMs = 160
-// Gemeinsame Kartenhöhe: der Weltausschnitt bestimmt das Seitenverhältnis beider Karten.
 const worldViewBox = parseMapViewBox(mapViewBoxes.world)
 const stageSize = `${(1 + 2 * mapStageOverscan) * 100}%`
 const stageOffset = `${-mapStageOverscan * 100}%`
@@ -104,14 +101,12 @@ export function TerritoryMapCanvas({
   const { locale, t } = useI18n()
   const isMapLoading = territories.length === 0
   const contentViewBox = useMemo(() => parseMapViewBox(mapViewBoxes[mapId]), [mapId])
-  // Gebietsname für den Tooltip der Karte.
   const territoryNames = useMemo(
     () => new Map(territories.map((territory) => [territory.id, territory.name])),
     [territories],
   )
   const [tip, setTip] = useState<{ territoryId: string; x: number; y: number } | null>(null)
   const [view, setView] = useState<MapView>(defaultMapView)
-  // Gezeichnete Ansicht auf dem SVG-Layer und Live-Ansicht der laufenden Geste.
   const drawnViewRef = useRef<MapView>(view)
   const liveViewRef = useRef<MapView>(view)
   const gestureRef = useRef<MapGesture | null>(null)
@@ -149,7 +144,6 @@ export function TerritoryMapCanvas({
     }
   }
 
-  // Zeichnet die Vektoren scharf neu: einmal je Gestenende statt in jedem Frame.
   const drawView = (nextView: MapView, shouldCommit = true) => {
     liveViewRef.current = nextView
     drawnViewRef.current = nextView
@@ -165,7 +159,6 @@ export function TerritoryMapCanvas({
     }
   }
 
-  // Während einer Geste verschiebt und skaliert nur der Compositor die bereits gerasterte Bühne.
   const showLiveView = (nextView: MapView) => {
     const svg = svgRef.current
     const measured = measureMap()
@@ -236,7 +229,6 @@ export function TerritoryMapCanvas({
       tapCandidateRef.current = null
     }
 
-    // In der Übersicht passt die ganze Karte in den Ausschnitt; dort wird nicht verschoben.
     if (gesture.startView.zoom > minMapZoom) {
       showLiveView(panMapView(gesture.startView, measured.frame, deltaX, deltaY))
     }
@@ -255,7 +247,6 @@ export function TerritoryMapCanvas({
     }
   }
 
-  // Beginnt eine Geste ab der Live-Ansicht, auch wenn ein Finger hinzukommt oder wegfällt.
   const startGesture = () => {
     const pointers = pointersRef.current
 
@@ -439,7 +430,6 @@ export function TerritoryMapCanvas({
     onMapChange(nextMap)
   }
 
-  // Ein gemeinsamer Tooltip für alle Gebiete: an der Maus beim Betreten, nie während des Ziehens.
   const showTerritoryTip = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'touch' || pointersRef.current.size > 0) return
     const territoryId = getTerritoryIdFromTarget(event.target)
@@ -518,7 +508,6 @@ export function TerritoryMapCanvas({
             'relative max-h-[70svh] min-h-[21rem] w-full overflow-hidden bg-secondary sm:min-h-[22.5rem]',
             isZoomedIn ? 'cursor-grab active:cursor-grabbing' : '',
           ].join(' ')}
-          // Übersicht: ein Finger scrollt die Seite, zwei Finger zoomen. Gezoomt: ein Finger verschiebt.
           style={{
             aspectRatio: `${worldViewBox.width} / ${worldViewBox.height}`,
             touchAction: isZoomedIn ? 'none' : 'pan-x pan-y',
@@ -653,7 +642,6 @@ export function TerritoryMapCanvas({
                     onSelect={onSelect}
                     players={players}
                     territory={territory}
-                    // Nur gestreifte Gebiete mehrerer Touristen messen den Zoom, alle anderen bleiben memoisiert.
                     zoom={(claim?.owners?.length ?? 0) > 1 ? view.zoom : undefined}
                   />
                 )

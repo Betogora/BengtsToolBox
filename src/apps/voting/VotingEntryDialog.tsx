@@ -32,7 +32,6 @@ const selectedStyle = (color: string) => ({
   boxShadow: `inset 0 0 0 1px ${color}`,
 })
 
-// Zweistufige Eintragung: erst die eigene Person, dann die Stimme.
 export function VotingEntryDialog({
   allPeople,
   currentChoiceId,
@@ -123,7 +122,6 @@ export function VotingEntryDialog({
         {step === 'identity' ? (
           <form className="grid gap-5" onSubmit={submitIdentity}>
             <div className="grid gap-2">
-              {/* Farbe und Name in einer Zeile: Das Farbrad bietet alle Farben, die Vorschläge den schnellen Griff. */}
               <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2">
                 <ColorPicker
                   align="start"

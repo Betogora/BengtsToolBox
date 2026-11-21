@@ -84,7 +84,6 @@ test('Fortschritts-Dashboard zeigt Diagramm, Rangliste und zentrale Eintragung r
   await expect(progressItems.nth(3)).toContainText('Eddy')
   await expect(progressItems.nth(4)).toContainText('Bengt')
 
-  // Ab Desktop-Breite steht die Rangliste neben dem Diagramm, darunter sonst.
   const chartBounds = (await chart.boundingBox())!
   const listBounds = (await progressList.boundingBox())!
   if (viewportWidth >= 1024) expect(listBounds.x).toBeGreaterThan(chartBounds.x + chartBounds.width)
@@ -95,7 +94,6 @@ test('Fortschritts-Dashboard zeigt Diagramm, Rangliste und zentrale Eintragung r
   const storedColor = page.getByRole('button', { name: 'Person 1 Farbe wählen' }).locator('span')
   await expect(storedColor).toHaveCSS('background-color', 'rgb(250, 204, 21)')
 
-  // Ein zentraler Knopf: Spieler, Getränk und eine halbe Menge im Dialog wählen.
   await page.getByRole('button', { name: 'Eintragen', exact: true }).filter({ visible: true }).click()
   const entryDialog = page.getByRole('dialog', { name: 'Eintragen' })
   await expect(entryDialog.getByRole('button', { name: 'Spieler wählen' })).toBeDisabled()
@@ -111,7 +109,6 @@ test('Fortschritts-Dashboard zeigt Diagramm, Rangliste und zentrale Eintragung r
   }, progressDatasetsStorageKey)
   expect(lastEvent).toMatchObject({ playerId: 'person-2', icon: 'wine', valueDelta: 0.5 })
 
-  // Das zuletzt gewählte Getränk wird beim nächsten Eintrag für Jan vorgeschlagen.
   await page.getByRole('button', { name: 'Eintragen', exact: true }).filter({ visible: true }).click()
   await entryDialog.getByRole('radio', { name: 'Jan' }).click()
   await expect(entryDialog.getByRole('radio', { name: 'Wein' })).toHaveAttribute('aria-checked', 'true')
@@ -121,7 +118,6 @@ test('Fortschritts-Dashboard zeigt Diagramm, Rangliste und zentrale Eintragung r
   await page.getByRole('button', { name: 'Datensatz', exact: false }).click()
   const dateInput = page.locator('input[aria-label="Datum"]:visible').first()
   const timeInput = page.locator('input[aria-label="Uhrzeit"]:visible').first()
-  // Die oberste Tabellenzeile ist der zuletzt eingetragene Wein für Jan.
   const readTimestamp = () => page.evaluate(({ key, eventId }) => {
     const datasets = JSON.parse(window.localStorage.getItem(key) ?? '[]')
     return datasets[0]?.events.find((event: { id: string }) => event.id === eventId)?.createdAtClientIso

@@ -70,7 +70,6 @@ vi.mock('@/lib/firebase/useAnonymousSession', () => ({
   }),
 }))
 
-// Simuliert die Bearbeitungssperre: entsperrt oder mit abgebrochener PIN-Abfrage.
 const editLock = vi.hoisted(() => ({ unlocked: true }))
 
 vi.mock('@/apps/shared/useEditUnlock', async (importOriginal) => {
@@ -321,7 +320,6 @@ describe('useTriathlonTracker', () => {
     }]
     const tracker = renderHook()
 
-    // Fehlende optionale Felder älterer Einträge gelten als unverändert.
     await tracker.updateActualTraining('actual-1', {
       rpe: 4,
       isWalk: false,

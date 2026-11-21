@@ -18,8 +18,6 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return prototype === Object.prototype || prototype === null
 }
 
-// Returns `previous` (or its equal parts) when `next` has the same content, so
-// metadata-only snapshots and acknowledgements keep stable references.
 function replaceEqualDeep<T>(previous: unknown, next: T): T {
   if (Object.is(previous, next)) return previous as T
 

@@ -43,7 +43,6 @@ export type MarioKartRacer = {
   playerId: string
   /** Fachliche Wertungsrunde; null kennzeichnet ein derzeit ungewertetes Extra. */
   scoringCycleNumber: number | null
-  /** Vorab ausgewählt und bis zu dieser Lobby reserviert. */
   isFixed?: boolean
   placement?: number
   event?: boolean

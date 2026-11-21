@@ -68,7 +68,6 @@ function validateSharedTraining(
 
 export const restingHeartRateRange = { minimum: 30, maximum: 110 } as const
 
-/** 2:00 to 30:00 min/km, i.e. 2 to 30 km/h. */
 export function isValidPlanPace(paceSecondsPerKilometer: number) {
   return (
     Number.isFinite(paceSecondsPerKilometer) &&
@@ -131,7 +130,6 @@ export function validateActualTraining(
     issues.push({ field: 'training', code: 'required', severity: 'error' })
   }
   if (training.discipline === 'strength') {
-    // Strength sessions only carry a duration.
     if (!training.durationSeconds || training.durationSeconds <= 0) {
       issues.push({ field: 'durationSeconds', code: 'required', severity: 'error' })
     }
@@ -197,8 +195,6 @@ export function validateActualTraining(
     )
   })
 
-  // Phases without a distance (no speed entered) leave the total distance
-  // open, so only complete sums are compared.
   const intervalSums = intervalTotals(training.intervals)
   const differs = (sum: number | null, total: number | null) =>
     sum !== null && total !== null && Math.abs(sum - total) > 1

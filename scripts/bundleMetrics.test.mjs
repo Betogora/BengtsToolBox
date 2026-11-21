@@ -83,7 +83,6 @@ describe('bundle metrics', () => {
       'initial:app',
     ])
     expect(report.metrics['entry:js'].rawBytes).toBe(Buffer.byteLength('entry code'))
-    // Statische Importe und deren CSS zählen zum Erstladen, nachgeladene Apps nicht.
     expect(report.metrics['initial:app'].rawBytes).toBe(
       Buffer.byteLength('entry codeshared startup codeglobal css'),
     )

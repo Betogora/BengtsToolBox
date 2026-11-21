@@ -46,15 +46,11 @@ import { cn } from '@/lib/utils'
 const loadTrainingStatistics = () => import('./TrainingStatistics')
 const TrainingStatistics = lazy(loadTrainingStatistics)
 
-// Statistics and its chart library load in two lazy steps; fetching both while
-// the browser is idle removes that waterfall from the first tab visit.
 function preloadStatistics() {
   void loadTrainingStatistics()
   void import('./TrainingCharts')
 }
 
-// Hidden tabs keep their last render, so a tab switch only renders the tab being shown;
-// a hidden tab catches up with changed data as soon as it becomes visible again.
 const RenderWhenActive = memo(
   function RenderWhenActive({ children }: { active: boolean; children: ReactNode }) {
     return children
@@ -70,7 +66,6 @@ async function requireSuccessfulSync<T extends { ok: boolean; error: unknown }>(
   return result
 }
 
-/** A planned run such as "Intervalle 3×4 min" opens with its phase table. */
 function plannedRunIntervals(training: PlannedTraining) {
   const scheme =
     training.discipline === 'run'
@@ -94,16 +89,13 @@ export function TriathlonTrackerPage() {
   }
   const today = getCurrentLocalDate()
   const [activeTab, setActiveTab] = useState('calendar')
-  // Once opened, statistics stay mounted so revisits skip all model fits.
   const [statisticsOpened, setStatisticsOpened] = useState(false)
   if (activeTab === 'statistics' && !statisticsOpened) setStatisticsOpened(true)
   useEffect(() => {
-    // Load and pre-render statistics while idle, so the first visit is instant.
     const prepare = () => {
       preloadStatistics()
       setStatisticsOpened(true)
     }
-    // Safari has no requestIdleCallback; a short delay serves the same purpose.
     if (typeof window.requestIdleCallback === 'function') {
       const id = window.requestIdleCallback(prepare, { timeout: 3_000 })
       return () => window.cancelIdleCallback(id)
@@ -179,7 +171,6 @@ export function TriathlonTrackerPage() {
     <AppPage
       className={cn(
         'triathlon-tracker gap-4 pb-5 sm:gap-5 sm:pb-8',
-        // Platz für die angeheftete Aktionsleiste der Planung, damit die Einstellungen darunter erreichbar bleiben.
         activeTab === 'calendar' && 'max-sm:pb-28',
       )}
       width="wide"
@@ -309,8 +300,6 @@ export function TriathlonTrackerPage() {
                 />
               </RenderWhenActive>
             </TabsContent>
-            {/* Inactive statistics keep their width (invisible, zero height),
-                so charts need no full redraw when the tab is shown again. */}
             <TabsContent
               value="statistics"
               forceMount

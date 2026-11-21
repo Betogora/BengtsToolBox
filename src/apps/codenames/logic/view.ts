@@ -1,5 +1,3 @@
-// Öffentliche Sicht: alles, was der Browser sehen darf. Farben offener Karten, Ziele und
-// Zuversicht bleiben im versiegelten Spielstand – Ziele erscheinen erst in der Auflösung.
 import { canUndo, remaining, total } from './engine'
 import type { CardColor, GameState, GuessResult, Phase, Team } from './types'
 

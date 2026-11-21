@@ -20,7 +20,6 @@ export function createClockSample(startMs: number, endMs: number, serverMs: numb
 export function estimatePress(sample: ClockSample, nowMs: number) {
   return {
     pressedAtMs: sample.serverAtMidpointMs + nowMs - sample.midpointMs,
-    // Allow clock drift between samples; network asymmetry remains uncertain.
     uncertaintyMs: sample.uncertaintyMs + Math.abs(nowMs - sample.midpointMs) * 0.001,
   }
 }

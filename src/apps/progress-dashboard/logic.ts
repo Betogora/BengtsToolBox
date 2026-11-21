@@ -48,7 +48,6 @@ export function getPlayerScores(
     }
 
     const score = Math.max(0, current.score + event.valueDelta)
-    // Ein Eintrag, der den Stand nicht ändert (Minus bei 0), verschiebt den Zeitpunkt nicht.
     if (score !== current.score) {
       scores.set(event.playerId, { score, reachedAt: index })
     }
@@ -60,7 +59,6 @@ export function getPlayerScores(
   }))
 }
 
-// Zeitstempel werden einmal je Ereignis gelesen statt in jedem Sortiervergleich.
 export function getTimedEvents(events: ProgressEvent[]) {
   return events
     .map((event) => ({ event, time: Date.parse(event.createdAtClientIso) }))
@@ -74,7 +72,6 @@ export function getSortedEvents(events: ProgressEvent[]) {
   return getTimedEvents(events).map(({ event }) => event)
 }
 
-// Neueste Ereignisse zuerst.
 export function getEventTable(events: ProgressEvent[]) {
   return events
     .map((event) => ({ event, time: Date.parse(event.createdAtClientIso) }))
@@ -85,7 +82,6 @@ export function getEventTable(events: ProgressEvent[]) {
     .map(({ event }) => event)
 }
 
-// Gleichstand teilt sich den Platz (1, 1, 3); innerhalb steht zuerst, wer den Stand früher erreicht hat.
 export function rankPlayerScores<T extends PlayerScore>(scores: readonly T[]) {
   const sorted = [...scores].sort(
     (left, right) =>
@@ -102,12 +98,10 @@ export function rankPlayerScores<T extends PlayerScore>(scores: readonly T[]) {
 
 export type PlayerStanding = {
   rank: number
-  // Bei Platz 1 die Person dahinter, sonst die direkt davor.
   rival: { name: string; gap: number } | null
   lastEvent: ProgressEvent | null
 }
 
-// Platz, Abstand zum direkten Gegenüber und letzter Eintrag je Person für die Tooltips.
 export function getPlayerStandings(
   scores: readonly PlayerScore[],
   events: ProgressEvent[],

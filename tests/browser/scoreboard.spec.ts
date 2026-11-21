@@ -49,7 +49,6 @@ test('Scoreboard erhält Buchungen bei Moduswechsel, später Zuordnung und Archi
 
 test('Glücksrad schließt Gewinner per Hintergrund und Kreuz, aber nicht bei Klick im Ergebnis', { tag: '@desktop' }, async ({ app, page }) => {
   await page.addInitScript(() => {
-    // A diagonal stop makes the rotated SVG box overlap the next spin button.
     Math.random = () => 0.125
     localStorage.setItem('app-hub:doc:apps/decision-wheel/state/default', JSON.stringify({
       entries: [{ id: 'option-one', text: 'Paul', color: '#FAC889', weight: 1 }],

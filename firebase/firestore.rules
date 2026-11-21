@@ -102,7 +102,6 @@ service cloud.firestore {
         data.lastSeenAtClientIso is string;
     }
 
-    // Existing global default states remain backwards compatible.
     match /apps/{appId}/{document=**} {
       allow read, write: if signedIn();
     }
@@ -110,8 +109,7 @@ service cloud.firestore {
     match /lobbies/{lobbyId} {
       allow get, list: if signedIn();
       allow create: if signedIn() && validLobbyCreate(lobbyId);
-      // The Spark-only admin gate is intentionally client-side. Archiving is a
-      // convenience operation, not a secure administrator role.
+      // The Spark-only admin gate is intentionally client-side, not a security boundary.
       allow update: if signedIn() && validLobbyArchive(lobbyId);
       allow delete: if false;
 

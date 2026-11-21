@@ -22,15 +22,12 @@ export type NavigationItem = {
 }
 
 type NavigationMenuProps = {
-  // Einträge der aktuellen App-Seite, etwa der Presenter; nur unter sm, darüber stehen sie in der TopBar.
   actions: readonly ShellMenuAction[]
   items: readonly NavigationItem[]
-  // Carry over a click or focus the placeholder trigger received before this chunk arrived.
   openOnMount: boolean
   focusOnMount: boolean
 }
 
-// Loaded outside the startup bundle; the shell renders an identical trigger until it is ready.
 export function NavigationMenu({ actions, items, openOnMount, focusOnMount }: NavigationMenuProps) {
   const { language, setLanguage, t } = useI18n()
   const { colorScheme, setColorScheme } = useColorScheme()
@@ -38,7 +35,6 @@ export function NavigationMenu({ actions, items, openOnMount, focusOnMount }: Na
   const isDark = colorScheme === 'dark'
   const SchemeIcon = isDark ? Sun : Moon
   const triggerRef = useRef<HTMLButtonElement>(null)
-  // Only the state at the moment of the swap matters; an opening menu moves focus itself.
   const [focusTrigger] = useState(focusOnMount && !openOnMount)
 
   useEffect(() => {
@@ -61,7 +57,6 @@ export function NavigationMenu({ actions, items, openOnMount, focusOnMount }: Na
             </Link>
           </DropdownMenuItem>
         ))}
-        {/* Unter sm stehen Seitenaktionen, Sprache und Farbschema hier statt in der TopBar. */}
         <div className="sm:hidden">
           {actions.length > 0 && <DropdownMenuSeparator />}
           {actions.map(({ disabled, Icon, id, label, onSelect }) => (
@@ -81,7 +76,6 @@ export function NavigationMenu({ actions, items, openOnMount, focusOnMount }: Na
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => setLanguage(otherLanguage)}>
             <Languages />
-            {/* „Englisch“ bzw. „Deutsch“ ist in beiden Sprachen ein deutsches Wort. */}
             <span lang="de">{t('nav.menuLanguage')}</span>
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setColorScheme(isDark ? 'light' : 'dark')}>
