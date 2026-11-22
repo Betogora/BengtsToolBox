@@ -558,11 +558,12 @@ test('Sushi Map zeigt alle Owner kleiner Territorien mit adaptiven Streifen', as
     })
 
   for (let zoomIndex = 0; zoomIndex < 4; zoomIndex += 1) {
-    await expect.poll(readStripeMetrics).not.toBeNull()
+    await expect
+      .poll(async () => (await readStripeMetrics())?.screenStripeWidth ?? Infinity)
+      .toBeLessThanOrEqual(3.05)
     const currentMetrics = await readStripeMetrics()
 
     expect(new Set(currentMetrics?.colors).size).toBe(3)
-    expect(currentMetrics?.screenStripeWidth).toBeLessThanOrEqual(3.05)
     expect(currentMetrics?.cycleWidth).toBeLessThanOrEqual(
       (currentMetrics?.svgProjection ?? 0) + 0.01,
     )
