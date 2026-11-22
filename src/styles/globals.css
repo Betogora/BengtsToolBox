@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @source not "../../docs/ui-elements.html";
-@source not "../../docs/ui-elements-fable.html";
 
 @font-face {
   font-family: "Manrope Variable";
