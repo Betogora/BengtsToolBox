@@ -689,7 +689,7 @@ export function NewTournamentDialog({
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-h-[92vh] w-[calc(100vw-1rem)] overflow-y-auto p-4 sm:max-w-5xl sm:p-6">
+      <DialogContent className="w-[calc(100vw-1rem)] p-4 sm:max-w-5xl sm:p-6">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl">
             <CirclePlus className="size-5 text-primary" />

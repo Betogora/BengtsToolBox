@@ -52,7 +52,7 @@ export function ProgressEntryDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92vh] gap-5 overflow-y-auto p-4 sm:max-w-lg sm:p-6">
+      <DialogContent className="gap-5 p-4 sm:max-w-lg sm:p-6">
         <DialogHeader>
           <DialogTitle>{t('progress.entry.title')}</DialogTitle>
           <DialogDescription className="sr-only">

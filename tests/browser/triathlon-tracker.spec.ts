@@ -933,8 +933,47 @@ test(
     await form.getByRole('radio', { name: 'Schwelle' }).click()
     await expect(form.locator('[data-phase-kind="work"]')).toHaveCount(3)
     await expect(form.getByLabel('Intervall 1 · Dauer')).toHaveValue('10:00')
-    await form.getByRole('radio', { name: 'Locker' }).click()
+    await form.getByRole('radio', { name: 'Tempo' }).click()
     await expect(form.locator('[data-phase-kind]')).toHaveCount(0)
     await app.expectHealthy()
+  },
+)
+
+test(
+  'Dialogfelder bleiben über der eingeblendeten Bildschirmtastatur sichtbar',
+  { tag: '@touch' },
+  async ({ app, page }) => {
+    await page.addInitScript(() => {
+      // Chromium without a real keyboard never shrinks the visual viewport.
+      const viewport = Object.assign(new EventTarget(), {
+        height: window.innerHeight,
+        offsetTop: 0,
+      })
+      Object.defineProperty(window, 'visualViewport', { get: () => viewport })
+      Object.assign(window, {
+        showKeyboard: (visibleHeight: number) => {
+          viewport.height = visibleHeight
+          viewport.dispatchEvent(new Event('resize'))
+        },
+      })
+    })
+    await app.open('/apps/triathlon-tracker')
+    await page
+      .getByRole('button', { name: 'Training eintragen', exact: true })
+      .first()
+      .click()
+    const dialog = page.getByRole('dialog', { name: 'Training eintragen' })
+    const heartRate = dialog.getByLabel('Ø Herzfrequenz (bpm)')
+    await heartRate.focus()
+    await page.evaluate(() =>
+      (window as unknown as { showKeyboard: (height: number) => void }).showKeyboard(400),
+    )
+
+    await expect
+      .poll(async () => (await dialog.boundingBox())?.height ?? 0)
+      .toBeLessThanOrEqual(368)
+    const field = await heartRate.boundingBox()
+    expect(field?.y).toBeGreaterThanOrEqual(0)
+    expect((field?.y ?? 0) + (field?.height ?? 0)).toBeLessThanOrEqual(400)
   },
 )

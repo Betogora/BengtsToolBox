@@ -31,8 +31,15 @@ export const newTrainingContexts = {
 
 export type RunVariant = 'run' | 'walk'
 
-export const runIntensities = ['easy', 'threshold', 'vo2max'] as const
+export const runIntensities = ['easy', 'tempo', 'threshold', 'vo2max'] as const
 export type RunIntensity = (typeof runIntensities)[number]
+export type QualityIntensity = Extract<RunIntensity, 'threshold' | 'vo2max'>
+
+export function isQualityIntensity(
+  intensity: RunIntensity,
+): intensity is QualityIntensity {
+  return intensity === 'threshold' || intensity === 'vo2max'
+}
 
 /** `run` is the zone-2 pace; `threshold` covers the work phases of quality runs. */
 export type PlanPaceKind = RunVariant | 'threshold'

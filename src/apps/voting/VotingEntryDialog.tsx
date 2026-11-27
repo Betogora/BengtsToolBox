@@ -103,7 +103,7 @@ export function VotingEntryDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[min(92svh,46rem)] flex-col gap-5 overflow-hidden p-4 sm:max-w-lg sm:p-6">
+      <DialogContent className="flex max-h-[min(calc(var(--visual-viewport-height,100dvh)-2rem),46rem)] flex-col gap-5 overflow-hidden p-4 sm:max-w-lg sm:p-6">
         <DialogHeader className="gap-2">
           {startedWithIdentity && (
             <div className="flex items-center gap-1.5" aria-hidden="true">

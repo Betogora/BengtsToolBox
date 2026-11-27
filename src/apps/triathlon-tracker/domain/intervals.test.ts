@@ -85,6 +85,7 @@ describe('alternating interval phases', () => {
     expect(plannedIntervalScheme('Deload · locker', minutes(30))).toBeNull()
     expect(plannedIntervalScheme('Locker 40 min', minutes(40))).toBeNull()
     expect(plannedIntervalScheme('Test 5 km', minutes(50), 'vo2max')).toBeNull()
+    expect(plannedIntervalScheme('Tempo-Dauerlauf 40 min', minutes(55), 'tempo')).toBeNull()
   })
 
   it.each([
@@ -111,6 +112,7 @@ describe('alternating interval phases', () => {
     const kilometers = minutes(30) / 360 + minutes(25) / 450
     expect(pace).toBeCloseTo(minutes(55) / kilometers, 6)
     expect(plannedRunPaceSeconds(paces, 'vo2max', 'Test 5 km', minutes(50))).toBe(450)
+    expect(plannedRunPaceSeconds(paces, 'tempo', 'Mit Gruppe', minutes(55))).toBe(400)
   })
 
   it('adds spontaneous intervals before the cool-down and copies durations', () => {

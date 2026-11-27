@@ -1,5 +1,6 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { XIcon } from 'lucide-react'
+import { useEffect } from 'react'
 import type * as React from 'react'
 
 import { useI18n } from '@/lib/i18n'
@@ -45,6 +46,40 @@ function DialogOverlay({
   )
 }
 
+// Mobile keyboards shrink only the visual viewport, so a dialog sized by the
+// layout viewport would keep its lower fields underneath the keyboard.
+function useVisualViewportFrame() {
+  useEffect(() => {
+    const viewport = window.visualViewport
+    if (!viewport) return
+    const root = document.documentElement
+    const updateFrame = () => {
+      root.style.setProperty('--visual-viewport-height', `${viewport.height}px`)
+      root.style.setProperty(
+        '--visual-viewport-center',
+        `${viewport.offsetTop + viewport.height / 2}px`,
+      )
+    }
+    const keepFocusVisible = () => {
+      updateFrame()
+      const focused = document.activeElement
+      if (
+        focused instanceof HTMLElement &&
+        focused.closest('[data-slot="dialog-content"]')
+      ) {
+        focused.scrollIntoView({ block: 'nearest' })
+      }
+    }
+    updateFrame()
+    viewport.addEventListener('resize', keepFocusVisible)
+    viewport.addEventListener('scroll', updateFrame)
+    return () => {
+      viewport.removeEventListener('resize', keepFocusVisible)
+      viewport.removeEventListener('scroll', updateFrame)
+    }
+  }, [])
+}
+
 function DialogContent({
   className,
   children,
@@ -54,6 +89,7 @@ function DialogContent({
   showCloseButton?: boolean
 }) {
   const { t } = useI18n()
+  useVisualViewportFrame()
 
   return (
     <DialogPortal>
@@ -61,7 +97,7 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          'fixed left-1/2 top-1/2 z-50 grid w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-[16px] bg-card p-6 shadow-overlay',
+          'fixed left-1/2 top-[var(--visual-viewport-center,50%)] z-50 grid max-h-[calc(var(--visual-viewport-height,100dvh)-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto overscroll-contain rounded-[16px] bg-card p-6 shadow-overlay',
           className,
         )}
         {...props}

@@ -834,6 +834,7 @@ export const en: Record<TranslationKey, string> = {
   'triathlon.variant.walk': 'Walking',
   'triathlon.intensity.label': 'Intensity',
   'triathlon.intensity.easy': 'Easy',
+  'triathlon.intensity.tempo': 'Tempo',
   'triathlon.intensity.threshold': 'Threshold',
   'triathlon.intensity.vo2max': 'VO2max',
   'triathlon.plan.log': 'Log as done',

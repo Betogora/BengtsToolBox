@@ -207,7 +207,7 @@ function PlannedTrainingDialogContent({
   return (
     <DialogContent
       aria-describedby={undefined}
-      className="triathlon-tracker max-h-[calc(100dvh-2rem)] overflow-y-auto p-4 sm:max-w-xl sm:p-5"
+      className="triathlon-tracker p-4 sm:max-w-xl sm:p-5"
     >
       <form
         className="grid gap-4"

@@ -836,6 +836,7 @@ export const de = {
   'triathlon.variant.walk': 'Gehen',
   'triathlon.intensity.label': 'Intensität',
   'triathlon.intensity.easy': 'Locker',
+  'triathlon.intensity.tempo': 'Tempo',
   'triathlon.intensity.threshold': 'Schwelle',
   'triathlon.intensity.vo2max': 'VO2max',
   'triathlon.plan.log': 'Als erledigt eintragen',

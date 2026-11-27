@@ -1,4 +1,9 @@
-import type { IntervalSegment, RunIntensity } from '@/apps/triathlon-tracker/types'
+import {
+  isQualityIntensity,
+  type IntervalSegment,
+  type QualityIntensity,
+  type RunIntensity,
+} from '@/apps/triathlon-tracker/types'
 import {
   formatTrainingDurationInput,
   optionalNumber,
@@ -40,7 +45,7 @@ const qualityCoolDownSeconds = 600
 const minimumCoolDownSeconds = 300
 
 function qualityRecoverySeconds(
-  intensity: Exclude<RunIntensity, 'easy'>,
+  intensity: QualityIntensity,
   workSeconds: number,
 ) {
   if (intensity === 'vo2max') return Math.min(workSeconds, 180)
@@ -48,7 +53,7 @@ function qualityRecoverySeconds(
 }
 
 function qualityScheme(
-  intensity: Exclude<RunIntensity, 'easy'>,
+  intensity: QualityIntensity,
   repetitions: number,
   workSeconds: number,
 ): IntervalScheme {
@@ -63,6 +68,7 @@ function qualityScheme(
 
 export const intervalSchemeDefaults: Record<RunIntensity, IntervalScheme> = {
   easy: defaultIntervalScheme,
+  tempo: defaultIntervalScheme,
   threshold: qualityScheme('threshold', 3, 600),
   vo2max: qualityScheme('vo2max', 4, 240),
 }
@@ -98,7 +104,7 @@ function fitQualityScheme(
 
 function qualitySchemeFromLabel(
   label: string,
-  intensity: Exclude<RunIntensity, 'easy'>,
+  intensity: QualityIntensity,
 ): IntervalScheme | null {
   const block = /(\d+(?:[.,]\d+)?)\s*(?:min|')/i.exec(label)
   if (block) {
@@ -117,7 +123,7 @@ export function plannedIntervalScheme(
 ): IntervalScheme | null {
   const match = /(\d+)\s*[×x]\s*(\d+(?:[.,]\d+)?)\s*(?:min|')/i.exec(label)
   if (!match) {
-    if (intensity === 'easy') return null
+    if (!isQualityIntensity(intensity)) return null
     const scheme = qualitySchemeFromLabel(label, intensity)
     return scheme && fitQualityScheme(scheme, plannedDurationSeconds)
   }
@@ -130,7 +136,7 @@ export function plannedIntervalScheme(
   ) {
     return null
   }
-  if (intensity !== 'easy') {
+  if (isQualityIntensity(intensity)) {
     return fitQualityScheme(
       qualityScheme(intensity, repetitions, workSeconds),
       plannedDurationSeconds,
@@ -154,8 +160,8 @@ export function plannedIntervalScheme(
 }
 
 /**
- * Average planned pace in s/km: work phases of quality runs at the threshold
- * pace, everything else at the zone-2 pace.
+ * Average planned pace in s/km. Work phases of quality runs use the threshold
+ * pace, tempo runs the mean speed of zone 2 and threshold, the rest zone 2.
  */
 export function plannedRunPaceSeconds(
   paces: { run: number; threshold: number },
@@ -163,18 +169,20 @@ export function plannedRunPaceSeconds(
   label: string,
   plannedDurationSeconds: number | null,
 ) {
+  const tempoPace = 2 / (1 / paces.run + 1 / paces.threshold)
   const scheme =
     intensity === 'easy'
       ? null
       : plannedIntervalScheme(label, plannedDurationSeconds, intensity)
-  if (!scheme) return paces.run
+  if (!scheme) return intensity === 'tempo' ? tempoPace : paces.run
+  const workPace = isQualityIntensity(intensity) ? paces.threshold : tempoPace
   const totalSeconds = buildIntervalScheme(scheme).reduce(
     (sum, seconds) => sum + seconds,
     0,
   )
   const workSeconds = scheme.repetitions * scheme.workSeconds
   const kilometers =
-    workSeconds / paces.threshold + (totalSeconds - workSeconds) / paces.run
+    workSeconds / workPace + (totalSeconds - workSeconds) / paces.run
   return totalSeconds / kilometers
 }
 
