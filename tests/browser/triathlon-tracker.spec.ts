@@ -193,8 +193,12 @@ test('Tagebuch erfasst, bearbeitet, speichert und löscht ein Training', async (
   )
   await expect(page.locator('[data-journal-training]')).toHaveCount(1)
   await expect(page.locator('[data-journal-training]')).toContainText('50 min')
-  await expect(page.locator('[data-journal-training]')).toContainText('155')
-  await expect(page.locator('[data-journal-training]')).toContainText('Laufband')
+  await expect(page.locator('[data-journal-training]')).toContainText('Ø 155 bpm')
+  await expect(page.locator('[data-journal-training]')).not.toContainText('Laufband')
+  await page.locator('[data-journal-details-toggle]').click()
+  await expect(page.locator('[data-journal-details]')).toContainText('Laufband')
+  await expect(page.locator('[data-journal-details]')).toContainText('6/10')
+  await expect(page.locator('[data-journal-phase-chart]')).toHaveCount(0)
   await page.getByRole('button', { name: 'Bearbeiten: Laufen' }).click()
   const edit = page.getByRole('dialog', { name: 'Training bearbeiten' })
   await expect(edit.getByLabel('Ø Herzfrequenz (bpm)')).toHaveValue('155')
@@ -766,8 +770,11 @@ test(
     await expect(planned).toHaveAttribute('data-plan-done', 'true')
     await page.getByRole('tab', { name: 'Tagebuch', exact: true }).click()
     const journal = page.locator('[data-journal-training]')
-    await expect(journal).toContainText('Gehen')
-    await expect(journal).toContainText('5 % · 300 Hm · 5,7 MET')
+    await journal.filter({ hasText: 'Gehen' }).locator('[data-journal-details-toggle]').click()
+    const walkDetails = page.locator('[data-journal-details]')
+    await expect(walkDetails.getByText('5 %', { exact: true })).toBeVisible()
+    await expect(walkDetails.getByText('300 Hm', { exact: true })).toBeVisible()
+    await expect(walkDetails.getByText('5,7', { exact: true })).toBeVisible()
     await page.getByRole('tab', { name: 'Rekorde', exact: true }).click()
     await expect(
       page.locator('[data-walking-record="climbRate"]'),
@@ -861,7 +868,11 @@ test('Geplante Intervalle öffnen eine Phasentabelle, die unterwegs ausfüllbar 
 
   await form.getByRole('button', { name: 'Speichern' }).click()
   await page.getByRole('tab', { name: 'Tagebuch', exact: true }).click()
-  await expect(page.locator('[data-journal-training]')).toContainText('3 Intervalle')
+  await page.locator('[data-journal-details-toggle]').click()
+  await expect(page.locator('[data-journal-phase-chart]')).toBeVisible()
+  await expect(
+    page.locator('[data-journal-details] [data-phase-kind="work"]'),
+  ).toHaveCount(3)
   await page.getByRole('button', { name: 'Bearbeiten: Laufen' }).click()
   const edit = page.getByRole('dialog', { name: 'Training bearbeiten' })
   await expect(edit.getByLabel('Intervall 1 · Puls am Phasenende')).toHaveValue('185')
@@ -921,8 +932,11 @@ test(
     await expect(form.getByLabel('Dauer (m:ss / h:mm:ss)')).toHaveValue('50:00')
     await form.getByRole('button', { name: 'Speichern' }).click()
     await page.getByRole('tab', { name: 'Tagebuch', exact: true }).click()
-    await expect(page.locator('[data-journal-training]')).toContainText('VO2max')
-    await expect(page.locator('[data-journal-training]')).toContainText('4 Intervalle')
+    await page.locator('[data-journal-details-toggle]').click()
+    await expect(page.locator('[data-journal-details]')).toContainText('VO2max')
+    await expect(
+      page.locator('[data-journal-details] [data-phase-kind="work"]'),
+    ).toHaveCount(4)
 
     await page.getByRole('tab', { name: 'Planung', exact: true }).click()
     await page

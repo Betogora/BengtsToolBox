@@ -11,8 +11,7 @@ import {
   Trophy,
 } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { getTrainingIntensity } from './domain/incline'
-import { countWorkPhases } from './domain/intervals'
+import { JournalTrainingDetails } from './JournalTrainingDetails'
 import { averagePaceSeconds, formatPace } from './domain/units'
 import {
   disciplines,
@@ -38,6 +37,7 @@ import {
 } from '@/components/ui/select'
 import { EmptyState } from '@/apps/shared/components/EmptyState'
 import { DeleteButton } from '@/components/ui/DeleteButton'
+import { DisclosureIndicator } from '@/components/ui/disclosure'
 import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { isEditLocked } from '@/apps/shared/useEditUnlock'
@@ -72,6 +72,7 @@ export function TrainingJournal({
   const [benchmarksOnly, setBenchmarksOnly] = useState(false)
   const [page, setPage] = useState(0)
   const [error, setError] = useState<string | null>(null)
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set())
   const filtered = actualTrainings
     .filter(
       (training) =>
@@ -298,37 +299,6 @@ export function TrainingJournal({
                       ),
                     )
                   : null
-              const intensity = getTrainingIntensity(training)
-              const incline = training.inclinePercent ?? 0
-              const meta = [
-                training.discipline === 'run' && !training.isWalk
-                  ? t(`triathlon.intensity.${training.intensity ?? 'easy'}`)
-                  : null,
-                training.context
-                  ? t(`triathlon.context.${training.context}`)
-                  : null,
-                incline > 0
-                  ? `${formatNumber(incline, { maximumFractionDigits: 1 })} %`
-                  : null,
-                intensity && incline > 0
-                  ? `${formatNumber(intensity.climbMeters, { maximumFractionDigits: 0 })} Hm`
-                  : null,
-                intensity
-                  ? `${formatNumber(intensity.metabolicEquivalent, { maximumFractionDigits: 1 })} MET`
-                  : null,
-                countWorkPhases(training.intervals) > 0
-                  ? t('triathlon.journal.intervals', {
-                      count: countWorkPhases(training.intervals),
-                    })
-                  : null,
-                training.averageHeartRateBpm !== null
-                  ? `${training.averageHeartRateBpm} bpm`
-                  : null,
-                training.averagePowerWatts !== null
-                  ? `${training.averagePowerWatts} W`
-                  : null,
-                training.rpe !== null ? `RPE ${training.rpe}/10` : null,
-              ].filter((part) => part !== null)
               const secondary = [
                 training.distanceMeters === null
                   ? null
@@ -337,89 +307,122 @@ export function TrainingJournal({
                   ? `${pace} /${training.discipline === 'swim' ? '100 m' : 'km'}`
                   : null,
               ].filter((part) => part !== null)
+              const expandable = training.discipline !== 'strength'
+              const isExpanded = expandable && expanded.has(training.id)
+              const Summary = expandable ? 'button' : 'div'
               return (
                 <li
                   key={training.id}
-                  className="flex items-center gap-3 py-2.5 pl-3 pr-1.5 sm:pl-4 sm:pr-2"
                   data-discipline={training.discipline}
                   data-journal-training={training.id}
                 >
-                  <span className="tri-sport-icon" aria-hidden="true">
-                    <Icon className="size-[18px]" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="type-ui flex flex-wrap items-center gap-x-2 gap-y-0.5 font-semibold">
-                      {label}
-                      {training.isBenchmark && (
-                        <span
-                          title={t('triathlon.form.benchmark')}
-                          className="inline-flex h-[18px] items-center gap-1 rounded-full bg-primary-soft px-1.5 text-[11px] font-semibold text-primary"
-                        >
-                          <Trophy aria-hidden="true" className="size-3" />
-                          {t('triathlon.journal.benchmark')}
-                        </span>
-                      )}
-                    </p>
-                    <p className="type-caption text-muted-foreground tabular-nums">
-                      <time dateTime={training.localDate}>
-                        {formatDateTime(
-                          new Date(`${training.localDate}T12:00:00`),
-                          { day: '2-digit', month: 'short', year: '2-digit' },
-                        )}
-                      </time>
-                      {meta.map((part, index) => (
-                        <span key={index}>
-                          {' · '}
-                          <span className="whitespace-nowrap">{part}</span>
-                        </span>
-                      ))}
-                    </p>
-                  </div>
-                  <div className="grid shrink-0 justify-items-end text-right tabular-nums">
-                    <span className="type-ui font-semibold">
-                      {formatTrainingDuration(training.durationSeconds)}
-                    </span>
-                    {secondary.length > 0 && (
-                      <span className="type-caption flex flex-col items-end text-muted-foreground sm:flex-row sm:gap-1">
-                        {secondary.map((part, index) => (
-                          <span key={index}>
-                            {index > 0 && (
-                              <span className="hidden sm:inline">· </span>
-                            )}
-                            {part}
-                          </span>
-                        ))}
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex shrink-0">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`${t('common.edit')}: ${label}`}
-                      onClick={() => onEdit(training)}
-                    >
-                      <Pencil aria-hidden="true" />
-                    </Button>
-                        <ConfirmButton
-                          mode="popover"
-                          title={t('triathlon.actual.deleteTitle')}
-                          description={t('triathlon.actual.deleteDescription')}
-                          trigger={
-                            <DeleteButton
-                              aria-label={`${t('common.delete')}: ${label}`}
-                            />
+                  <div className="flex items-center pr-1.5 sm:pr-2">
+                    <Summary
+                      {...(expandable
+                        ? {
+                            type: 'button' as const,
+                            'aria-expanded': isExpanded,
+                            onClick: () =>
+                              setExpanded((current) => {
+                                const next = new Set(current)
+                                if (!next.delete(training.id)) next.add(training.id)
+                                return next
+                              }),
                           }
-                          onConfirm={async () => {
-                            setError(null)
-                            try {
-                              await onDelete(training.id)
-                            } catch (error) {
-                              if (!isEditLocked(error)) setError(t('triathlon.form.saveFailed'))
-                            }
-                          }}
-                        />
+                        : {})}
+                      data-journal-details-toggle={expandable || undefined}
+                      className={cn(
+                        'flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-3 pr-2 text-left sm:pl-4',
+                        expandable &&
+                          'rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/45',
+                      )}
+                    >
+                      <span className="tri-sport-icon" aria-hidden="true">
+                        <Icon className="size-[18px]" />
+                      </span>
+                      <span className="block min-w-0 flex-1">
+                        <span className="type-ui flex flex-wrap items-center gap-x-2 gap-y-0.5 font-semibold">
+                          <span>{label}</span>
+                          {expandable && <DisclosureIndicator isOpen={isExpanded} />}
+                          {training.isBenchmark && (
+                            <span
+                              title={t('triathlon.form.benchmark')}
+                              className="inline-flex h-[18px] items-center gap-1 rounded-full bg-primary-soft px-1.5 text-[11px] font-semibold text-primary"
+                            >
+                              <Trophy aria-hidden="true" className="size-3" />
+                              {t('triathlon.journal.benchmark')}
+                            </span>
+                          )}
+                        </span>
+                        <span className="type-caption block text-muted-foreground tabular-nums">
+                          <time dateTime={training.localDate}>
+                            {formatDateTime(
+                              new Date(`${training.localDate}T12:00:00`),
+                              { day: '2-digit', month: 'short', year: '2-digit' },
+                            )}
+                          </time>
+                          {training.averageHeartRateBpm !== null && (
+                            <>
+                              {' · '}
+                              <span className="whitespace-nowrap">
+                                {t('triathlon.journal.averageHeartRate', {
+                                  bpm: training.averageHeartRateBpm,
+                                })}
+                              </span>
+                            </>
+                          )}
+                        </span>
+                      </span>
+                      <span className="grid shrink-0 justify-items-end text-right tabular-nums">
+                        <span className="type-ui font-semibold">
+                          {formatTrainingDuration(training.durationSeconds)}
+                        </span>
+                        {secondary.length > 0 && (
+                          <span className="type-caption flex flex-col items-end text-muted-foreground sm:flex-row sm:gap-1">
+                            {secondary.map((part, index) => (
+                              <span key={index}>
+                                {index > 0 && (
+                                  <span className="hidden sm:inline">· </span>
+                                )}
+                                {part}
+                              </span>
+                            ))}
+                          </span>
+                        )}
+                      </span>
+                    </Summary>
+                    <div className="flex shrink-0">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`${t('common.edit')}: ${label}`}
+                        onClick={() => onEdit(training)}
+                      >
+                        <Pencil aria-hidden="true" />
+                      </Button>
+                      <ConfirmButton
+                        mode="popover"
+                        title={t('triathlon.actual.deleteTitle')}
+                        description={t('triathlon.actual.deleteDescription')}
+                        trigger={
+                          <DeleteButton
+                            aria-label={`${t('common.delete')}: ${label}`}
+                          />
+                        }
+                        onConfirm={async () => {
+                          setError(null)
+                          try {
+                            await onDelete(training.id)
+                          } catch (error) {
+                            if (!isEditLocked(error)) setError(t('triathlon.form.saveFailed'))
+                          }
+                        }}
+                      />
+                    </div>
                   </div>
+                  {isExpanded && (
+                    <JournalTrainingDetails training={training} />
+                  )}
                 </li>
               )
             })}

@@ -87,6 +87,41 @@ const review = {
           intervals: [],
         }),
       )
+      const phase = (kind, durationSeconds, distanceMeters, endHeartRateBpm, extra = {}) => ({
+        id: `phase-${Math.random().toString(36).slice(2)}`,
+        position: 0,
+        kind,
+        durationSeconds,
+        distanceMeters,
+        averageHeartRateBpm: null,
+        averagePowerWatts: null,
+        endHeartRateBpm,
+        ...extra,
+      })
+      const numbered = (phases) => phases.map((item, index) => ({ ...item, position: index + 1 }))
+      const journalEntries = [
+        { discipline: 'run', intensity: 'threshold', context: 'treadmill', durationSeconds: 3300, distanceMeters: 7980, averageHeartRateBpm: 159, rpe: 8, days: 1,
+          intervals: numbered([phase('rest', 900, 1950, 140), phase('work', 600, 1800, 178), phase('rest', 120, 167, 134), phase('work', 600, 1733, 181), phase('rest', 120, 167, 138), phase('work', 600, 1667, 183), phase('rest', 360, 500, 125)]) },
+        { discipline: 'run', intensity: 'tempo', context: 'road', durationSeconds: 3324, distanceMeters: 8590, averageHeartRateBpm: 169, rpe: 7, days: 8 },
+        { discipline: 'run', isWalk: true, context: 'treadmill', inclinePercent: 10, durationSeconds: 2700, distanceMeters: 4500, averageHeartRateBpm: 128, rpe: 4, days: 3 },
+        { discipline: 'bike', context: 'indoor', durationSeconds: 3600, distanceMeters: 30000, averageHeartRateBpm: 148, averagePowerWatts: 205, rpe: 7, days: 4,
+          intervals: numbered([phase('rest', 900, 7000, null, { averageHeartRateBpm: 128, averagePowerWatts: 150 }), phase('work', 480, 4400, null, { averageHeartRateBpm: 162, averagePowerWatts: 260 }), phase('rest', 240, 1800, null, { averageHeartRateBpm: 135, averagePowerWatts: 140 }), phase('work', 480, 4300, null, { averageHeartRateBpm: 165, averagePowerWatts: 255 }), phase('rest', 240, 1800, null, { averageHeartRateBpm: 136, averagePowerWatts: 140 }), phase('work', 480, 4300, null, { averageHeartRateBpm: 167, averagePowerWatts: 252 }), phase('rest', 780, 6400, null, { averageHeartRateBpm: 130, averagePowerWatts: 145 })]) },
+        { discipline: 'swim', context: 'pool-25', durationSeconds: 1500, distanceMeters: 1000, averageHeartRateBpm: 138, rpe: 6, days: 5,
+          intervals: numbered([phase('work', 125, 100, null, { averageHeartRateBpm: 148 }), phase('rest', 30, null, null), phase('work', 123, 100, null, { averageHeartRateBpm: 150 }), phase('rest', 30, null, null), phase('work', 121, 100, null, { averageHeartRateBpm: 152 }), phase('rest', 30, null, null), phase('work', 119, 100, null, { averageHeartRateBpm: 155 })]) },
+        { discipline: 'strength', context: null, durationSeconds: 2700, distanceMeters: null, days: 6 },
+      ].map(({ days, ...training }, index) => ({
+        id: `journal-${index}`,
+        position: index,
+        localDate: dates(days),
+        analyticsAvailableFromLocalDate: dates(days),
+        startMinutes: null,
+        averageHeartRateBpm: null,
+        averagePowerWatts: null,
+        rpe: null,
+        isBenchmark: false,
+        intervals: [],
+        ...training,
+      }))
       const today = dates(0)
       const day = new Date(`${today}T12:00:00Z`).getUTCDay()
       const weekDay = (offset) => dates(((day + 6) % 7) - offset)
@@ -116,7 +151,11 @@ const review = {
       localStorage.setItem(
         'app-hub:collection:apps/triathlon-tracker/sessions/default/actual-trainings',
         JSON.stringify(
-          new URLSearchParams(location.search).has('review-empty') ? [] : entries,
+          new URLSearchParams(location.search).has('review-empty')
+            ? []
+            : new URLSearchParams(location.search).has('review-journal')
+              ? journalEntries
+              : entries,
         ),
       )
       localStorage.setItem(
@@ -667,5 +706,36 @@ for (const scene of Object.values(review.scenes)) {
     await context.page.waitForTimeout(250)
   }
 }
+
+const journalPath = '/apps/triathlon-tracker?review-journal'
+const openJournal = async (page, details) => {
+  await page.getByRole('tab', { name: 'Tagebuch', exact: true }).click()
+  for (const [name, index] of details) {
+    await page.locator(`[data-journal-details-toggle]:has-text("${name}")`).nth(index).click()
+  }
+  if (details.length > 0) {
+    const [name, index] = details[0]
+    await page
+      .locator(`[data-journal-details-toggle]:has-text("${name}")`)
+      .nth(index)
+      .evaluate((button) => button.closest('li').scrollIntoView({ block: 'start' }))
+  }
+  await page.waitForTimeout(300)
+}
+
+Object.assign(review.scenes, {
+  'tagebuch-liste': { path: journalPath, run: ({ page }) => openJournal(page, []) },
+  'tagebuch-intervalle': { path: journalPath, run: ({ page }) => openJournal(page, [['Laufen', 0]]) },
+  'tagebuch-tempo-gehen': { path: journalPath, run: ({ page }) => openJournal(page, [['Gehen', 0], ['Laufen', 1]]) },
+  'tagebuch-rad-schwimmen': { path: journalPath, run: ({ page }) => openJournal(page, [['Rad', 0], ['Schwimmen', 0]]) },
+  'training-intensitaet': {
+    path: '/apps/triathlon-tracker',
+    run: async ({ page }) => {
+      await page.getByRole('button', { name: 'Training eintragen', exact: true }).first().click()
+      await page.getByRole('radio', { name: 'Tempo', exact: true }).click()
+      await page.waitForTimeout(300)
+    },
+  },
+})
 
 export default review
