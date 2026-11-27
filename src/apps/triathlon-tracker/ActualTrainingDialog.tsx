@@ -27,9 +27,11 @@ import { estimateCyclingPowerWatts } from './domain/cyclingPower'
 import { estimateRunningPowerWatts } from './domain/incline'
 import {
   countWorkPhases,
+  intervalSegmentsFromScheme,
   intervalToDraft,
   intervalTotals,
   parsePhaseSpeed,
+  plannedIntervalScheme,
   runIntervalSegments,
   type IntervalDraft,
 } from './domain/intervals'
@@ -131,6 +133,19 @@ function averagePaceLabel(
     : t('triathlon.form.averagePaceKilometer')
 }
 
+function generatedRunIntervals(
+  intensity: RunIntensity,
+  durationSeconds: number | null,
+): IntervalDraft[] {
+  const scheme = plannedIntervalScheme('', durationSeconds, intensity)
+  return scheme
+    ? intervalSegmentsFromScheme(
+        scheme,
+        () => `interval-${crypto.randomUUID()}`,
+      ).map(intervalToDraft)
+    : []
+}
+
 function formatKilometersInput(meters: number) {
   return String(Number((meters / 1000).toFixed(2)))
 }
@@ -219,12 +234,44 @@ function ActualTrainingDialogContent({
     initial?.averagePowerWatts == null ? '' : `${initial.averagePowerWatts}`,
   )
   const [rpe, setRpe] = useState(initial?.rpe == null ? '' : `${initial.rpe}`)
-  const [intervals, setIntervals] = useState<IntervalDraft[]>(
-    (initial?.intervals ?? []).map(intervalToDraft),
+  const [intervals, setIntervals] = useState<IntervalDraft[]>(() =>
+    training || template?.intervals
+      ? (initial?.intervals ?? []).map(intervalToDraft)
+      : initialKind === 'run' && !initial?.isWalk
+        ? generatedRunIntervals(
+            initial?.intensity ?? 'easy',
+            initial?.durationSeconds ?? null,
+          )
+        : [],
   )
-  const [showDetails, setShowDetails] = useState(
-    Boolean(initial?.intervals?.length),
+  const [autoIntervals, setAutoIntervals] = useState(
+    !training && !template?.intervals && intervals.length > 0,
   )
+  const [showDetails, setShowDetails] = useState(intervals.length > 0)
+  const editIntervals = (next: IntervalDraft[]) => {
+    setIntervals(next)
+    setAutoIntervals(false)
+  }
+  const regenerateIntervals = (
+    nextKind: TrainingDiscipline,
+    nextIsWalk: boolean,
+    nextIntensity: RunIntensity,
+  ) => {
+    if (training || (!autoIntervals && intervals.length > 0)) return
+    // A generated table would replace entered totals and drop the test mark.
+    const keepContinuous =
+      isBenchmark ||
+      metrics.duration.trim() !== '' ||
+      metrics.distance.trim() !== ''
+    const next =
+      nextKind === 'run' && !nextIsWalk && !keepContinuous
+        ? generatedRunIntervals(nextIntensity, null)
+        : []
+    if (next.length === 0 && intervals.length === 0) return
+    setIntervals(next)
+    setAutoIntervals(next.length > 0)
+    setShowDetails(next.length > 0)
+  }
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [durationWarningConfirmed, setDurationWarningConfirmed] =
@@ -234,6 +281,7 @@ function ActualTrainingDialogContent({
     const nextDiscipline: Discipline = nextKind === 'strength' ? 'run' : nextKind
     setDiscipline(nextKind)
     setIsWalk(false)
+    regenerateIntervals(nextKind, false, intensity)
     setContext(defaultContext(nextDiscipline, defaultContexts))
     setContextChosen(false)
     setMetrics((current) => {
@@ -253,6 +301,7 @@ function ActualTrainingDialogContent({
   }
   const handleIsWalkChange = (nextIsWalk: boolean) => {
     setIsWalk(nextIsWalk)
+    regenerateIntervals(discipline, nextIsWalk, intensity)
     if (!contextChosen) {
       setContext(defaultContext(enduranceDiscipline, defaultContexts, nextIsWalk))
     }
@@ -484,7 +533,10 @@ function ActualTrainingDialogContent({
           {discipline === 'run' && !isWalk && (
             <RunIntensityControl
               intensity={intensity}
-              onIntensityChange={setIntensity}
+              onIntensityChange={(next) => {
+                setIntensity(next)
+                regenerateIntervals(discipline, isWalk, next)
+              }}
             />
           )}
         </fieldset>
@@ -642,10 +694,10 @@ function ActualTrainingDialogContent({
                       phases={intervals}
                       totals={phaseTotals}
                       intensity={isWalk ? 'easy' : intensity}
-                      onChange={setIntervals}
+                      onChange={editIntervals}
                     />
                   ) : (
-                    <IntervalEditor intervals={intervals} onChange={setIntervals} />
+                    <IntervalEditor intervals={intervals} onChange={editIntervals} />
                   )}
                 </div>
               )}

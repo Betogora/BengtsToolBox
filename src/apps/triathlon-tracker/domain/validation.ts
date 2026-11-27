@@ -67,6 +67,7 @@ function validateSharedTraining(
 }
 
 export const restingHeartRateRange = { minimum: 30, maximum: 110 } as const
+export const maxHeartRateRange = { minimum: 120, maximum: 240 } as const
 
 export function isValidPlanPace(paceSecondsPerKilometer: number) {
   return (
@@ -90,6 +91,12 @@ export function validateSettings(settings: TrackerSettings): ValidationIssue[] {
       settings.restingHeartRateBpm ?? null,
       restingHeartRateRange.minimum,
       restingHeartRateRange.maximum,
+    ),
+    ...rangeIssue(
+      'maxHeartRateBpm',
+      settings.maxHeartRateBpm ?? null,
+      maxHeartRateRange.minimum,
+      maxHeartRateRange.maximum,
     ),
   )
   for (const [variant, pace] of Object.entries(

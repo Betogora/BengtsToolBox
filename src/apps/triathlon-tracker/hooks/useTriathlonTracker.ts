@@ -42,7 +42,10 @@ export type ActualTrainingInput = Omit<
 
 export type TrackerSettingsInput = Pick<
   TrackerSettings,
-  'weightKg' | 'restingHeartRateBpm' | 'planPaceSecondsPerKilometer'
+  | 'weightKg'
+  | 'restingHeartRateBpm'
+  | 'maxHeartRateBpm'
+  | 'planPaceSecondsPerKilometer'
 >
 
 type StoredActualTraining = Omit<ActualTraining, 'context'> & {

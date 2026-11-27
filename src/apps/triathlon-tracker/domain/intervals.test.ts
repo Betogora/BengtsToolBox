@@ -9,6 +9,7 @@ import {
   intervalSpeedKilometersPerHour,
   intervalTotals,
   plannedIntervalScheme,
+  plannedRunPaceSeconds,
   removeIntervalPhase,
 } from './intervals'
 
@@ -79,9 +80,37 @@ describe('alternating interval phases', () => {
     },
   )
 
-  it('ignores plans without an interval scheme', () => {
+  it('ignores easy plans without an interval scheme and distance tests', () => {
     expect(plannedIntervalScheme('Long Run', minutes(45))).toBeNull()
     expect(plannedIntervalScheme('Deload · locker', minutes(30))).toBeNull()
+    expect(plannedIntervalScheme('Locker 40 min', minutes(40))).toBeNull()
+    expect(plannedIntervalScheme('Test 5 km', minutes(50), 'vo2max')).toBeNull()
+  })
+
+  it.each([
+    ['Tempo 25 min am Stück', minutes(50), 'threshold', 1, minutes(25), minutes(10)],
+    ['Test 30 min Schwelle', minutes(45), 'threshold', 1, minutes(30), minutes(5)],
+    ['', minutes(55), 'threshold', 3, minutes(10), minutes(6)],
+    ['Deload · VO2max', null, 'vo2max', 4, minutes(4), minutes(10)],
+  ] as const)(
+    'gives the quality run "%s" a table',
+    (label, duration, intensity, repetitions, workSeconds, coolDownSeconds) => {
+      expect(plannedIntervalScheme(label, duration, intensity)).toMatchObject({
+        warmUpSeconds: minutes(15),
+        repetitions,
+        workSeconds,
+        coolDownSeconds,
+      })
+    },
+  )
+
+  it('plans quality work at the threshold pace and the rest in zone 2', () => {
+    const paces = { run: 450, threshold: 360 }
+    expect(plannedRunPaceSeconds(paces, 'easy', 'Schwelle 3×10 min', minutes(55))).toBe(450)
+    const pace = plannedRunPaceSeconds(paces, 'threshold', 'Schwelle 3×10 min', minutes(55))
+    const kilometers = minutes(30) / 360 + minutes(25) / 450
+    expect(pace).toBeCloseTo(minutes(55) / kilometers, 6)
+    expect(plannedRunPaceSeconds(paces, 'vo2max', 'Test 5 km', minutes(50))).toBe(450)
   })
 
   it('adds spontaneous intervals before the cool-down and copies durations', () => {

@@ -77,13 +77,50 @@ export function buildIntervalScheme(scheme: IntervalScheme): number[] {
   return durations
 }
 
+function fitQualityScheme(
+  scheme: IntervalScheme,
+  plannedDurationSeconds: number | null,
+): IntervalScheme {
+  if (plannedDurationSeconds === null) return scheme
+  const remaining =
+    plannedDurationSeconds -
+    scheme.warmUpSeconds -
+    scheme.repetitions * scheme.workSeconds -
+    (scheme.repetitions - 1) * scheme.recoverySeconds
+  return {
+    ...scheme,
+    coolDownSeconds: Math.max(
+      minimumCoolDownSeconds,
+      Math.round(remaining / 30) * 30,
+    ),
+  }
+}
+
+function qualitySchemeFromLabel(
+  label: string,
+  intensity: Exclude<RunIntensity, 'easy'>,
+): IntervalScheme | null {
+  const block = /(\d+(?:[.,]\d+)?)\s*(?:min|')/i.exec(label)
+  if (block) {
+    const workSeconds = Math.round(Number(block[1].replace(',', '.')) * 60)
+    return workSeconds > 0 ? qualityScheme(intensity, 1, workSeconds) : null
+  }
+  // Distance tests such as "Test 5 km" are run continuously.
+  if (/\d\s*km\b/i.test(label)) return null
+  return intervalSchemeDefaults[intensity]
+}
+
 export function plannedIntervalScheme(
   label: string,
   plannedDurationSeconds: number | null,
   intensity: RunIntensity = 'easy',
 ): IntervalScheme | null {
   const match = /(\d+)\s*[×x]\s*(\d+(?:[.,]\d+)?)\s*(?:min|')/i.exec(label)
-  if (!match) return null
+  if (!match) {
+    if (intensity === 'easy') return null
+    const scheme = qualitySchemeFromLabel(label, intensity)
+    return scheme && fitQualityScheme(scheme, plannedDurationSeconds)
+  }
   const repetitions = Number(match[1])
   const workSeconds = Math.round(Number(match[2].replace(',', '.')) * 60)
   if (
@@ -94,20 +131,10 @@ export function plannedIntervalScheme(
     return null
   }
   if (intensity !== 'easy') {
-    const scheme = qualityScheme(intensity, repetitions, workSeconds)
-    if (plannedDurationSeconds === null) return scheme
-    const remaining =
-      plannedDurationSeconds -
-      scheme.warmUpSeconds -
-      repetitions * workSeconds -
-      (repetitions - 1) * scheme.recoverySeconds
-    return {
-      ...scheme,
-      coolDownSeconds: Math.max(
-        minimumCoolDownSeconds,
-        Math.round(remaining / 30) * 30,
-      ),
-    }
+    return fitQualityScheme(
+      qualityScheme(intensity, repetitions, workSeconds),
+      plannedDurationSeconds,
+    )
   }
   const { warmUpSeconds, coolDownSeconds } = defaultIntervalScheme
   const remaining =
@@ -124,6 +151,31 @@ export function plannedIntervalScheme(
     recoverySeconds: fittedRecovery >= 60 ? fittedRecovery : workSeconds,
     coolDownSeconds,
   }
+}
+
+/**
+ * Average planned pace in s/km: work phases of quality runs at the threshold
+ * pace, everything else at the zone-2 pace.
+ */
+export function plannedRunPaceSeconds(
+  paces: { run: number; threshold: number },
+  intensity: RunIntensity,
+  label: string,
+  plannedDurationSeconds: number | null,
+) {
+  const scheme =
+    intensity === 'easy'
+      ? null
+      : plannedIntervalScheme(label, plannedDurationSeconds, intensity)
+  if (!scheme) return paces.run
+  const totalSeconds = buildIntervalScheme(scheme).reduce(
+    (sum, seconds) => sum + seconds,
+    0,
+  )
+  const workSeconds = scheme.repetitions * scheme.workSeconds
+  const kilometers =
+    workSeconds / paces.threshold + (totalSeconds - workSeconds) / paces.run
+  return totalSeconds / kilometers
 }
 
 export function intervalSegmentsFromScheme(

@@ -256,6 +256,7 @@ export function TriathlonTrackerPage() {
                 <TrackerSettingsPanel
                   weightKg={tracker.settings.weightKg}
                   restingHeartRateBpm={tracker.settings.restingHeartRateBpm ?? null}
+                  maxHeartRateBpm={tracker.settings.maxHeartRateBpm ?? null}
                   planPaces={planPaces}
                   onUpdateWeight={(weightKg) =>
                     requireSuccessfulSync(tracker.updateSettings({ weightKg }))
@@ -263,6 +264,11 @@ export function TriathlonTrackerPage() {
                   onUpdateRestingHeartRate={(restingHeartRateBpm) =>
                     requireSuccessfulSync(
                       tracker.updateSettings({ restingHeartRateBpm }),
+                    )
+                  }
+                  onUpdateMaxHeartRate={(maxHeartRateBpm) =>
+                    requireSuccessfulSync(
+                      tracker.updateSettings({ maxHeartRateBpm }),
                     )
                   }
                   onUpdatePlanPace={(variant, paceSeconds) =>

@@ -8,8 +8,12 @@ import {
   parsePace,
   parseSpeed,
 } from './domain/units'
-import { isValidPlanPace, restingHeartRateRange } from './domain/validation'
-import type { PlanPaces, RunVariant } from './types'
+import {
+  isValidPlanPace,
+  maxHeartRateRange,
+  restingHeartRateRange,
+} from './domain/validation'
+import type { PlanPaceKind, PlanPaces } from './types'
 import { isEditLocked } from '@/apps/shared/useEditUnlock'
 import { IftaInput } from '@/components/ui/ifta-field'
 import { useI18n } from '@/lib/i18n'
@@ -76,7 +80,7 @@ function PlanPaceInput({
   paceSeconds,
   onSave,
 }: {
-  variant: RunVariant
+  variant: PlanPaceKind
   paceSeconds: number
   onSave: (paceSeconds: number) => Promise<unknown>
 }) {
@@ -169,17 +173,21 @@ function PlanPaceInput({
 export function TrackerSettingsPanel({
   weightKg,
   restingHeartRateBpm,
+  maxHeartRateBpm,
   planPaces,
   onUpdatePlanPace,
   onUpdateWeight,
   onUpdateRestingHeartRate,
+  onUpdateMaxHeartRate,
 }: {
   weightKg: number | null
   restingHeartRateBpm: number | null
+  maxHeartRateBpm: number | null
   planPaces: PlanPaces
-  onUpdatePlanPace: (variant: RunVariant, paceSeconds: number) => Promise<unknown>
+  onUpdatePlanPace: (variant: PlanPaceKind, paceSeconds: number) => Promise<unknown>
   onUpdateWeight: (weightKg: number | null) => Promise<unknown>
   onUpdateRestingHeartRate: (bpm: number | null) => Promise<unknown>
+  onUpdateMaxHeartRate: (bpm: number | null) => Promise<unknown>
 }) {
   const { t } = useI18n()
   return (
@@ -207,7 +215,17 @@ export function TrackerSettingsPanel({
         current={restingHeartRateBpm}
         onSave={onUpdateRestingHeartRate}
       />
-      {(['walk', 'run'] as const).map((variant) => (
+      <OptionalNumberInput
+        key={`max-${maxHeartRateBpm ?? 'none'}`}
+        label={t('triathlon.settings.maxHeartRate')}
+        invalidMessage={t('triathlon.settings.invalidMaxHeartRate')}
+        savedMessage={t('triathlon.settings.maxHeartRateSaved')}
+        minimum={maxHeartRateRange.minimum}
+        maximum={maxHeartRateRange.maximum}
+        current={maxHeartRateBpm}
+        onSave={onUpdateMaxHeartRate}
+      />
+      {(['walk', 'run', 'threshold'] as const).map((variant) => (
         <PlanPaceInput
           key={variant + '-' + planPaces[variant]}
           variant={variant}

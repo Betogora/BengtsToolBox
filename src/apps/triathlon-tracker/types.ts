@@ -34,20 +34,25 @@ export type RunVariant = 'run' | 'walk'
 export const runIntensities = ['easy', 'threshold', 'vo2max'] as const
 export type RunIntensity = (typeof runIntensities)[number]
 
+/** `run` is the zone-2 pace; `threshold` covers the work phases of quality runs. */
+export type PlanPaceKind = RunVariant | 'threshold'
+
 /** Pace in seconds per kilometre used to complete planned walks and runs. */
 export const defaultPlanPaces = {
   walk: 600,
   run: 420,
-} as const satisfies Record<RunVariant, number>
+  threshold: 360,
+} as const satisfies Record<PlanPaceKind, number>
 
-export type PlanPaces = Record<RunVariant, number>
+export type PlanPaces = Record<PlanPaceKind, number>
 
 export type TrackerSettings = {
   schemaVersion: 1
   weightKg: number | null
   restingHeartRateBpm?: number | null
+  maxHeartRateBpm?: number | null
   /** Missing values fall back to `defaultPlanPaces`. */
-  planPaceSecondsPerKilometer?: Partial<Record<RunVariant, number>>
+  planPaceSecondsPerKilometer?: Partial<Record<PlanPaceKind, number>>
   updatedBy?: string
 }
 

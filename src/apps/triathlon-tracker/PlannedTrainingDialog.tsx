@@ -18,6 +18,7 @@ import { useI18n } from '@/lib/i18n'
 import { isEditLocked } from '@/apps/shared/useEditUnlock'
 import { isValidLocalDate } from './domain/dates'
 import { maximumInclinePercent } from './domain/incline'
+import { plannedRunPaceSeconds } from './domain/intervals'
 import {
   formatTrainingDurationInput,
   inclineToInput,
@@ -42,6 +43,13 @@ import type {
   RunIntensity,
   TrainingDiscipline,
 } from './types'
+
+type PlanKind = {
+  discipline: TrainingDiscipline
+  isWalk: boolean
+  intensity: RunIntensity
+  label: string
+}
 
 function kilometersInputValue(meters: number | null) {
   return meters === null ? '' : `${meters / 1000}`
@@ -107,21 +115,42 @@ function PlannedTrainingDialogContent({
   const [incline, setIncline] = useState(
     inclineToInput((training ?? template)?.inclinePercent),
   )
-  const planPace = (nextDiscipline: TrainingDiscipline, nextIsWalk: boolean) =>
-    nextDiscipline === 'run' ? planPaces[nextIsWalk ? 'walk' : 'run'] : null
-  const updatePlanMetric = (field: PlanMetricField, value: string) =>
-    setPlanMetrics((current) =>
-      updatePlanMetrics(current, field, value, planPace(discipline, isWalk)),
+  const planKind: PlanKind = { discipline, isWalk, intensity, label }
+  const updatePlan = (
+    next: PlanKind,
+    field: PlanMetricField | null = null,
+    value = '',
+  ) =>
+    setPlanMetrics((current) => {
+      // Mirrors updatePlanMetrics: a derived duration is cleared before the
+      // pace of a quality run, which depends on the duration, is applied.
+      const duration =
+        field === 'duration'
+          ? value
+          : current.derived === 'duration'
+            ? ''
+            : current.duration
+      return updatePlanMetrics(current, field, value, planPace(next, duration))
+    })
+  const planPace = (next: PlanKind, duration: string) => {
+    if (next.discipline !== 'run') return null
+    if (next.isWalk) return planPaces.walk
+    return plannedRunPaceSeconds(
+      planPaces,
+      next.intensity,
+      next.label,
+      parseTrainingDuration(duration),
     )
+  }
+  const updatePlanMetric = (field: PlanMetricField, value: string) =>
+    updatePlan(planKind, field, value)
   const changePlanKind = (
     nextDiscipline: TrainingDiscipline,
     nextIsWalk: boolean,
   ) => {
     setDiscipline(nextDiscipline)
     setIsWalk(nextIsWalk)
-    setPlanMetrics((current) =>
-      updatePlanMetrics(current, null, '', planPace(nextDiscipline, nextIsWalk)),
-    )
+    updatePlan({ ...planKind, discipline: nextDiscipline, isWalk: nextIsWalk })
   }
   const planComputedClass = (field: PlanMetricField) =>
     planMetrics.derived === field
@@ -230,7 +259,10 @@ function PlannedTrainingDialogContent({
           {discipline === 'run' && !isWalk && (
             <RunIntensityControl
               intensity={intensity}
-              onIntensityChange={setIntensity}
+              onIntensityChange={(next) => {
+                setIntensity(next)
+                updatePlan({ ...planKind, intensity: next })
+              }}
             />
           )}
           {discipline !== 'strength' && (
@@ -262,7 +294,11 @@ function PlannedTrainingDialogContent({
               label={t('triathlon.form.shortLabel')}
               maxLength={40}
               value={label}
-              onChange={(event) => setLabel(event.currentTarget.value)}
+              onChange={(event) => {
+                const next = event.currentTarget.value
+                setLabel(next)
+                updatePlan({ ...planKind, label: next })
+              }}
             />
           </div>
         </fieldset>
