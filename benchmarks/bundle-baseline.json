@@ -19,6 +19,10 @@
       "rawBytes": 21345,
       "gzipBytes": 6891
     },
+    "app:link-collection": {
+      "rawBytes": 12819,
+      "gzipBytes": 4383
+    },
     "app:live-buzzer": {
       "rawBytes": 26126,
       "gzipBytes": 8294

@@ -56,6 +56,7 @@ Das Dashboard unter `/` zeigt die elf Apps des Haupt-Hubs. Die Registry in `src/
 | Lobby-Dashboard | `/lobbies/:lobbyId` | explizite Sonderroute | Alle regulären Apps innerhalb eines isolierten Raums |
 | Lobby-App | `/lobbies/:lobbyId/apps/:appId` | Registry plus Lobby-Kontext | App-Zustand einer Lobby |
 | Lobby-Verwaltung | `/lobby-admin` | explizite Sonderroute | PIN-geschützte Übersicht, Gerätehistorie und Löschung |
+| Link-Sammlung | `/links` | explizite Sonderroute | Versteckte, nummerierte Linkliste in Gruppen |
 
 Alle App-Seiten werden lazy geladen. Das Dashboard stößt das Vorladen einer App bei Fokus, Hover oder Touch an. Firebase Hosting muss unbekannte Pfade auf `/index.html` umschreiben, damit direkte App-URLs funktionieren.
 
@@ -176,6 +177,7 @@ Firestore-Pfade dürfen nur in `src/lib/firebase/paths.ts` definiert werden.
 | Turnier-App | `apps/swiss-tournaments/sessions/default/state/default` | `.../tournaments` |
 | Triathlon-Tracker | `apps/triathlon-tracker/sessions/default/state/default` | `.../planned-trainings`, `.../actual-trainings` |
 | Codenames | `apps/codenames/state/default` | – |
+| Link-Sammlung | `apps/link-collection/state/default` | – |
 
 Alle Hooks verwenden außerhalb eines Lobby-Kontexts weiterhin `default`. In einer Lobby kapseln sie ihre Daten unter `lobbies/{lobbyId}/apps/{appId}/...`; Metadaten liegen in `lobbies/{lobbyId}`, Gerätezugriffe in `lobbies/{lobbyId}/devices/{uid}`. Beim Anlegen einer Lobby werden keine App-Daten aus der globalen oder einer anderen Lobby kopiert; beim ersten Öffnen entsteht ausschließlich der spezifizierte Erstzustand der jeweiligen App. Die globale Lobby behält bewusst alle bestehenden `apps/...`-Pfade und benötigt keine Datenmigration.
 
@@ -528,6 +530,17 @@ Die Modelle beruhen auf diesen fachlichen Grundlagen; die Oberfläche verlinkt s
 - Bei jedem Zugwechsel fragt das auslösende Gerät einen Hinweis an; andere Geräte bieten „Hinweis holen“ an. Der Systemprompt enthält Spielregeln, Hinweisregeln und Leitlinien zu Tempo und Risiko (möglichst viele Ziele bei vertretbarem Risiko, ZAHL 1 nur in Ausnahmen, Attentäter fern); dazu kommen alle offenen Begriffe nach Farbe, Kartenzahlen, eigene Reste und der Verlauf beider Teams. Das Modell antwortet per JSON-Schema mit Wort, ZAHL (1–9) und Zielen. Der Proxy prüft nur die Regeln und fragt bei einem Verstoß genau einmal nach; ein durch Rückgängig überholter Hinweis wird verworfen.
 - Der OpenRouter-Schlüssel liegt nur als `OPENROUTER_API_KEY` beim Proxy. Der Dialog „KI“ zeigt, ob er hinterlegt ist, und speichert Modell (Standard `openai/gpt-6-luna`) und Denkaufwand im LocalStorage; ohne Schlüssel gibt es regelkonforme Platzhalter-Hinweise.
 - Ein Toast nennt jedes Rateergebnis und bietet fünf Sekunden „Rückgängig“; Passen ist erst nach dem ersten Versuch erlaubt. Spielende zeigt Siegerdialog, aufgedecktes Brett und alle Hinweise mit gemeinten und geratenen Begriffen.
+
+### 5.14 Link-Sammlung
+
+**Zweck:** Nummerierte Linkliste für gedruckte QR-Codes, etwa in einem Fotobuch.
+
+- Die Seite liegt unter `/links` als explizite Sonderroute außerhalb der Registry. Sie erscheint weder im App Hub noch in Navigation oder Lobbys und ist nur über Adresse oder QR-Code erreichbar; der QR-Dialog der Seite kodiert ihre eigene Adresse.
+- Jeder Link gehört zu genau einer Gruppe mit Name und Farbe. Gruppen sind einklappbar; der Zustand gilt nur für den laufenden Seitenaufruf, beim Öffnen sind alle Gruppen offen. Gruppen ohne Links erscheinen nur im Bearbeitungsmodus.
+- Die Nummer ist ein eigenes, eindeutiges Feld von 1 bis 999 und läuft über alle Gruppen. Neue Links erhalten die höchste Nummer plus eins; Löschen lässt die übrigen Nummern unverändert, damit gedruckte Verweise gültig bleiben. Links stehen je Gruppe nach Nummer, Gruppen nach ihrer kleinsten Nummer.
+- Gespeichert und angezeigt werden nur `http`- und `https`-Adressen mit Hostnamen; Links öffnen in einem neuen Tab.
+- Der Bearbeitungsmodus ist bewusst ohne PIN: Wer die Adresse kennt, kann Links und Gruppen anlegen, ändern und löschen. Löschen verlangt eine Bestätigung; eine Gruppe wird mit ihren Links entfernt.
+- Der Zustand liegt als ein Dokument unter `apps/link-collection/state/default`; Änderungen werden auf dem aktuellen Serverstand angewendet.
 
 ## 6. Architektur
 

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Produkt- und Systemspezifikation der BengtsToolBox">
-  <meta name="specs-source-sha256" content="sha256:3dd239f71a70b3be18912cd0743321461fe17b1bc6b0bfd41ce0fd59794cd649">
+  <meta name="specs-source-sha256" content="sha256:20e86dea80b88fbf4e5539d4bcd87e35e2b629a2ef00ac000da4698d80528e43">
   <title>BengtsToolBox – Produkt- und Systemspezifikation</title>
   <style>
     :root {
@@ -502,6 +502,7 @@
               <tr><td>Lobby-Dashboard</td><td><code>/lobbies/:lobbyId</code></td><td>Lobby-Kontext</td><td>Alle Apps in einem isolierten Raum</td></tr>
               <tr><td>Lobby-App</td><td><code>/lobbies/:lobbyId/apps/:appId</code></td><td>Registry + Lobby-Kontext</td><td>Gemeinsamer App-Zustand einer Lobby</td></tr>
               <tr><td>Lobby-Verwaltung</td><td><code>/lobby-admin</code></td><td>Sonderroute</td><td>Client-PIN, Gerätehistorie und dauerhaftes Deaktivieren</td></tr>
+              <tr><td>Link-Sammlung</td><td><code>/links</code></td><td>Sonderroute</td><td>Versteckte, nummerierte Linkliste in Gruppen</td></tr>
             </tbody>
           </table>
         </div>
@@ -625,7 +626,7 @@
           <table>
             <thead><tr><th>App</th><th>State-Dokument</th><th>Collections</th></tr></thead>
             <tbody>
-              <tr><td>Glücksrad, Coinflip, Randomizer, Nächste Frage, Codenames</td><td><code>apps/{appId}/state/default</code></td><td>–</td></tr>
+              <tr><td>Glücksrad, Coinflip, Randomizer, Nächste Frage, Codenames, Link-Sammlung</td><td><code>apps/{appId}/state/default</code></td><td>–</td></tr>
               <tr><td>Abendstand</td><td><code>apps/schlag-den-raab/sessions/default/state/default</code></td><td>–</td></tr>
               <tr><td>Live-Buzzer, nur Übernahmequelle</td><td><code>apps/live-buzzer/sessions/default/state/default</code></td><td><code>players</code></td></tr>
               <tr><td>Scoreboard</td><td><code>apps/scoreboard/sessions/default/state/default</code></td><td><code>players</code>, <code>teams</code>, <code>scorings</code>, <code>events</code></td></tr>
@@ -1008,6 +1009,20 @@
             <li>Bei jedem Zugwechsel fragt das auslösende Gerät einen Hinweis an; andere Geräte bieten „Hinweis holen“ an. Der Systemprompt enthält Spielregeln, Hinweisregeln und Leitlinien zu Tempo und Risiko (möglichst viele Ziele bei vertretbarem Risiko, ZAHL 1 nur in Ausnahmen, Attentäter fern); dazu kommen alle offenen Begriffe nach Farbe, Kartenzahlen, eigene Reste und der Verlauf beider Teams. Das Modell antwortet per JSON-Schema mit Wort, ZAHL (1–9) und Zielen. Der Proxy prüft nur die Regeln und fragt bei einem Verstoß genau einmal nach; ein durch Rückgängig überholter Hinweis wird verworfen.</li>
             <li>Der OpenRouter-Schlüssel liegt nur als <code>OPENROUTER_API_KEY</code> beim Proxy. Der Dialog „KI“ zeigt, ob er hinterlegt ist, und speichert Modell (Standard <code>openai/gpt-6-luna</code>) und Denkaufwand im LocalStorage; ohne Schlüssel gibt es regelkonforme Platzhalter-Hinweise.</li>
             <li>Ein Toast nennt jedes Rateergebnis und bietet fünf Sekunden „Rückgängig“; Passen ist erst nach dem ersten Versuch erlaubt. Spielende zeigt Siegerdialog, aufgedecktes Brett und alle Hinweise mit gemeinten und geratenen Begriffen.</li>
+            </ul>
+          </div>
+        </details>
+        <details class="app">
+          <summary><span class="app-number">14</span><span><span class="app-summary-title">Link-Sammlung</span><span class="app-summary-route">/links</span></span></summary>
+          <div class="app-body">
+            <p><strong>Zweck:</strong> Nummerierte Linkliste für gedruckte QR-Codes, etwa in einem Fotobuch.</p>
+            <ul>
+            <li>Die Seite liegt unter <code>/links</code> als explizite Sonderroute außerhalb der Registry. Sie erscheint weder im App Hub noch in Navigation oder Lobbys und ist nur über Adresse oder QR-Code erreichbar; der QR-Dialog der Seite kodiert ihre eigene Adresse.</li>
+            <li>Jeder Link gehört zu genau einer Gruppe mit Name und Farbe. Gruppen sind einklappbar; der Zustand gilt nur für den laufenden Seitenaufruf, beim Öffnen sind alle Gruppen offen. Gruppen ohne Links erscheinen nur im Bearbeitungsmodus.</li>
+            <li>Die Nummer ist ein eigenes, eindeutiges Feld von 1 bis 999 und läuft über alle Gruppen. Neue Links erhalten die höchste Nummer plus eins; Löschen lässt die übrigen Nummern unverändert, damit gedruckte Verweise gültig bleiben. Links stehen je Gruppe nach Nummer, Gruppen nach ihrer kleinsten Nummer.</li>
+            <li>Gespeichert und angezeigt werden nur <code>http</code>- und <code>https</code>-Adressen mit Hostnamen; Links öffnen in einem neuen Tab.</li>
+            <li>Der Bearbeitungsmodus ist bewusst ohne PIN: Wer die Adresse kennt, kann Links und Gruppen anlegen, ändern und löschen. Löschen verlangt eine Bestätigung; eine Gruppe wird mit ihren Links entfernt.</li>
+            <li>Der Zustand liegt als ein Dokument unter <code>apps/link-collection/state/default</code>; Änderungen werden auf dem aktuellen Serverstand angewendet.</li>
             </ul>
           </div>
         </details>

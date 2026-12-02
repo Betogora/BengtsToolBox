@@ -24,6 +24,12 @@ const LazyEveningHubPage = lazy(() =>
   })),
 )
 
+const LazyLinkCollectionPage = lazy(() =>
+  import('@/apps/link-collection').then(({ LinkCollectionPage }) => ({
+    default: LinkCollectionPage,
+  })),
+)
+
 const LazyLobbyDirectoryPage = lazy(() =>
   import('@/lobbies/LobbyDirectoryPage').then(({ LobbyDirectoryPage }) => ({
     default: LobbyDirectoryPage,
@@ -83,6 +89,16 @@ export function LazyEveningRoute({ appId }: { appId?: string }) {
       <LazySchlagDenRaabGate>
         {appId ? <LazyAppRoute appId={appId} /> : <LazyEveningHubPage />}
       </LazySchlagDenRaabGate>
+    </Suspense>
+  )
+}
+
+export function LazyLinkCollectionRoute() {
+  const { t } = useI18n()
+
+  return (
+    <Suspense fallback={<RouteFallback label={t('linkCollection.title')} />}>
+      <LazyLinkCollectionPage />
     </Suspense>
   )
 }

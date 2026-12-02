@@ -738,4 +738,65 @@ Object.assign(review.scenes, {
   },
 })
 
+const linksPath = '/links'
+const seedLinks = () => {
+  if (new URLSearchParams(location.search).has('review-empty')) return
+  const groups = [
+    ['trip', 'Urlaub 2026', '#3B7DD8'],
+    ['extras', 'Extras', '#F28C28'],
+    ['family', 'Familienfeier', '#3FA66B'],
+  ].map(([id, name, color]) => ({ id, name, color }))
+  const links = [
+    ['trip', 'Anreise und erster Abend'],
+    ['trip', 'Wanderung zum Gipfel'],
+    ['trip', 'Bootstour'],
+    ['extras', 'Drohnenflug über die Bucht'],
+    ['extras', 'Outtakes und alles, was sonst in keinem der anderen Videos Platz gefunden hat'],
+    ['family', 'Rede zum Geburtstag'],
+    ['family', 'Gruppenfoto in Bewegung'],
+  ].map(([groupId, title], index) => ({
+    id: `link-preview-${index + 1}`,
+    groupId,
+    number: index + 1,
+    title,
+    url: `https://youtu.be/beispiel-${index + 1}`,
+  }))
+  localStorage.setItem(
+    'app-hub:doc:apps/link-collection/state/default',
+    JSON.stringify({ groups, links }),
+  )
+}
+const linksSetup = review.setup
+review.setup = async (page, base) => {
+  await linksSetup(page, base)
+  await page.addInitScript(seedLinks)
+}
+const editLinks = (page) => page.getByRole('button', { name: 'Bearbeiten', exact: true }).click()
+Object.assign(review.scenes, {
+  links: {
+    path: linksPath,
+    run: async ({ page }) => {
+      await page.getByText('Familienfeier', { exact: true }).click()
+    },
+  },
+  'links-leer': { path: `${linksPath}?review-empty=1` },
+  'links-bearbeiten': { path: linksPath, run: async ({ page }) => editLinks(page) },
+  'links-link': {
+    path: linksPath,
+    run: async ({ page }) => {
+      await editLinks(page)
+      await page.getByRole('button', { name: 'Link hinzufügen' }).click()
+      await page.getByRole('dialog').waitFor()
+    },
+  },
+  'links-gruppe': {
+    path: linksPath,
+    run: async ({ page }) => {
+      await editLinks(page)
+      await page.getByRole('button', { name: 'Gruppe Urlaub 2026 bearbeiten' }).click()
+      await page.getByRole('dialog').waitFor()
+    },
+  },
+})
+
 export default review

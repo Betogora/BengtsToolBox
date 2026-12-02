@@ -4,6 +4,7 @@ import { appRoutes, isEveningApp } from '@/apps/registry'
 import {
   LazyAppRoute,
   LazyEveningRoute,
+  LazyLinkCollectionRoute,
   LazyLobbyAdminRoute,
   LazyLobbyDashboardRoute,
   LazyLobbyDirectoryRoute,
@@ -35,6 +36,10 @@ export const router = createBrowserRouter([
       {
         path: 'apps/codenames',
         element: <Navigate to="/schlag-den-raab/codenames" replace />,
+      },
+      {
+        path: 'links',
+        element: <LazyLinkCollectionRoute />,
       },
       {
         path: 'lobbies',

@@ -172,5 +172,6 @@ export const firebasePaths = {
       'apps/triathlon-tracker/sessions/default/actual-trainings',
       'actual-trainings',
     ),
+  linkCollectionState: () => 'apps/link-collection/state/default',
   lobbyAppState: appStatePath,
 } as const
