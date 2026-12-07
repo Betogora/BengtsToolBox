@@ -1227,6 +1227,10 @@ export const de = {
   'linkCollection.error.url': 'Bitte eine vollständige Adresse mit https:// eingeben.',
   'linkCollection.error.number': 'Bitte eine Zahl von 1 bis {max} eingeben.',
   'linkCollection.error.numberTaken': 'Die Nummer {number} ist schon vergeben.',
+  'linkCollection.error.group': 'Bitte eine Gruppe wählen.',
+  'linkCollection.conflict.numberTaken': 'Die Nummer wurde gerade auf einem anderen Gerät vergeben.',
+  'linkCollection.conflict.groupMissing': 'Die Gruppe wurde inzwischen gelöscht.',
+  'linkCollection.conflict.linkMissing': 'Der Link wurde inzwischen gelöscht.',
 } as const
 
 export type TranslationKey = keyof typeof de

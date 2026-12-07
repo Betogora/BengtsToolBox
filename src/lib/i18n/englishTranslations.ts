@@ -1225,4 +1225,8 @@ export const en: Record<TranslationKey, string> = {
   'linkCollection.error.url': 'Please enter a full address starting with https://.',
   'linkCollection.error.number': 'Please enter a number from 1 to {max}.',
   'linkCollection.error.numberTaken': 'Number {number} is already taken.',
+  'linkCollection.error.group': 'Please choose a group.',
+  'linkCollection.conflict.numberTaken': 'This number was just taken on another device.',
+  'linkCollection.conflict.groupMissing': 'This group has been deleted in the meantime.',
+  'linkCollection.conflict.linkMissing': 'This link has been deleted in the meantime.',
 }

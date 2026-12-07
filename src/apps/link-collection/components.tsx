@@ -14,6 +14,7 @@ import type {
   LinkEntry,
   LinkGroup,
 } from '@/apps/link-collection/types'
+import type { LinkChangeResult } from '@/apps/link-collection/hooks/useLinkCollection'
 import { createRandomId } from '@/apps/shared/utils'
 import { Button } from '@/components/ui/button'
 import { ColorPicker } from '@/components/ui/ColorPicker'
@@ -27,7 +28,7 @@ import {
 import { IftaInput, IftaSelectTrigger } from '@/components/ui/ifta-field'
 import { Notice } from '@/components/ui/notice'
 import { Select, SelectContent, SelectItem, SelectValue } from '@/components/ui/select'
-import { syncErrorMessageKey, type SyncError, type SyncResult } from '@/lib/firebase/syncError'
+import { syncErrorMessageKey } from '@/lib/firebase/syncError'
 import { useI18n } from '@/lib/i18n'
 
 export function NumberTile({ color, number }: { color: string; number: number }) {
@@ -72,12 +73,12 @@ function FormDialog({
   children: ReactNode
   onClose: () => void
   /** null: Eingaben ungültig, der Dialog bleibt ohne Speicherversuch offen. */
-  onSave: () => Promise<SyncResult> | null
+  onSave: () => Promise<LinkChangeResult> | null
   title: string
 }) {
   const { t } = useI18n()
   const [isSaving, setIsSaving] = useState(false)
-  const [saveError, setSaveError] = useState<SyncError | null>(null)
+  const [saveError, setSaveError] = useState<string | null>(null)
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
@@ -88,7 +89,8 @@ function FormDialog({
     const result = await saving
     setIsSaving(false)
     if (result.ok) onClose()
-    else setSaveError(result.error)
+    else if ('conflict' in result) setSaveError(t(`linkCollection.conflict.${result.conflict}`))
+    else setSaveError(t(syncErrorMessageKey(result.error)))
   }
 
   return (
@@ -99,7 +101,7 @@ function FormDialog({
         </DialogHeader>
         <form className="grid gap-4" noValidate onSubmit={(event) => void submit(event)}>
           <div className="grid gap-3">{children}</div>
-          {saveError && <Notice tone="danger">{t(syncErrorMessageKey(saveError))}</Notice>}
+          {saveError && <Notice tone="danger">{saveError}</Notice>}
           <DialogFooter>
             <Button type="button" variant="outline" disabled={isSaving} onClick={onClose}>
               {t('common.cancel')}
@@ -124,7 +126,7 @@ export function LinkDialog({
   /** null: neuer Link. */
   link: LinkEntry | null
   onClose: () => void
-  onSave: (link: LinkEntry) => Promise<SyncResult>
+  onSave: (link: LinkEntry, isNew: boolean) => Promise<LinkChangeResult>
 }) {
   const { t } = useI18n()
   const errorId = useId()
@@ -157,7 +159,7 @@ export function LinkDialog({
       onClose={onClose}
       onSave={() => {
         setWasSubmitted(true)
-        return validation.ok ? onSave({ id, ...validation.value }) : null
+        return validation.ok ? onSave({ id, ...validation.value }, link === null) : null
       }}
     >
       <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3">
@@ -195,7 +197,11 @@ export function LinkDialog({
       />
       {has('url') && <FieldError id={`${errorId}-url`}>{t('linkCollection.error.url')}</FieldError>}
       <Select value={draft.groupId} onValueChange={(groupId) => change('groupId', groupId)}>
-        <IftaSelectTrigger label={t('linkCollection.field.group')} aria-invalid={has('group')}>
+        <IftaSelectTrigger
+          label={t('linkCollection.field.group')}
+          aria-invalid={has('group')}
+          aria-describedby={has('group') ? `${errorId}-group` : undefined}
+        >
           <SelectValue />
         </IftaSelectTrigger>
         <SelectContent>
@@ -206,6 +212,7 @@ export function LinkDialog({
           ))}
         </SelectContent>
       </Select>
+      {has('group') && <FieldError id={`${errorId}-group`}>{t('linkCollection.error.group')}</FieldError>}
     </FormDialog>
   )
 }
@@ -220,7 +227,7 @@ export function GroupDialog({
   group: LinkGroup | null
   groups: readonly LinkGroup[]
   onClose: () => void
-  onSave: (group: LinkGroup) => Promise<SyncResult>
+  onSave: (group: LinkGroup, isNew: boolean) => Promise<LinkChangeResult>
 }) {
   const { t } = useI18n()
   const errorId = useId()
@@ -236,7 +243,7 @@ export function GroupDialog({
       onClose={onClose}
       onSave={() => {
         setWasSubmitted(true)
-        return name.trim() ? onSave({ id, name: name.trim(), color }) : null
+        return name.trim() ? onSave({ id, name: name.trim(), color }, group === null) : null
       }}
     >
       <IftaInput

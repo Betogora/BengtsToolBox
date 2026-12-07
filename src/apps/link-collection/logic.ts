@@ -19,6 +19,8 @@ export type LinkDraft = {
 
 export type LinkDraftError = 'title' | 'url' | 'number' | 'numberTaken' | 'group'
 
+export type LinkConflict = 'numberTaken' | 'groupMissing' | 'linkMissing'
+
 type LinkValidation =
   | { ok: true; value: Omit<LinkEntry, 'id'> }
   | { ok: false; errors: LinkDraftError[] }
@@ -103,6 +105,18 @@ export function validateLinkDraft(
 
   if (errors.length > 0 || !url) return { ok: false, errors }
   return { ok: true, value: { groupId: draft.groupId, number, title: title.slice(0, maxNameLength), url } }
+}
+
+/** Gegen den Serverstand, den ein anderes Gerät seit dem Öffnen des Dialogs geändert haben kann. */
+export function linkConflict(state: LinkCollection, link: LinkEntry, isNew: boolean): LinkConflict | null {
+  if (!isNew && !state.links.some((entry) => entry.id === link.id)) return 'linkMissing'
+  if (!state.groups.some((group) => group.id === link.groupId)) return 'groupMissing'
+  if (state.links.some((entry) => entry.number === link.number && entry.id !== link.id)) return 'numberTaken'
+  return null
+}
+
+export function groupConflict(state: LinkCollection, group: LinkGroup, isNew: boolean): LinkConflict | null {
+  return !isNew && !state.groups.some((entry) => entry.id === group.id) ? 'groupMissing' : null
 }
 
 function upsert<T extends { id: string }>(items: readonly T[], item: T) {

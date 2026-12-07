@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  groupConflict,
+  linkConflict,
   linkSections,
   nextLinkNumber,
   normalizeLinkCollection,
@@ -67,6 +69,25 @@ describe('link collection', () => {
     expect(
       validateLinkDraft({ groupId: 'gone', number: '0', title: ' ', url: 'youtu.be/d' }, collection, null),
     ).toEqual({ ok: false, errors: ['title', 'url', 'number', 'group'] })
+  })
+
+  it.each([
+    ['a free number', { id: 'new', number: 3 }, true, null],
+    ['its own number when editing', { id: 'b', number: 2 }, false, null],
+    ['a number taken meanwhile', { id: 'new', number: 2 }, true, 'numberTaken'],
+    ['a group deleted meanwhile', { id: 'new', number: 3, groupId: 'gone' }, true, 'groupMissing'],
+    ['a link deleted meanwhile', { id: 'gone', number: 3 }, false, 'linkMissing'],
+  ])('checks a saved link against the server state: %s', (_, change, isNew, expected) => {
+    const link = { ...collection.links[1], ...change }
+
+    expect(linkConflict(collection, link, isNew)).toBe(expected)
+  })
+
+  it('rejects editing a group deleted meanwhile but allows creating one', () => {
+    const group = { id: 'gone', name: 'Weg', color: '#3B7DD8' }
+
+    expect(groupConflict(collection, group, false)).toBe('groupMissing')
+    expect(groupConflict(collection, group, true)).toBeNull()
   })
 
   it('replaces a saved link instead of duplicating it and removes a group with its links', () => {
