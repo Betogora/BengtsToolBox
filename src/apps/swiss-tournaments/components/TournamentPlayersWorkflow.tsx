@@ -29,7 +29,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { tableFrameClassName, tableHeaderClassName } from "@/components/ui/tableStyles";
 import { useI18n } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 
 type PlayerChanges = { name: string; rating?: number };
 
@@ -115,8 +117,8 @@ export function TournamentPlayersWorkflow({
             </div>
           </form>
 
-          <div className="divide-y overflow-hidden rounded-lg border bg-card md:hidden">
-            <div className="type-field-label grid grid-cols-[1rem_minmax(0,1fr)_4rem_4.5rem_2rem] gap-1 bg-muted/50 px-2 py-1.5 text-muted-foreground max-[374px]:grid-cols-[1rem_minmax(0,1fr)_4rem]">
+          <div className={cn(tableFrameClassName, "divide-y md:hidden")}>
+            <div className={cn(tableHeaderClassName, "grid grid-cols-[1rem_minmax(0,1fr)_4rem_4.5rem_2rem] gap-1 px-2 py-2 max-[374px]:grid-cols-[1rem_minmax(0,1fr)_4rem]")}>
               <span>#</span>
               <span>{t("common.name")}</span>
               <span>{t("common.rating")}</span>
@@ -199,7 +201,7 @@ export function TournamentPlayersWorkflow({
             })}
           </div>
 
-          <Table className="min-w-[52rem]" containerClassName="hidden rounded-lg border bg-card md:block">
+          <Table className="min-w-[52rem]" containerClassName="hidden md:block">
             <TableHeader>
               <TableHead>#</TableHead>
               <TableHead>{t("common.name")}</TableHead>

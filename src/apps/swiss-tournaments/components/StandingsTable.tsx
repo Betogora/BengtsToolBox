@@ -61,13 +61,22 @@ export function StandingsTable({
         : rank === 3
           ? 'swiss-podium-third bg-podium-3'
           : ''
-  const roundCellClass = (cell: StandingHistoryCell) =>
+  const roundCellColorClass = (cell: StandingHistoryCell) =>
     cn(
-      'type-caption swiss-round-cell inline-flex h-7 min-w-11 items-center justify-start rounded px-2 tabular-nums',
       cell.color === 'W' && 'border border-border bg-white text-[#111827]',
       cell.color === 'B' && 'bg-[var(--brand-primary)] text-white',
       cell.outcome === 'bye' && 'border border-dashed border-border bg-muted text-muted-foreground',
       cell.outcome === 'open' && 'border border-border bg-background text-muted-foreground',
+    )
+  const roundCellClass = (cell: StandingHistoryCell) =>
+    cn(
+      'type-caption swiss-round-cell inline-flex h-7 min-w-11 items-center justify-start rounded px-2 tabular-nums',
+      roundCellColorClass(cell),
+    )
+  const mobileRoundCellClass = (cell: StandingHistoryCell) =>
+    cn(
+      'type-caption inline-flex h-8 w-full items-center justify-center whitespace-nowrap rounded px-1.5 tabular-nums',
+      roundCellColorClass(cell),
     )
   const toggleExpandedPlayer = (playerId: string) => {
     setExpandedPlayerId((currentPlayerId) =>
@@ -97,6 +106,7 @@ export function StandingsTable({
     ),
   )
   const roundCellWidthRem = roundCellLabelWidth * 0.45 + 1.85
+  const mobileRoundCellWidthRem = roundCellLabelWidth * 0.45 + 1.1
   const roundGridWidthRem =
     visibleRoundGridColumns * roundCellWidthRem +
     Math.max(0, visibleRoundGridColumns - 1) * 0.5
@@ -172,6 +182,27 @@ export function StandingsTable({
   const printEventHistoryLines =
     language === 'de' ? ['Lobby-', 'Biere'] : ['Lobby', 'beers']
 
+  const mobileDetailStats = (row: StandingTableRow) => [
+    ...(isMarioKart
+      ? []
+      : [
+          { label: t('swiss.table.buchholz'), value: formatPoints(row.buchholz), className: 'min-[360px]:hidden' },
+          { label: t('swiss.table.sb'), value: formatPoints(row.sonnebornBerger), className: 'min-[390px]:hidden' },
+        ]),
+    { label: winsLabel, value: String(winsCount(row)) },
+    ...(isMarioKart
+      ? [
+          { label: t('swiss.marioKartPhysicalRaces'), value: String(row.marioKartPhysicalRaces) },
+          { label: t('swiss.marioKartScoringRaces'), value: String(row.marioKartScoringRaces) },
+          { label: t('swiss.marioKartEvents'), value: String(row.marioKartEvents) },
+          {
+            label: t('swiss.marioKartAveragePlacement'),
+            value: row.marioKartAveragePlacement === null ? '-' : formatPoints(row.marioKartAveragePlacement),
+          },
+        ]
+      : []),
+    { label: hardshipLabel, value: String(hardshipCount(row)) },
+  ]
   const printHeaderLabel = (label: string, lines: string[] = [label]) => (
     <>
       <span className="swiss-header-screen-label">{label}</span>
@@ -197,7 +228,7 @@ export function StandingsTable({
       <CardContent style={roundCellWidthStyle}>
         <Table
           className="table-fixed"
-          containerClassName="swiss-standings-mobile overflow-x-hidden rounded-lg border bg-card md:hidden"
+          containerClassName="swiss-standings-mobile overflow-x-hidden md:hidden"
         >
             <colgroup>
               <col className="w-9" />
@@ -205,20 +236,20 @@ export function StandingsTable({
               <col className="w-12" />
               {!isMarioKart && (
                 <>
-                  <col className="w-11" />
-                  <col className="w-13 max-[374px]:w-0 max-[374px]:collapse" />
+                  <col className="w-11 max-[360px]:w-0 max-[360px]:collapse" />
+                  <col className="w-11 max-[390px]:w-0 max-[390px]:collapse" />
                 </>
               )}
             </colgroup>
             <TableHeader>
-                <TableHead className="px-1 py-1.5 text-center">{t('swiss.rank')}</TableHead>
-                <TableHead className="py-1.5 pl-2 pr-1">{t('common.name')}</TableHead>
-                <TableHead className="px-1 py-1.5 text-center" title={primaryPointsLabel}>
+                <TableHead className="px-1 py-2 text-center">{t('swiss.rank')}</TableHead>
+                <TableHead className="py-2 pl-2 pr-1">{t('common.name')}</TableHead>
+                <TableHead className="px-1 py-2 text-center" title={primaryPointsLabel}>
                   {mobilePrimaryPointsLabel}
                 </TableHead>
                 {!isMarioKart && (
                   <>
-                    <TableHead className="px-1 py-2 text-center">
+                    <TableHead className="px-1 py-2 text-center max-[360px]:hidden">
                       <abbr
                         aria-label={t('swiss.table.buchholz')}
                         className="no-underline"
@@ -227,7 +258,7 @@ export function StandingsTable({
                         Buch
                       </abbr>
                     </TableHead>
-                    <TableHead className="px-1 py-1.5 text-center max-[374px]:hidden">
+                    <TableHead className="px-1 py-2 text-center max-[390px]:hidden">
                       {t('swiss.table.sb')}
                     </TableHead>
                   </>
@@ -257,30 +288,30 @@ export function StandingsTable({
                         }
                       }}
                     >
-                      <TableCell className="px-0.5 py-1 text-center tabular-nums">
+                      <TableCell className="px-0.5 py-2 text-center tabular-nums">
                         <RankPlacement
                           className="justify-center"
                           isMarioKart={isMarioKart}
                           rank={row.rank}
                         />
                       </TableCell>
-                      <TableCell className="type-label min-w-0 py-1 pl-2 pr-1">
-                        <span className="flex min-w-0 items-center justify-between gap-2">
+                      <TableCell className="type-table-label min-w-0 py-2 pl-2 pr-1">
+                        <span className="flex min-w-0 items-center justify-between gap-1">
                           <span className="min-w-0 truncate">{row.playerName}</span>
                           <DisclosureIndicator isOpen={isExpanded} />
                         </span>
                       </TableCell>
-                      <TableCell className="px-1 py-1 text-center tabular-nums">
+                      <TableCell className="px-1 py-2 text-center tabular-nums">
                         <span className="type-action inline-flex min-w-8 items-center justify-center rounded-md bg-primary/10 px-1 text-primary">
                           {formatPoints(row.points)}
                         </span>
                       </TableCell>
                       {!isMarioKart && (
                         <>
-                          <TableCell className="px-1 py-1 text-center tabular-nums">
+                          <TableCell className="px-1 py-2 text-center tabular-nums max-[360px]:hidden">
                             {formatPoints(row.buchholz)}
                           </TableCell>
-                          <TableCell className="px-1 py-1 text-center tabular-nums max-[374px]:hidden">
+                          <TableCell className="px-1 py-2 text-center tabular-nums max-[390px]:hidden">
                             {formatPoints(row.sonnebornBerger)}
                           </TableCell>
                         </>
@@ -291,13 +322,18 @@ export function StandingsTable({
                         id={detailsId}
                         className={cn('bg-background/70', podiumClass(row.rank))}
                       >
-                        <TableCell className="px-2 pb-2 pt-0" colSpan={isMarioKart ? 3 : 5}>
-                          <div className="grid gap-2 py-2">
-                            <div className="swiss-round-grid">
+                        <TableCell className="px-2.5 pb-3 pt-1" colSpan={isMarioKart ? 3 : 5}>
+                          <div className="grid gap-3">
+                            <div
+                              className="grid gap-1.5"
+                              style={{
+                                gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${mobileRoundCellWidthRem}rem), 1fr))`,
+                              }}
+                            >
                               {visibleRoundHistory(row).map((cell) => (
                                 <RoundHistoryChip
                                   key={`${row.playerId}-${cell.roundNumber}`}
-                                  className={roundCellClass(cell)}
+                                  className={mobileRoundCellClass(cell)}
                                   title={cell.title}
                                   outcome={outcomeLabel(cell)}
                                 >
@@ -305,34 +341,22 @@ export function StandingsTable({
                                 </RoundHistoryChip>
                               ))}
                             </div>
-                            <div className="type-field-label flex flex-wrap items-center gap-2 text-muted-foreground">
-                              <span>{winsLabel}: {winsCount(row)}</span>
-                              {!isMarioKart && (
-                                <span className="hidden max-[374px]:inline">
-                                  {t('swiss.table.sb')}: {formatPoints(row.sonnebornBerger)}
-                                </span>
-                              )}
-                              {isMarioKart && (
-                                <>
-                                  <span>{t('swiss.marioKartPhysicalRaces')}: {row.marioKartPhysicalRaces}</span>
-                                  <span>{t('swiss.marioKartScoringRaces')}: {row.marioKartScoringRaces}</span>
-                                  <span>{t('swiss.marioKartEvents')}: {row.marioKartEvents}</span>
-                                  <span>
-                                    {t('swiss.marioKartAveragePlacement')}:{' '}
-                                    {row.marioKartAveragePlacement === null
-                                      ? '-'
-                                      : formatPoints(row.marioKartAveragePlacement)}
-                                  </span>
-                                </>
-                              )}
-                              <span>{hardshipLabel}: {hardshipCount(row)}</span>
-                              <Badge
-                                className="h-5 px-1.5"
-                                variant={statusVariant(row.status)}
-                              >
-                                  {t(statusLabelKeys[row.status])}
-                              </Badge>
-                            </div>
+                            <dl className="grid grid-cols-[repeat(auto-fill,minmax(4.25rem,1fr))] gap-x-2 gap-y-2">
+                              {mobileDetailStats(row).map(({ label, value, className }) => (
+                                <div key={label} className={cn('grid min-w-0 gap-0.5', className)}>
+                                  <dt className="type-caption truncate text-muted-foreground">{label}</dt>
+                                  <dd className="type-action tabular-nums">{value}</dd>
+                                </div>
+                              ))}
+                              <div className="grid min-w-0 gap-0.5">
+                                <dt className="type-caption text-muted-foreground">{t('common.status')}</dt>
+                                <dd>
+                                  <Badge className="h-5 px-1.5" variant={statusVariant(row.status)}>
+                                    {t(statusLabelKeys[row.status])}
+                                  </Badge>
+                                </dd>
+                              </div>
+                            </dl>
                           </div>
                         </TableCell>
                       </TableRow>
@@ -349,7 +373,7 @@ export function StandingsTable({
             isMarioKart && 'swiss-standings-mario-kart',
             isMarioKart ? 'table-fixed' : 'min-w-[68rem]',
           )}
-          containerClassName="swiss-standings-table-wrap swiss-standings-desktop hidden rounded-lg border bg-card md:block"
+          containerClassName="swiss-standings-table-wrap swiss-standings-desktop hidden md:block"
           style={
             isMarioKart
               ? { minWidth: `${marioKartStandingsMinWidthRem}rem` }
@@ -429,7 +453,7 @@ export function StandingsTable({
                   <TableCell className="tabular-nums">
                     <RankPlacement isMarioKart={isMarioKart} rank={row.rank} />
                   </TableCell>
-                  <TableCell className="type-label min-w-0">
+                  <TableCell className="type-table-label min-w-0">
                     <span className="block truncate" title={row.playerName}>
                       {row.playerName}
                     </span>
@@ -496,7 +520,7 @@ export function StandingsTable({
             </h3>
             <Table
               className="swiss-standings-beer-mobile table-fixed"
-              containerClassName="swiss-standings-mobile rounded-lg border bg-card md:hidden"
+              containerClassName="swiss-standings-mobile md:hidden"
             >
               <colgroup>
                 <col className="w-16" />
@@ -521,7 +545,7 @@ export function StandingsTable({
                           rank={row.eventRank}
                         />
                       </TableCell>
-                      <TableCell className="type-label min-w-0 py-2 pl-4 pr-1.5">
+                      <TableCell className="type-table-label min-w-0 py-2 pl-4 pr-1.5">
                         <span className="block min-w-0 truncate">{row.playerName}</span>
                       </TableCell>
                       <TableCell className="px-1 py-2 text-center tabular-nums">
@@ -552,7 +576,7 @@ export function StandingsTable({
             </Table>
             <Table
               className="swiss-standings-beer swiss-standings-table table-fixed"
-              containerClassName="swiss-standings-table-wrap swiss-standings-desktop hidden rounded-lg border bg-card md:block"
+              containerClassName="swiss-standings-table-wrap swiss-standings-desktop hidden md:block"
               style={{ minWidth: `${marioKartEventTableMinWidthRem}rem` }}
             >
               <colgroup>
@@ -578,7 +602,7 @@ export function StandingsTable({
                     <TableCell className="tabular-nums">
                       <RankPlacement isMarioKart rank={row.eventRank} />
                     </TableCell>
-                    <TableCell className="type-label min-w-0">
+                    <TableCell className="type-table-label min-w-0">
                       <span className="block truncate" title={row.playerName}>
                         {row.playerName}
                       </span>

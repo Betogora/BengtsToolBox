@@ -322,7 +322,7 @@ export function EventTable({
               {renderDateInput(event)}
             </TableCell>
             <TableCell>
-              <div className="type-label flex items-center gap-2">
+              <div className="type-table-label flex items-center gap-2">
                 <span
                   className="size-3 rounded-full"
                   style={{ backgroundColor: event.playerColor }}

@@ -36,7 +36,7 @@ test('Katalog läuft direkt als Datei mit eingebetteten Demos @desktop', { tag: 
 
 test('Katalog zeigt Grundbausteine und Rückmeldungen @desktop', async ({ page }) => {
   await expect(demo(page, 'Card-Familie').locator('[data-slot="card"]')).toBeVisible()
-  await expect(demo(page, 'Table-Familie').getByRole('row')).toHaveCount(3)
+  await expect(demo(page, 'Table-Familie').getByRole('row')).toHaveCount(4)
   await expect(page.locator('[data-icon-name] svg')).toHaveCount(99)
 
   const invalidName = demo(page, 'Input').getByRole('textbox', { name: 'Name', exact: true })

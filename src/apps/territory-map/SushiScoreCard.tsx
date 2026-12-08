@@ -93,7 +93,7 @@ export function SushiScoreCard({
                 <TableRow key={player.id} className={isEditing ? 'relative' : undefined}>
                   <TableCell
                     className={[
-                      'type-label min-w-0 md:px-3',
+                      'type-table-label min-w-0 md:px-3',
                       isEditing ? 'py-1.5 pr-1 pl-1.5' : 'px-2 py-2',
                     ].join(' ')}
                   >

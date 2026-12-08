@@ -232,12 +232,13 @@ function LabelDemo() {
 }
 
 function TableDemo() {
-  return <Table aria-label="Beispielrangliste">
+  return <Table aria-label="Beispielrangliste" className="table-fixed" containerClassName="max-w-md">
+    <colgroup><col className="w-10" /><col /><col className="w-24" /><col className="w-16" /></colgroup>
     <TableHeader><TableHead>#</TableHead><TableHead>Spieler</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Punkte</TableHead></TableHeader>
-    <TableBody>{['Paul', 'Kim'].map((name, index) => <TableRow key={name}>
-      <TableCell className="text-muted-foreground tabular-nums">{index + 1}</TableCell><TableCell className="font-semibold">{name}</TableCell>
+    <TableBody>{['Paul', 'Maximiliane von Hohenstein', 'Kim'].map((name, index) => <TableRow key={name}>
+      <TableCell className="text-muted-foreground tabular-nums">{index + 1}</TableCell><TableCell className="type-table-label truncate" title={name}>{name}</TableCell>
       <TableCell>{index ? <Badge variant="outline">Bereit</Badge> : <Badge variant="success" dot>Aktiv</Badge>}</TableCell>
-      <TableCell className="text-right font-semibold tabular-nums">{index ? 9 : 12}</TableCell>
+      <TableCell className="text-right font-semibold tabular-nums">{12 - index * 3}</TableCell>
     </TableRow>)}</TableBody>
   </Table>
 }

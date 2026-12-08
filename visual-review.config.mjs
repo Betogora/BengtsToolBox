@@ -656,6 +656,117 @@ Object.assign(review.scenes, {
   },
 })
 
+const swissResults = ['1 - 0', '0 - 1', '1/2 - 1/2', '1 - 0', '0 - 1']
+const simulateSwiss = async (page, { rounds = 7, played = rounds, openNext = false } = {}) => {
+  await page.getByRole('button', { name: 'Neues Turnier' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Neues Turnier anlegen' })
+  const longNames = { 3: 'Maximiliane von Hohenstein', 6: 'Christoph-Alexander' }
+  for (const [number, name] of Object.entries(longNames))
+    await dialog
+      .getByRole('textbox', { name: `Name von Spieler ${number}`, exact: true })
+      .filter({ visible: true })
+      .fill(name)
+  await dialog.locator('#swiss-rounds').fill(String(rounds))
+  await dialog.getByRole('button', { name: 'Turnier starten' }).click()
+  await page.getByRole('dialog').waitFor({ state: 'hidden' })
+  await page.addStyleTag({ content: '[data-sonner-toaster] { display: none !important; }' })
+  await page.getByRole('tab', { name: 'Paarungen' }).click()
+  const results = page.locator('[role="combobox"]:visible:is(:not([aria-label]), [aria-label="Ergebnis"])')
+  for (let round = 0; round < played + (openNext ? 1 : 0); round += 1) {
+    await page.getByRole('button', { name: 'Neue Runde' }).click()
+    await page.waitForTimeout(250)
+    if (round === played) break
+    const count = await results.count()
+    for (let index = 0; index < count; index += 1) {
+      await results.nth(index).click()
+      await page
+        .getByRole('option', { name: swissResults[(round + index) % swissResults.length], exact: true })
+        .click()
+    }
+  }
+}
+const showSwissStandings = async (page, expand = []) => {
+  await page.getByRole('tab', { name: 'Rangliste' }).click()
+  await page.waitForTimeout(300)
+  for (const name of expand)
+    await page.locator('.swiss-standings-mobile tr[role="button"]:visible', { hasText: name }).first().click()
+  await page.getByRole('tab', { name: 'Rangliste' }).evaluate((el) => el.scrollIntoView({ block: 'start' }))
+  await page.evaluate(() => scrollBy(0, -16))
+  await page.waitForTimeout(300)
+}
+Object.assign(review.scenes, {
+  'swiss-uebersicht': {
+    path: swissPath,
+    run: async ({ page }) => {
+      await simulateSwiss(page, { played: 3, openNext: true })
+      await page.getByRole('tab', { name: 'Übersicht' }).click()
+      await page.getByText('Aktuelle Runde').first().evaluate((el) => el.scrollIntoView({ block: 'start' }))
+      await page.evaluate(() => scrollBy(0, -24))
+      await page.waitForTimeout(300)
+    },
+  },
+  'swiss-spieler-lang': {
+    path: swissPath,
+    run: async ({ page }) => {
+      await simulateSwiss(page, { played: 0 })
+      await page.getByRole('tab', { name: 'Spieler' }).click()
+      await page.getByText('Spieler verwalten').first().evaluate((el) => el.scrollIntoView({ block: 'start' }))
+      await page.evaluate(() => scrollBy(0, -24))
+      await page.waitForTimeout(300)
+    },
+  },
+  'swiss-rangliste': {
+    path: swissPath,
+    run: async ({ page }) => {
+      await simulateSwiss(page)
+      await showSwissStandings(page)
+    },
+  },
+  'swiss-rangliste-offen-7': {
+    path: swissPath,
+    run: async ({ page }) => {
+      await simulateSwiss(page)
+      await showSwissStandings(page, ['Maximiliane'])
+    },
+  },
+  'swiss-rangliste-offen-3': {
+    path: swissPath,
+    run: async ({ page }) => {
+      await simulateSwiss(page, { rounds: 4, played: 3 })
+      await showSwissStandings(page, ['Christoph-Alexander'])
+    },
+  },
+  'gluecksrad-optionen': {
+    path: '/apps/decision-wheel',
+    run: async ({ page }) => {
+      await page.getByText('Option hinzufügen').first().evaluate((el) => el.scrollIntoView({ block: 'end' }))
+      await page.evaluate(() => scrollBy(0, 120))
+      await page.waitForTimeout(300)
+    },
+  },
+  'sushi-datensatz': {
+    path: sushiPath,
+    run: async ({ page }) => {
+      const toggle = page.getByRole('button', { name: /^Datensatz/ }).first()
+      await toggle.click()
+      await page.waitForTimeout(600)
+      await toggle.evaluate((el) => el.scrollIntoView({ block: 'start' }))
+      await page.evaluate(() => scrollBy(0, -24))
+    },
+  },
+  'progress-datensatz': {
+    path: progressPath,
+    run: async ({ page }) => {
+      await progressReady(page)
+      const toggle = page.getByRole('button', { name: /^Datensatz/ }).first()
+      if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click()
+      await page.waitForTimeout(400)
+      await toggle.evaluate((el) => el.scrollIntoView({ block: 'start' }))
+      await page.evaluate(() => scrollBy(0, -24))
+    },
+  },
+})
+
 Object.assign(review.scenes, {
   hub: { path: '/' },
   'hub-qr': {

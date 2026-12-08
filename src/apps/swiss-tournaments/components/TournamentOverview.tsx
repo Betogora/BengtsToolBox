@@ -136,7 +136,7 @@ export function ArchivedTournamentsList({
         ))}
       </div>
 
-      <Table className="min-w-[58rem]" containerClassName="hidden rounded-lg border bg-card md:block">
+      <Table className="min-w-[58rem]" containerClassName="hidden md:block">
           <TableHeader>
               <TableHead>{t('swiss.tournamentName')}</TableHead>
               <TableHead>{t('swiss.archived')}</TableHead>
@@ -148,7 +148,7 @@ export function ArchivedTournamentsList({
           <TableBody>
             {entries.map((entry) => (
               <TableRow key={entry.tournament.id}>
-                <TableCell className="type-label max-w-56">
+                <TableCell className="type-table-label max-w-56">
                   <span className="block truncate">{entry.tournament.name}</span>
                 </TableCell>
                 <TableCell className="whitespace-nowrap">
@@ -219,7 +219,7 @@ export function SwissStandingsPresenter({
         {standings.length === 0 ? (
           <EmptyState>{t('swiss.emptyStandings')}</EmptyState>
         ) : (
-          <Table className={cn('min-w-[44rem]', isMarioKart && 'min-w-[52rem]')} containerClassName="rounded-lg border bg-card">
+          <Table className={cn('min-w-[44rem]', isMarioKart && 'min-w-[52rem]')}>
             <TableHeader>
               <TableHead>{t('swiss.rank')}</TableHead>
               <TableHead>{t('common.name')}</TableHead>
@@ -251,7 +251,7 @@ export function SwissStandingsPresenter({
                   <TableCell className="tabular-nums">
                     <RankPlacement isMarioKart={isMarioKart} rank={row.rank} />
                   </TableCell>
-                  <TableCell className="type-label">{row.playerName}</TableCell>
+                  <TableCell className="type-table-label">{row.playerName}</TableCell>
                   <TableCell className="tabular-nums">
                     <span className="type-action inline-flex min-w-12 items-center justify-center rounded-md border border-primary/25 bg-primary/10 px-2.5 py-1 text-primary">
                       {formatPoints(row.points)}

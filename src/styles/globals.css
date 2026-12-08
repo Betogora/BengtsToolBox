@@ -75,6 +75,8 @@
   --btb-text-label: 0.8125rem;
   --btb-leading-label: 1.125rem;
   --btb-weight-label: 550;
+  --btb-text-table: 0.9375rem;
+  --btb-leading-table: 1.375rem;
   --btb-text-card-title: 1rem;
   --btb-leading-card-title: 1.5rem;
   --btb-text-dialog-title: 1.125rem;
@@ -698,6 +700,20 @@ svg.lucide {
     font-size: var(--btb-text-field-label);
     font-weight: var(--btb-weight-medium);
     line-height: var(--btb-leading-field-label);
+    letter-spacing: 0;
+  }
+
+  .type-table {
+    font-size: var(--btb-text-table);
+    font-weight: var(--btb-weight-regular);
+    line-height: var(--btb-leading-table);
+    letter-spacing: 0;
+  }
+
+  .type-table-label {
+    font-size: var(--btb-text-table);
+    font-weight: var(--btb-weight-label);
+    line-height: var(--btb-leading-table);
     letter-spacing: 0;
   }
 

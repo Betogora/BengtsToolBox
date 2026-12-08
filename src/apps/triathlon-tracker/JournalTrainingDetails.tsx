@@ -7,6 +7,7 @@ import {
 import { averagePaceSeconds, formatPace } from './domain/units'
 import { formatTrainingDuration } from './presentation'
 import type { ActualTraining, IntervalSegment } from './types'
+import { tableFrameClassName, tableHeaderClassName } from '@/components/ui/tableStyles'
 import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
@@ -192,63 +193,65 @@ function PhaseTable({
         ? `${formatNumber(meters, { maximumFractionDigits: 0 })} m`
         : `${formatNumber(meters / 1000, { maximumFractionDigits: 1 })} km`
   return (
-    <table className="type-caption w-full table-fixed tabular-nums">
-      <thead className="text-muted-foreground">
-        <tr className="text-right [&>th]:pb-1 [&>th]:pl-1 [&>th]:font-normal">
-          <th className="w-[30%] text-left">{t('triathlon.details.phase')}</th>
-          <th>{t('triathlon.journal.duration')}</th>
-          {isRun ? (
-            <>
-              <th>km/h</th>
-              <th>{t('triathlon.details.pace')}</th>
-              <th title={t('triathlon.intervals.endHeartRate')}>
-                {t('triathlon.details.pulse')}
-              </th>
-            </>
-          ) : (
-            <>
-              <th>{t('triathlon.details.distance')}</th>
-              <th>{t('triathlon.details.pulse')}</th>
-              <th>{discipline === 'swim' ? t('triathlon.details.pace') : 'W'}</th>
-            </>
-          )}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr
-            key={row.id}
-            className={cn(
-              'text-right [&>td]:py-1.5 [&>td]:pl-1 [&>td:first-child]:rounded-l-md [&>td:first-child]:pl-2 [&>td:last-child]:rounded-r-md [&>td:last-child]:pr-2',
-              row.kind === 'work' ? 'bg-muted font-semibold' : 'text-muted-foreground',
-            )}
-            data-phase-kind={row.kind}
-          >
-            <td className="truncate text-left">{row.label}</td>
-            <td>{formatTrainingDuration(row.durationSeconds)}</td>
+    <div className={tableFrameClassName}>
+      <table className="type-caption w-full table-fixed tabular-nums">
+        <thead className={tableHeaderClassName}>
+          <tr className="text-right [&>th]:py-1.5 [&>th]:pl-1 [&>th:first-child]:pl-2 [&>th:last-child]:pr-2">
+            <th className="w-[30%] text-left">{t('triathlon.details.phase')}</th>
+            <th>{t('triathlon.journal.duration')}</th>
             {isRun ? (
               <>
-                <td>
-                  {row.speed === null
-                    ? dash
-                    : formatNumber(row.speed, { maximumFractionDigits: 1 })}
-                </td>
-                <td>{row.pace ?? dash}</td>
-                <td>{row.heartRate ?? dash}</td>
+                <th>km/h</th>
+                <th>{t('triathlon.details.pace')}</th>
+                <th title={t('triathlon.intervals.endHeartRate')}>
+                  {t('triathlon.details.pulse')}
+                </th>
               </>
             ) : (
               <>
-                <td>{distance(row.distanceMeters)}</td>
-                <td>{row.heartRate ?? dash}</td>
-                <td>
-                  {discipline === 'swim' ? (row.pace ?? dash) : (row.power ?? dash)}
-                </td>
+                <th>{t('triathlon.details.distance')}</th>
+                <th>{t('triathlon.details.pulse')}</th>
+                <th>{discipline === 'swim' ? t('triathlon.details.pace') : 'W'}</th>
               </>
             )}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr
+              key={row.id}
+              className={cn(
+                'border-t text-right [&>td]:py-1.5 [&>td]:pl-1 [&>td:first-child]:pl-2 [&>td:last-child]:pr-2',
+                row.kind === 'work' ? 'font-semibold' : 'text-muted-foreground',
+              )}
+              data-phase-kind={row.kind}
+            >
+              <td className="truncate text-left">{row.label}</td>
+              <td>{formatTrainingDuration(row.durationSeconds)}</td>
+              {isRun ? (
+                <>
+                  <td>
+                    {row.speed === null
+                      ? dash
+                      : formatNumber(row.speed, { maximumFractionDigits: 1 })}
+                  </td>
+                  <td>{row.pace ?? dash}</td>
+                  <td>{row.heartRate ?? dash}</td>
+                </>
+              ) : (
+                <>
+                  <td>{distance(row.distanceMeters)}</td>
+                  <td>{row.heartRate ?? dash}</td>
+                  <td>
+                    {discipline === 'swim' ? (row.pace ?? dash) : (row.power ?? dash)}
+                  </td>
+                </>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }
 

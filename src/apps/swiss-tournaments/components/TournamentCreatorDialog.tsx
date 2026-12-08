@@ -511,7 +511,7 @@ function TournamentCreator({
               ))}
             </div>
 
-            <Table className="min-w-[46rem]" containerClassName="hidden rounded-lg border bg-card md:block">
+            <Table className="min-w-[46rem]" containerClassName="hidden md:block">
               <TableHeader>
                 <TableHead>#</TableHead>
                 <TableHead>{t('common.name')}</TableHead>

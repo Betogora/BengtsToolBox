@@ -11,11 +11,11 @@ function Table({
     <div
       data-slot="table-container"
       tabIndex={0}
-      className={cn('w-full min-w-0 overflow-x-auto', containerClassName)}
+      className={cn('w-full min-w-0 overflow-x-auto rounded-lg border bg-card', containerClassName)}
     >
       <table
         data-slot="table"
-        className={cn('type-ui w-full', className)}
+        className={cn('type-table w-full', className)}
         {...props}
       />
     </div>
@@ -26,7 +26,7 @@ function TableHeader({ className, ...props }: ComponentProps<'tr'>) {
   return (
     <thead
       data-slot="table-header"
-      className="text-left"
+      className="bg-muted/50 text-left"
     >
       <TableRow className={className} {...props} />
     </thead>

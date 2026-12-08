@@ -11,6 +11,7 @@ import { IftaSelectTrigger } from '@/components/ui/ifta-field';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { tableFrameClassName, tableHeaderClassName } from '@/components/ui/tableStyles';
 import { useI18n, type TranslationKey } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { TournamentDecision, TournamentInspection } from '@/apps/swiss-tournaments/domain/tournamentDomain'
@@ -882,7 +883,7 @@ export function PairingsTable({
           )}
         </div>
 
-        <Table className="table-fixed" containerClassName="hidden rounded-lg border bg-card md:block">
+        <Table className="table-fixed" containerClassName="hidden md:block">
           <colgroup>
             <col />
             <col className="w-24" />
@@ -890,7 +891,7 @@ export function PairingsTable({
             <col className="w-24" />
             {showWarnings && <col className="w-40" />}
           </colgroup>
-          <TableHeader className="bg-muted/50">
+          <TableHeader>
             <TableHead>{t('common.name')}</TableHead>
             <TableHead>{t('swiss.marioKartGames')}</TableHead>
             <TableHead>{t('swiss.marioKartPlacement')}</TableHead>
@@ -932,8 +933,8 @@ export function PairingsTable({
 
   return (
     <>
-      <div className="grid grid-cols-[1.25rem_minmax(0,1fr)_minmax(0,1fr)_auto] gap-x-2 divide-y overflow-hidden rounded-lg border bg-card md:hidden">
-        <div className="type-field-label col-span-full grid grid-cols-subgrid bg-muted/50 px-2.5 py-1.5 text-muted-foreground">
+      <div className={cn(tableFrameClassName, 'grid grid-cols-[1.25rem_minmax(0,1fr)_minmax(0,1fr)_auto] gap-x-2 divide-y md:hidden')}>
+        <div className={cn(tableHeaderClassName, 'col-span-full grid grid-cols-subgrid px-2.5 py-2')}>
           <span>#</span>
           <span>{t('swiss.table.white')}</span>
           <span>{t('swiss.table.black')}</span>
@@ -977,7 +978,7 @@ export function PairingsTable({
         })}
       </div>
 
-      <Table className="table-fixed" containerClassName="hidden rounded-lg border bg-card md:block">
+      <Table className="table-fixed" containerClassName="hidden md:block">
           <colgroup>
             <col className="w-16" />
             <col />
@@ -985,7 +986,7 @@ export function PairingsTable({
             <col className="w-36" />
             {showWarnings && <col className="w-40" />}
           </colgroup>
-          <TableHeader className="bg-muted/50">
+          <TableHeader>
             <TableHead>{t('swiss.board')}</TableHead>
             <TableHead>{t('swiss.table.white')}</TableHead>
             <TableHead>{t('swiss.table.black')}</TableHead>
