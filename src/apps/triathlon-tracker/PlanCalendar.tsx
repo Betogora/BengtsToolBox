@@ -10,6 +10,7 @@ import {
   Plus,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   addDaysToLocalDate,
   addMonthsToLocalDate,
@@ -25,7 +26,7 @@ import {
   trainingLabelKey,
 } from './presentation'
 import type { ActualTraining, PlannedTraining } from './types'
-import { BottomActionBar } from '@/apps/shared/components/BottomActionBar'
+import { useShellHeaderSlots } from '@/components/layout/shellHeaderSlots'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -120,6 +121,7 @@ export function PlanCalendar({
   onMove,
 }: PlanCalendarProps) {
   const { t, formatDateTime, formatNumber } = useI18n()
+  const shellActions = useShellHeaderSlots()?.actions
   const [view, setView] = useState<'month' | 'week'>('week')
   const [draggedId, setDraggedId] = useState<string | null>(null)
   const [dropDate, setDropDate] = useState<string | null>(null)
@@ -175,6 +177,30 @@ export function PlanCalendar({
       ? dateLabel(activeLocalDate, { month: 'long', year: 'numeric' })
       : `${dateLabel(firstDay, { day: 'numeric', month: 'short' })} – ${dateLabel(lastDay, { day: 'numeric', month: 'short', year: 'numeric' })} · ${t('triathlon.calendar.weekNumber', { week: getIsoWeekNumber(firstDay) })}`
 
+  const moreActions = (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          aria-label={t('triathlon.calendar.moreActions')}
+          size="icon"
+          variant="outline"
+        >
+          <Ellipsis aria-hidden="true" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onSelect={() => onAdd(activeLocalDate)}>
+          <CalendarDays aria-hidden="true" />
+          {t('triathlon.calendar.plan')}
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={onCopyWeek}>
+          <Copy aria-hidden="true" />
+          {t('triathlon.copyWeek.action')}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+
   return (
     <section
       className="tri-calendar grid min-w-0 gap-4"
@@ -183,39 +209,15 @@ export function PlanCalendar({
       <div className="flex items-center justify-between gap-3">
         <h2 className="type-section-title flex min-h-12 min-w-0 items-center">{title}</h2>
         <div className="flex shrink-0 items-center gap-2">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                aria-label={t('triathlon.calendar.moreActions')}
-                size="icon"
-                variant="outline"
-              >
-                <Ellipsis aria-hidden="true" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={() => onAdd(activeLocalDate)}>
-                <CalendarDays aria-hidden="true" />
-                {t('triathlon.calendar.plan')}
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={onCopyWeek}>
-                <Copy aria-hidden="true" />
-                {t('triathlon.copyWeek.action')}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <Button className="max-sm:hidden" onClick={onLogActual}>
+          <div className="max-md:hidden">{moreActions}</div>
+          <Button className="max-md:hidden" onClick={onLogActual}>
             <Plus aria-hidden="true" />
             {t('triathlon.actual.add')}
           </Button>
         </div>
       </div>
-      <BottomActionBar className="sm:hidden">
-        <Button className="h-11 w-full" onClick={onLogActual}>
-          <Plus aria-hidden="true" />
-          {t('triathlon.actual.add')}
-        </Button>
-      </BottomActionBar>
+      {shellActions &&
+        createPortal(<div className="tri-calendar-shell-actions md:hidden">{moreActions}</div>, shellActions)}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-1">
           <Button
@@ -541,7 +543,7 @@ export function PlanCalendar({
                           >
                             <button
                               type="button"
-                              className="flex w-full items-start gap-2 p-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+                              className="flex w-full items-start gap-2 p-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-current"
                               onClick={() => onEdit(training)}
                               aria-label={`${training.label ? `${label} · ${t(trainingLabelKey(training))}` : label}${done ? ` · ${t('triathlon.plan.done')}` : ''} · ${t('common.edit')}`}
                             >

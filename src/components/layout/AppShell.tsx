@@ -1,21 +1,20 @@
 import {
-  ArrowLeft,
+  ChevronLeft,
   Home,
   Menu,
   Target,
   UsersRound,
 } from 'lucide-react'
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { Link, Outlet, useLocation } from 'react-router-dom'
 
 import { registeredApps } from '@/apps/registry'
 import { Button } from '@/components/ui/button'
-import { ColorSchemeToggle } from '@/components/layout/ColorSchemeToggle'
-import { LanguageSelector } from '@/components/layout/LanguageSelector'
-import type { NavigationItem } from '@/components/layout/NavigationMenu'
+import { useSlidingIndicator } from '@/components/ui/useSlidingIndicator'
+import type { LucideIcon } from 'lucide-react'
 import { ShellHeaderSlotsContext, type ShellMenuAction } from '@/components/layout/shellHeaderSlots'
 import { ShellTitle } from '@/components/layout/ShellTitle'
-import { useI18n } from '@/lib/i18n'
+import { useI18n, type TranslationKey } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 const lobbyDeviceTrackerImport = import('@/lobbies/LobbyDeviceTracker')
@@ -32,7 +31,7 @@ const LazyNavigationMenu = lazy(() =>
   })),
 )
 
-const navigationItems: readonly NavigationItem[] = [
+const navigationItems: readonly { href: string; labelKey: TranslationKey; Icon: LucideIcon }[] = [
   {
     href: '/',
     labelKey: 'nav.dashboard',
@@ -73,10 +72,12 @@ function useHiddenOnScrollDown(headerRef: RefObject<HTMLElement | null>, pathnam
     const scrollY = () =>
       Math.min(Math.max(window.scrollY, 0), document.documentElement.scrollHeight - window.innerHeight)
     let lastY = scrollY()
+    // Unter 768 px trägt der Kopf die Hauptaktion der Seite und bleibt deshalb stehen.
+    const wide = window.matchMedia('(min-width: 48rem)')
     const onScroll = () => {
       const y = scrollY()
       if (Math.abs(y - lastY) < 8) return
-      const hide = y > lastY && y > 96 && !headerRef.current?.matches(':has(:focus-visible)')
+      const hide = wide.matches && y > lastY && y > 96 && !headerRef.current?.matches(':has(:focus-visible)')
       setHiddenOnPath(hide ? pathname : null)
       lastY = y
     }
@@ -94,10 +95,66 @@ function useHiddenOnScrollDown(headerRef: RefObject<HTMLElement | null>, pathnam
   return hiddenOnPath === pathname
 }
 
+const activeNavigationHref = (pathname: string) =>
+  pathname.startsWith('/schlag-den-raab')
+    ? '/schlag-den-raab'
+    : pathname.startsWith('/lobbies') || pathname.startsWith('/lobby-admin')
+      ? '/lobbies'
+      : '/'
+
+function NavigationLinks({ className, iconOnly = false }: { className: string; iconOnly?: boolean }) {
+  const { t } = useI18n()
+  const { pathname } = useLocation()
+  const { listRef, indicatorRef } = useSlidingIndicator()
+  const activeHref = activeNavigationHref(pathname)
+
+  return (
+    <nav ref={listRef} aria-label={t('nav.main')} className={className}>
+      <span ref={indicatorRef} className="app-shell-nav-marker" aria-hidden="true" />
+      {navigationItems.map(({ href, labelKey, Icon }) => {
+        const active = href === activeHref
+        return (
+          <Link
+            key={href}
+            to={href}
+            aria-current={active ? 'page' : undefined}
+            aria-label={iconOnly ? t(labelKey) : undefined}
+            data-state={active ? 'active' : 'inactive'}
+            className="app-shell-nav-link"
+          >
+            <Icon aria-hidden="true" />
+            {!iconOnly && <span>{t(labelKey)}</span>}
+          </Link>
+        )
+      })}
+    </nav>
+  )
+}
+
+// CSS cannot transition to an auto width, so the island gets its actions' measured width.
+function useIslandActionsWidth(inner: HTMLElement | null, slot: HTMLElement | null) {
+  useLayoutEffect(() => {
+    const wrapper = inner?.parentElement
+    if (!inner || !slot || !wrapper) return
+    const measure = () => {
+      const filled = slot.offsetWidth > 0
+      wrapper.style.setProperty('--island-actions-width', filled ? `${inner.offsetWidth}px` : '0px')
+      wrapper.toggleAttribute('data-filled', filled)
+    }
+    const resize = new ResizeObserver(measure)
+    resize.observe(inner)
+    resize.observe(slot)
+    measure()
+    return () => resize.disconnect()
+  }, [inner, slot])
+}
+
 export function AppShell() {
   const { t } = useI18n()
   const [titleSlot, setTitleSlot] = useState<HTMLElement | null>(null)
   const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null)
+  const [leadSlot, setLeadSlot] = useState<HTMLElement | null>(null)
+  const [islandInner, setIslandInner] = useState<HTMLElement | null>(null)
   const headerRef = useRef<HTMLElement>(null)
   const [menuRequest, setMenuRequest] = useState({ open: false, focus: false })
   const location = useLocation()
@@ -116,13 +173,25 @@ export function AppShell() {
     return () => setMenuActions((actions) => actions.filter((entry) => entry !== action))
   }, [])
   const shellSlots = useMemo(
-    () => (isCompact ? { title: titleSlot, actions: actionsSlot, registerMenuAction } : null),
-    [isCompact, titleSlot, actionsSlot, registerMenuAction],
+    () =>
+      isCompact
+        ? { title: titleSlot, actions: actionsSlot, lead: leadSlot, registerMenuAction }
+        : null,
+    [isCompact, titleSlot, actionsSlot, leadSlot, registerMenuAction],
   )
-  const shellOffset = isHidden ? '0px' : isCompact ? 'calc(3rem + 1px)' : '5rem'
+  useIslandActionsWidth(islandInner, actionsSlot)
+
+  // On the root element so toasts and other portals outside the shell can sit below the header.
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    root.style.setProperty('--shell-offset', isHidden ? '0px' : 'var(--shell-height)')
+    return () => {
+      root.style.removeProperty('--shell-offset')
+    }
+  }, [isHidden])
 
   return (
-    <div className="min-h-svh" style={{ '--shell-offset': shellOffset } as CSSProperties}>
+    <div className="min-h-svh">
       <Suspense fallback={null}>
         <LazyLobbyDeviceTracker lobbyId={usesDefaultLobby ? 'default' : undefined} />
       </Suspense>
@@ -134,29 +203,26 @@ export function AppShell() {
           isHidden && 'invisible -translate-y-full',
         )}
       >
-        <div className="app-shell-bar mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-1.5 px-1 sm:gap-3 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-center *:[grid-area:1/1]">
+        <div className="app-shell-bar">
+          <div className="app-shell-lead">
             <Link
               to="/"
               inert={isCompact}
-              className="app-shell-brand type-brand ml-1.5 min-w-0 justify-self-start whitespace-nowrap rounded-md text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:ml-0"
+              className="app-shell-brand type-brand min-w-0 justify-self-start whitespace-nowrap rounded-md text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
               Bengts<span className="text-primary">Tool</span>Box
             </Link>
             {/* Pfeil, Icon und Titel führen gemeinsam zurück zum Hub. Der Titel kommt per Portal aus der Seite;
                 in einem Link läge er in React außerhalb von dessen Klickbehandlung und löste einen vollen
                 Seitenaufruf aus. Deshalb spannt der Pfeil-Link seine Fläche über die ganze Gruppe. */}
-            <div
-              inert={!isCompact}
-              className="app-shell-back group relative flex min-w-0 max-w-full items-center gap-1 justify-self-start rounded-md text-foreground hover:bg-secondary has-[[data-shell-title]]:pr-3 sm:-ml-2.5"
-            >
+            <div inert={!isCompact} className="app-shell-back app-shell-pill group">
               <Link
                 to={parentHubPath(location.pathname)}
                 aria-label={t('common.back')}
                 title={t('common.back')}
-                className="grid size-10 shrink-0 place-items-center rounded-md text-muted-foreground outline-none transition-colors after:absolute after:inset-0 group-hover:text-primary"
+                className="grid size-7 shrink-0 place-items-center rounded-full text-muted-foreground outline-none transition-colors after:absolute after:inset-0 after:rounded-full group-hover:text-foreground"
               >
-                <ArrowLeft aria-hidden="true" className="size-5" />
+                <ChevronLeft aria-hidden="true" className="size-5" />
               </Link>
               <div ref={setTitleSlot} className="peer pointer-events-none min-w-0 empty:hidden" />
               {titleApp && (
@@ -170,39 +236,26 @@ export function AppShell() {
             </div>
           </div>
 
-          <nav className="hidden items-center gap-1 lg:flex">
-            {navigationItems.map(({ href, labelKey, Icon }) => (
-              <NavLink
-                key={href}
-                to={href}
-                className={({ isActive }) =>
-                  cn(
-                    'type-action inline-flex h-11 items-center gap-2 rounded-md px-4 text-foreground transition-colors hover:bg-secondary hover:text-primary',
-                    isActive && 'bg-secondary text-primary',
-                  )
-                }
-              >
-                <Icon className="size-4" />
-                {t(labelKey)}
-              </NavLink>
-            ))}
-          </nav>
+          <NavigationLinks className="app-shell-command app-shell-pill" />
 
-          <div className="flex items-center gap-1.5 justify-self-end sm:gap-2">
-            {isCompact && <div ref={setActionsSlot} className="flex items-center gap-2 empty:hidden" />}
-            <div className="contents max-sm:hidden">
-              <LanguageSelector />
-              <ColorSchemeToggle />
-            </div>
-
-            <div className="lg:hidden">
+          <div className="app-shell-tools">
+            {isCompact && <div ref={setLeadSlot} className="app-shell-lead-slot" />}
+            <div className="app-shell-island">
+              {isCompact && (
+                <div className="app-shell-island-actions">
+                  <div ref={setIslandInner} className="app-shell-island-inner">
+                    <div ref={setActionsSlot} className="app-shell-actions-slot" />
+                    <span className="app-shell-island-divider" aria-hidden="true" />
+                  </div>
+                </div>
+              )}
               <Suspense
                 fallback={
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="size-10 text-foreground hover:bg-secondary hover:text-primary"
+                    className="app-shell-menu-button"
                     aria-label={t('nav.menu')}
                     aria-haspopup="menu"
                     aria-expanded={false}
@@ -219,13 +272,12 @@ export function AppShell() {
                     onFocus={() => setMenuRequest((request) => ({ ...request, focus: true }))}
                     onBlur={() => setMenuRequest((request) => ({ ...request, focus: false }))}
                   >
-                    <Menu className="size-4" />
+                    <Menu />
                   </Button>
                 }
               >
                 <LazyNavigationMenu
                   actions={menuActions}
-                  items={navigationItems}
                   openOnMount={menuRequest.open}
                   focusOnMount={menuRequest.focus}
                 />
@@ -235,11 +287,13 @@ export function AppShell() {
         </div>
       </header>
 
-      <main>
+      <main className="app-shell-main">
         <ShellHeaderSlotsContext.Provider value={shellSlots}>
           <Outlet />
         </ShellHeaderSlotsContext.Provider>
       </main>
+
+      <NavigationLinks className="app-shell-bottom-nav" iconOnly />
     </div>
   )
 }

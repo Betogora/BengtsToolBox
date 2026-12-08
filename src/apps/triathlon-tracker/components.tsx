@@ -1,5 +1,5 @@
 import { Clock3 } from 'lucide-react'
-import type { ComponentProps, ReactNode } from 'react'
+import type { ComponentProps, CSSProperties, ReactNode } from 'react'
 import { AppPageStatus } from '@/apps/shared/components/AppPageHeader'
 import { useI18n } from '@/lib/i18n'
 import { numberFormat } from '@/lib/i18n/formatters'
@@ -54,6 +54,52 @@ export function StatBandItem({
   )
 }
 
+// Width of the value in em at weight 750, so the number scales to fill the poster (same estimate as CoRe).
+function posterValueWidth(parts: readonly string[]) {
+  let width = 0
+  for (const part of parts) {
+    if (/\d/.test(part)) {
+      for (const char of part) width += /\d/.test(char) ? 0.58 : 0.3
+    } else {
+      width += 0.16 + part.length * 0.34
+    }
+  }
+  return Math.max(width + 0.18 * (parts.length - 1), 0.6).toFixed(2)
+}
+
+function WeekPoster({
+  children,
+  label,
+  sub,
+  ...props
+}: Omit<ComponentProps<'div'>, 'children'> & {
+  children: string
+  label: ReactNode
+  sub: ReactNode
+}) {
+  const parts = children.split(/\s+/)
+  return (
+    <div
+      className="tri-week-poster"
+      style={{ '--poster-value-width': posterValueWidth(parts) } as CSSProperties}
+      {...props}
+    >
+      <div className="tri-week-label">{label}</div>
+      <div className="tri-week-value">
+        {parts.map((part, index) => {
+          const separator = index > 0 ? ' ' : ''
+          return /\d/.test(part) ? (
+            <b key={index}>{separator + part}</b>
+          ) : (
+            <small key={index}>{separator + part}</small>
+          )
+        })}
+      </div>
+      <div className="tri-week-sub">{sub}</div>
+    </div>
+  )
+}
+
 export function CurrentWeekSummary({ week }: { week: WeekStats }) {
   const { locale, t } = useI18n()
   const disciplines = (['swim', 'bike', 'run'] as const).map((discipline) => ({
@@ -68,38 +114,36 @@ export function CurrentWeekSummary({ week }: { week: WeekStats }) {
       : t('triathlon.summary.trainingCount', { count })
 
   return (
-    <StatBand className="grid-cols-2 sm:grid-cols-4" aria-labelledby="current-week-title">
-      <StatBandItem
-        data-week-summary-item
-        label={<h2 id="current-week-title">{t('triathlon.summary.thisWeek')}</h2>}
-        sub={trainingCountLabel(week.totalTrainingCount)}
-      >
-        {formatDuration(week.totalDurationSeconds)}
-      </StatBandItem>
-
-      {disciplines.map(({ discipline, duration, distance, count }) => (
-        <StatBandItem
-          data-discipline={discipline}
-          data-discipline-summary={discipline}
+    <section className="tri-week" aria-labelledby="current-week-title">
+      <div className="tri-week-grid">
+        <WeekPoster
+          data-tone="lead"
           data-week-summary-item
-          key={discipline}
-          label={
-            <>
-              <span aria-hidden="true" className="tri-sport-dot" />
-              {t(`triathlon.discipline.${discipline}`)}
-            </>
-          }
-          sub={
-            <>
-              {distance > 0 && <span>{formatDistance(distance, locale)} ·</span>}
-              <span>{trainingCountLabel(count)}</span>
-            </>
-          }
+          label={<h2 id="current-week-title">{t('triathlon.summary.thisWeek')}</h2>}
+          sub={trainingCountLabel(week.totalTrainingCount)}
         >
-          {formatDuration(duration)}
-        </StatBandItem>
-      ))}
-    </StatBand>
+          {formatDuration(week.totalDurationSeconds)}
+        </WeekPoster>
+
+        {disciplines.map(({ discipline, duration, distance, count }) => (
+          <WeekPoster
+            data-discipline={discipline}
+            data-discipline-summary={discipline}
+            data-week-summary-item
+            key={discipline}
+            label={t(`triathlon.discipline.${discipline}`)}
+            sub={
+              <>
+                {distance > 0 && <>{formatDistance(distance, locale)} · </>}
+                {trainingCountLabel(count)}
+              </>
+            }
+          >
+            {formatDuration(duration)}
+          </WeekPoster>
+        ))}
+      </div>
+    </section>
   )
 }
 

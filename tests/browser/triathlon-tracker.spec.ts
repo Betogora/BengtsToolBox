@@ -26,7 +26,7 @@ function berlinToday() {
 async function waitForToastsToFade(page: Page) {
   await page.mouse.move(1, 1)
   await expect(page.locator('[data-sonner-toast]')).toHaveCount(0, {
-    timeout: 6000,
+    timeout: 9000,
   })
 }
 

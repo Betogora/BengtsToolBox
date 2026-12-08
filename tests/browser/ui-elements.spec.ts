@@ -192,7 +192,7 @@ test('Katalog-Tabs behalten ihre Breite bei langen Namen @desktop', async ({ pag
   const tabs = demo(page, 'Tabs-Familie')
   await tabs.getByRole('tab', { name: 'Ergebnisse', exact: true }).click()
   await expect(tabs.getByRole('tabpanel', { name: 'Ergebnisse' })).toHaveText('12 · 8 · 5 Punkte')
-  for (const [group, role] of [[tabs.getByRole('tablist', { name: 'Icon-Tabs' }), 'tab'], [demo(page, 'SegmentedControl').getByRole('radiogroup', { name: 'Ansicht' }), 'radio']] as const) {
+  for (const [group, role] of [[tabs.getByRole('tablist', { name: 'Lange Tabs' }), 'tab'], [demo(page, 'SegmentedControl').getByRole('radiogroup', { name: 'Ansicht' }), 'radio']] as const) {
     for (const viewportWidth of [320, 390, 429, 430, 431, 1440]) {
       await page.setViewportSize({ width: viewportWidth, height: 900 })
       const width = (await group.boundingBox())!.width

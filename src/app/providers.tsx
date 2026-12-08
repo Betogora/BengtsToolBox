@@ -10,7 +10,7 @@ export function AppProviders({ children }: PropsWithChildren) {
     <ColorSchemeProvider>
       <LanguageProvider>
         <TooltipProvider>{children}</TooltipProvider>
-        <Toaster position="bottom-right" />
+        <Toaster />
       </LanguageProvider>
     </ColorSchemeProvider>
   )

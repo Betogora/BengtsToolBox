@@ -1,27 +1,38 @@
-import { useContext } from 'react'
+import type { CSSProperties } from 'react'
 import { Toaster as Sonner, type ToasterProps } from 'sonner'
 
-import { ColorSchemeContext } from '@/lib/colorScheme/context'
+import { useI18n } from '@/lib/i18n'
 
-function Toaster({ ...props }: ToasterProps) {
-  const colorScheme = useContext(ColorSchemeContext)?.colorScheme ?? 'light'
+const belowShell = 'calc(var(--shell-offset) + 0.5rem)'
+
+// The tones come from .btb-toast in globals.css and follow the .dark class, so Sonner's own theme stays light.
+function Toaster({ style, toastOptions, ...props }: ToasterProps) {
+  const { t } = useI18n()
 
   return (
     <Sonner
-      theme={colorScheme}
-      className="toaster group"
+      theme="light"
+      position="top-right"
+      offset={{ top: belowShell, right: '1rem' }}
+      mobileOffset={{ top: belowShell, left: '0.5rem', right: '0.5rem' }}
+      visibleToasts={1}
+      closeButton
+      duration={6000}
+      style={{ '--width': '26rem', ...style } as CSSProperties}
       toastOptions={{
+        unstyled: true,
+        closeButtonAriaLabel: t('common.close'),
+        ...toastOptions,
         classNames: {
-          toast:
-            'group toast group-[.toaster]:rounded-[12px] group-[.toaster]:bg-card group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-overlay group-[.toaster]:font-medium',
-          description: 'group-[.toast]:text-muted-foreground',
-          success: '[&_[data-icon]]:text-success',
-          error: '[&_[data-icon]]:text-destructive',
-          warning: '[&_[data-icon]]:text-warning',
-          actionButton:
-            'group-[.toast]:bg-primary group-[.toast]:text-primary-foreground',
-          cancelButton:
-            'group-[.toast]:bg-muted group-[.toast]:text-muted-foreground',
+          toast: 'btb-toast',
+          icon: 'btb-toast-icon',
+          content: 'btb-toast-content',
+          title: 'btb-toast-title',
+          description: 'btb-toast-description',
+          actionButton: 'btb-toast-action',
+          cancelButton: 'btb-toast-action',
+          closeButton: 'btb-toast-close',
+          ...toastOptions?.classNames,
         },
       }}
       {...props}

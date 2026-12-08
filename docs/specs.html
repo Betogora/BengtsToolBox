@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Produkt- und Systemspezifikation der BengtsToolBox">
-  <meta name="specs-source-sha256" content="sha256:20e86dea80b88fbf4e5539d4bcd87e35e2b629a2ef00ac000da4698d80528e43">
+  <meta name="specs-source-sha256" content="sha256:724c8f59d9796f5343c05af05455539ecff734ab54e92c81ddb936b5dbfe4cd3">
   <title>BengtsToolBox – Produkt- und Systemspezifikation</title>
   <style>
     :root {
@@ -515,9 +515,9 @@
           <article class="card">
             <h3>Shell & Routing</h3>
             <ul>
-              <li>Branding, Dashboard, Sonderbereiche, Lobbys, Sprachauswahl und Farbschema-Button (ganz rechts, unter 640&nbsp;px samt Presenter im Menü); Navigation ab 1024&nbsp;px mittig, darunter im Menü; die Lobby-Verwaltung liegt im Kopf der Lobby-Seite.</li>
-              <li>Desktopnavigation direkt, mobile Navigation im Menü.</li>
-              <li>Globales Hell/Dunkel-Schema: Standard hell, Auswahl in <code>bengtstoolbox.colorScheme</code>, Klasse <code>dark</code> auf <code>&lt;html&gt;</code> schon vor dem ersten Rendern; ein Button wechselt, nur sein Symbol animiert. Farben nur über Tokens, Druck bleibt hell.</li>
+              <li>Branding, Hauptnavigation (App Hub, Sonderbereiche, Lobbys) und ein Menü mit Sprache und Farbschema (unter 640&nbsp;px samt Presenter); die Lobby-Verwaltung liegt im Kopf der Lobby-Seite.</li>
+              <li>Ab 768&nbsp;px Hauptnavigation als Pill mit gleitender Markierung mittig im Kopf, darunter als Icon-Leiste am unteren Rand; mobil rechts im Kopf die Insel aus Seitenaktionen und Menü. Apps markieren den Eintrag ihres Hubs.</li>
+              <li>Globales Hell/Dunkel-Schema: Standard hell, Auswahl in <code>bengtstoolbox.colorScheme</code>, Klasse <code>dark</code> auf <code>&lt;html&gt;</code> schon vor dem ersten Rendern; der Wechsel liegt im Menü. Farben nur über Tokens, Druck bleibt hell.</li>
               <li>Lazy Loading; Prefetch bei Fokus, Hover oder Touch.</li>
               <li>Hosting-Rewrite auf <code>/index.html</code> für Direktlinks.</li>
             </ul>
@@ -550,13 +550,15 @@
               <li>Labels, ARIA-Namen, sichtbare Fokuszustände.</li>
               <li>Bestätigung destruktiver Aktionen; Farbe nie allein.</li>
               <li>Freie App-Farben verwenden einen gemeinsamen Farbkreis. Pointer-Bewegungen zeigen eine lokale Vorschau; Loslassen oder ein Pfeiltastenschritt speichert den kanonischen <code>#RRGGBB</code>-Wert direkt, ohne zusätzlichen Bestätigungsbutton.</li>
-              <li>Icon-Tabs und segmentierte Auswahlen zeigen unter 430 px nur das aktive Label, ab 430 px alle Labels. Die Gesamtbreite bleibt beim Wechsel stabil; die kompakte Variante reserviert den längsten Namen. Zugängliche Namen und ein nach Größenänderungen ausgerichteter Auswahlindikator bleiben erhalten. Gemeinsame Datums-/Uhrzeitpicker bleiben per Tastatur eingebbar.</li>
+              <li>Seiten-Reiter sind Unterstrich-Reiter ohne Icons mit allen Labels; der aktive Reiter ist fett und unterstrichen, bei Platzmangel scrollt die Zeile mit Maskenverlauf und hält ihn sichtbar. Icon-Varianten segmentierter Auswahlen zeigen unter 430 px nur das aktive Label, ab 430 px alle Labels. Die Gesamtbreite bleibt beim Wechsel stabil; die kompakte Variante reserviert den längsten Namen. Zugängliche Namen und ein nach Größenänderungen ausgerichteter Auswahlindikator bleiben erhalten. Gemeinsame Datums-/Uhrzeitpicker bleiben per Tastatur eingebbar.</li>
               <li>Auswahlfelder unterscheiden sich durch eine dezente Fläche und ein Listenfilter-Icon von Texteingaben. Team Gelb verwendet eine eigene gelbe Teamfarbe.</li>
               <li>Aufklappbereiche teilen eine rechts angeordnete Chevron-Anzeige, die den geöffneten Zustand durch Drehung kennzeichnet.</li>
               <li>Tastaturfokus verwendet eine klare Kontur. Dialog-Schließen besitzt 44 px Bedienfläche mobil und 36 px ab 640 px.</li>
               <li>Lade-, Leer-, Fehler- und lokaler Modus müssen verständlich darstellbar sein. Globale Typografie verwendet Manrope Variable und semantische <code>type-*</code>-Rollen; Feldlabels und kleine Hinweise teilen 12/16 px, Abschnitts- und Dialogtitel 20/24 px.</li>
               <li>Kompakte Oberflächen; erklärende Untertitel nur auf ausdrücklichen Wunsch oder für notwendige Status- und Fehlermeldungen.</li>
-              <li>Gemeinsame Bausteine: <code>AppPageHeader</code> (Zurück-Pfeil, Titel und Aktionen in der schmalen TopBar, mit optionalem Kurztitel, wo der Name nicht passt; <code>h1</code> für Screenreader und Status als Text in der Seite; die TopBar blendet beim Herunterscrollen aus und bei Hochscrollen oder Shift+Tab wieder ein), <code>Notice</code> für Hinweise und Sync-Fehler, <code>RankRow</code> für Ranglisten, <code>EmptyState</code> ohne Kasten, <code>BottomActionBar</code> für die mobile Primäraktion.</li>
+              <li>Gemeinsame Bausteine: <code>AppPageHeader</code> (Zurück-Pill mit Icon und Titel, mit optionalem Kurztitel, wo der Name nicht passt; Aktionen rechts, mobil in der Insel; <code>h1</code> für Screenreader und Status als Text in der Seite; der Kopf blendet ab 768&nbsp;px beim Herunterscrollen aus und bei Hochscrollen oder Shift+Tab wieder ein, darunter bleibt er stehen), <code>ShellLeadAction</code> für die mobile Primäraktion als gefüllter runder Knopf vor der Insel, <code>Notice</code> für Hinweise und Sync-Fehler, <code>RankRow</code> für Ranglisten, <code>EmptyState</code> ohne Kasten.</li>
+              <li>Toasts einzeln oben rechts unter dem Kopf (mobil volle Breite), vollflächig getönt (Erfolg dunkelgrün, Fehler dunkelrot, sonst Primärfarbe) mit getönten Aktionen, Schließen-Kreuz und Wischen.</li>
+              <li>Markenpalette nach CoRe: Navy <code>#003049</code> als Primärfarbe, Hellblau, Creme und Grau als Flächen, Orange als Akzent, nie als Kachelfläche, Text in der dunkleren Stufe; App-Hubs zeigen randlose Poster mit Icon, Illustration und Titel.</li>
               <li>Ein Rahmen pro Ebene: in Karten nur Haarlinien, Abstand oder eine randlose Mulde. Löschen ist ruhig, Rot erst in der Bestätigung; kompakte Farbwähler sind runde Farbpunkte.</li>
             </ul>
           </article>

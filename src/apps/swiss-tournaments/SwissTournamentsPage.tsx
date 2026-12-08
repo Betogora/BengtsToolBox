@@ -1,4 +1,4 @@
-import { Beer, ChessKing, LayoutDashboard, Swords, Trophy, UsersRound } from 'lucide-react';
+import { Beer, ChessKing, Trophy } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { useSwissTournaments } from '@/apps/swiss-tournaments/hooks/useSwissTournaments';
@@ -212,11 +212,11 @@ export function SwissTournamentsPage() {
       )}
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="gap-4">
-        <TabsList variant="icon-tabs" className="swiss-print-hidden max-w-full w-full sm:w-fit" aria-label={t('app.swissTournaments.title')}>
-          <TabsTrigger value="overview" icon={LayoutDashboard} label={t('swiss.overview')} />
-          <TabsTrigger value="players" icon={UsersRound} label={t('swiss.players')} />
-          <TabsTrigger value="pairings" icon={Swords} label={t('swiss.pairings')} />
-          <TabsTrigger value="standings" icon={Trophy} label={t('swiss.ranking')} />
+        <TabsList className="swiss-print-hidden" aria-label={t('app.swissTournaments.title')}>
+          <TabsTrigger value="overview">{t('swiss.overview')}</TabsTrigger>
+          <TabsTrigger value="players">{t('swiss.players')}</TabsTrigger>
+          <TabsTrigger value="pairings">{t('swiss.pairings')}</TabsTrigger>
+          <TabsTrigger value="standings">{t('swiss.ranking')}</TabsTrigger>
         </TabsList>
 
         <TournamentOverviewWorkflow

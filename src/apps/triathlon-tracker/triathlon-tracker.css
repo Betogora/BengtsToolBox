@@ -39,15 +39,6 @@
   color: var(--sport-color, var(--muted-foreground));
 }
 
-.tri-sport-dot {
-  display: inline-block;
-  flex-shrink: 0;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 999px;
-  background: var(--sport-color, var(--foreground));
-}
-
 .tri-record-card {
   display: flex;
   flex-direction: column;
@@ -67,31 +58,181 @@
 }
 
 .tri-plan-entry {
-  background: var(--sport-fill);
-  color: #fff;
-  transition: filter 150ms ease;
+  background: color-mix(in srgb, var(--sport-color) 20%, var(--card));
+  color: var(--brand-ink);
+  transition: background-color 150ms ease;
 }
 
 .tri-plan-entry:hover {
-  filter: brightness(1.08);
+  background: color-mix(in srgb, var(--sport-color) 28%, var(--card));
 }
 
-.tri-plan-entry .tri-plan-meta {
-  color: #fff;
+.tri-plan-entry > button > svg:first-child {
+  color: var(--sport-fill);
 }
 
-.tri-plan-entry .tri-plan-action {
-  color: #fff;
+.tri-plan-entry :is(.tri-plan-meta, .tri-plan-action) {
+  color: inherit;
 }
 
 .tri-plan-entry .tri-plan-action:hover {
-  background: rgb(255 255 255 / 0.18);
-  color: #fff;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  color: inherit;
 }
 
 .tri-plan-entry .tri-plan-action:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid currentColor;
   outline-offset: -2px;
+}
+
+.dark .tri-plan-entry {
+  background: var(--sport-fill);
+  color: #fff;
+}
+
+.dark .tri-plan-entry:hover {
+  background: color-mix(in srgb, var(--sport-fill) 88%, #fff);
+}
+
+.dark .tri-plan-entry > button > svg:first-child {
+  color: inherit;
+}
+
+/* The calendar stays mounted while hidden, so its portal into the shell island follows the panel state. */
+body:has(.tri-calendar-panel[data-state='inactive']) .tri-calendar-shell-actions {
+  display: none;
+}
+
+.tri-week {
+  container: tri-week / inline-size;
+}
+
+.tri-week-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.tri-week-poster {
+  --poster-max: 2rem;
+  --poster-bg: color-mix(in srgb, var(--sport-color) 20%, var(--card));
+  --poster-fg: var(--foreground);
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 8rem;
+  flex-direction: column;
+  padding: 0.875rem 1rem;
+  border-radius: 14px;
+  color: var(--poster-fg);
+  background: var(--poster-bg);
+}
+
+.tri-week-poster[data-tone='lead'] {
+  --poster-max: 5rem;
+  --poster-bg: var(--brand-fog);
+  --poster-fg: var(--brand-ink);
+}
+
+.dark .tri-week-poster:not([data-tone='lead']) {
+  --poster-bg: color-mix(in srgb, var(--sport-color) 80%, #000);
+  --poster-fg: #fff;
+}
+
+.tri-week-label {
+  margin-bottom: auto;
+  padding-bottom: 1.25rem;
+  font-size: 0.6875rem;
+  font-weight: var(--btb-weight-display);
+  line-height: 1rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.tri-week-value {
+  display: flex;
+  align-items: baseline;
+  gap: 0.18em;
+  white-space: nowrap;
+  font-size: min(var(--poster-max), calc(94cqi / var(--poster-value-width, 3)));
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tri-week-value small {
+  margin-right: 0.1em;
+  font-size: 0.55em;
+  font-weight: var(--btb-weight-display);
+  letter-spacing: 0;
+}
+
+.tri-week-value small:last-child {
+  margin-right: 0;
+}
+
+.tri-week-sub {
+  margin-top: 0.375rem;
+  color: color-mix(in srgb, var(--poster-fg) 78%, transparent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tri-week-poster[data-tone='lead'] .tri-week-value {
+  margin-left: -0.03em;
+  line-height: 0.78;
+  letter-spacing: -0.06em;
+}
+
+.tri-week-poster[data-tone='lead'] .tri-week-sub {
+  position: absolute;
+  top: 0.875rem;
+  right: 1rem;
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+@container tri-week (max-width: 47.99rem) {
+  .tri-week-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tri-week-poster {
+    --poster-max: 1.625rem;
+    min-height: 5.75rem;
+    padding: 0.75rem;
+  }
+
+  .tri-week-poster[data-tone='lead'] {
+    --poster-max: 4.5rem;
+    grid-column: 1 / -1;
+    min-height: 7rem;
+  }
+
+  .tri-week-poster[data-tone='lead'] .tri-week-sub {
+    top: 0.75rem;
+    right: 0.75rem;
+  }
+
+  .tri-week-label {
+    padding-bottom: 0.75rem;
+    font-size: 0.625rem;
+    letter-spacing: 0.08em;
+  }
+
+  .tri-week-sub {
+    font-size: 0.6875rem;
+  }
+}
+
+@container (max-width: 5rem) {
+  .tri-week-label {
+    letter-spacing: 0.04em;
+  }
 }
 
 .tri-plot-value {
@@ -109,9 +250,6 @@
 @media (max-width: 639px) {
   .tri-record-time {
     font-size: 1.375rem;
-  }
-  .triathlon-tracker [data-slot='tabs-trigger'] {
-    font-size: 0.75rem;
   }
 }
 

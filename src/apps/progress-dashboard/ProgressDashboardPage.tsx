@@ -26,7 +26,7 @@ import type {
   ProgressPlayer,
 } from '@/apps/progress-dashboard/types'
 import { AppPageHeader } from '@/apps/shared/components/AppPageHeader'
-import { BottomActionBar } from '@/apps/shared/components/BottomActionBar'
+import { ShellLeadAction } from '@/apps/shared/components/ShellLeadAction'
 import { AppPage } from '@/apps/shared/components/AppPage'
 import { AppResetButton } from '@/apps/shared/components/AppResetButton'
 import { EmptyState } from '@/apps/shared/components/EmptyState'
@@ -234,18 +234,10 @@ export function ProgressDashboardPage() {
     }
   }
 
-  const entryButton = (className?: string) => (
-    <Button
-      className={cn('h-11 w-full', className)}
-      onClick={() => setEntry((current) => ({ key: current.key + 1, open: true }))}
-    >
-      <Plus />
-      {t('progress.entry.open')}
-    </Button>
-  )
+  const openEntry = () => setEntry((current) => ({ key: current.key + 1, open: true }))
 
   return (
-    <AppPage width="wide" className="pb-28 lg:pb-10">
+    <AppPage width="wide">
       <AppPageHeader
         Icon={ChartNoAxesCombined}
         shortTitle={t('app.progressDashboard.shortTitle')}
@@ -372,7 +364,10 @@ export function ProgressDashboardPage() {
               </ol>
             )}
           </Card>
-          {entryButton('hidden lg:inline-flex')}
+          <Button className="h-11 w-full max-md:hidden" onClick={openEntry}>
+            <Plus />
+            {t('progress.entry.open')}
+          </Button>
           {(isLoading || isPending) && (
             <p className="type-ui text-muted-foreground">{t('common.syncing')}</p>
           )}
@@ -494,7 +489,7 @@ export function ProgressDashboardPage() {
         </CardContent>
       </Card>
 
-      <BottomActionBar className="lg:hidden">{entryButton()}</BottomActionBar>
+      <ShellLeadAction Icon={Plus} label={t('progress.entry.open')} onClick={openEntry} />
 
       <ProgressEntryDialog
         key={entry.key}

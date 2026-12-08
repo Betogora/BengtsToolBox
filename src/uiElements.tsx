@@ -114,7 +114,6 @@ import { PersonOption } from '@/apps/shared/components/PersonOption'
 import { ConfirmButton } from '@/apps/shared/components/ConfirmButton'
 import { AppResetButton } from '@/apps/shared/components/AppResetButton'
 import { AppPageHeader, AppPageStatus } from '@/apps/shared/components/AppPageHeader'
-import { BottomActionBar } from '@/apps/shared/components/BottomActionBar'
 import { RankList, RankRow } from '@/apps/shared/components/RankRow'
 import { StatBand, StatBandItem } from '@/apps/triathlon-tracker/components'
 import type { TeamId } from '@/apps/shared/teams'
@@ -169,8 +168,8 @@ function SelectionDemo({ tabs = false }: { tabs?: boolean }) {
           <TabsContent value="second">12 · 8 · 5 Punkte</TabsContent>
         </Tabs>
         <Tabs value={value} onValueChange={setValue}>
-          <TabsList variant="icon-tabs" aria-label="Icon-Tabs">
-            {options.map(({ value, label, icon }) => <TabsTrigger key={value} value={value} label={label} icon={icon} />)}
+          <TabsList aria-label="Lange Tabs">
+            {options.map(({ value, label }) => <TabsTrigger key={value} value={value}>{label}</TabsTrigger>)}
           </TabsList>
           {options.map(({ value, label }) => <TabsContent key={value} value={value}>{label}</TabsContent>)}
         </Tabs>
@@ -247,7 +246,7 @@ function ToastDemo() {
   return <div className="flex flex-wrap gap-3">
     <Button onClick={() => toast.success('Änderung gespeichert', { toasterId: 'catalog' })}>Erfolg anzeigen</Button>
     <Button variant="outline" onClick={() => toast.error('Speichern fehlgeschlagen', { toasterId: 'catalog' })}>Fehler anzeigen</Button>
-    <Toaster id="catalog" closeButton />
+    <Toaster id="catalog" />
   </div>
 }
 
@@ -457,9 +456,7 @@ const demos: Record<string, ReactNode> = {
     <RankRow rank={2} color="#14b8a6" name="Bengt" share={0.58} value={7} />
     <RankRow rank={4} color="#ffb020" name="Lennart" share={0} value={0} />
   </RankList>,
-  BottomActionBar: <div className="relative w-full max-w-sm overflow-hidden rounded-lg border bg-background pt-16">
-    <BottomActionBar className="static"><Button className="h-11 w-full"><Plus />Training eintragen</Button></BottomActionBar>
-  </div>,
+  ShellLeadAction: <Button size="icon" className="app-shell-lead-action" aria-label="Training eintragen"><Plus /></Button>,
   Kennzahlenband: <StatBand className="w-full grid-cols-2 sm:grid-cols-4">
     <StatBandItem label="Diese Woche" sub="7 Trainings">5:40 h</StatBandItem>
     <StatBandItem label={<><span aria-hidden="true" className="size-2 rounded-full bg-[#2f7fb8]" />Schwimmen</>} sub="2 Trainings">3,2 km</StatBandItem>

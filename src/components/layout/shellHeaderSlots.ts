@@ -12,6 +12,7 @@ export type ShellMenuAction = {
 export type ShellHeaderSlots = {
   title: HTMLElement | null
   actions: HTMLElement | null
+  lead: HTMLElement | null
   registerMenuAction: (action: ShellMenuAction) => () => void
 }
 

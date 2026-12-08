@@ -1,12 +1,6 @@
 import './triathlon-tracker.css'
 
-import {
-  Activity,
-  BarChart3,
-  CalendarDays,
-  NotebookPen,
-  Trophy,
-} from 'lucide-react'
+import { Activity, Plus } from 'lucide-react'
 import { lazy, memo, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 
@@ -36,12 +30,12 @@ import type { ActualTraining, PlannedTraining } from './types'
 import { AppPage } from '@/apps/shared/components/AppPage'
 import { EditUnlockDialog } from '@/apps/shared/components/EditUnlockDialog'
 import { isEditLocked } from '@/apps/shared/useEditUnlock'
+import { ShellLeadAction } from '@/apps/shared/components/ShellLeadAction'
 import { AppPageHeader } from '@/apps/shared/components/AppPageHeader'
 import { Notice } from '@/components/ui/notice'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { syncErrorMessageKey } from '@/lib/firebase/syncError'
 import { useI18n } from '@/lib/i18n'
-import { cn } from '@/lib/utils'
 
 const loadTrainingStatistics = () => import('./TrainingStatistics')
 const TrainingStatistics = lazy(loadTrainingStatistics)
@@ -169,10 +163,7 @@ export function TriathlonTrackerPage() {
 
   return (
     <AppPage
-      className={cn(
-        'triathlon-tracker gap-4 pb-5 sm:gap-5 sm:pb-8',
-        activeTab === 'calendar' && 'max-sm:pb-28',
-      )}
+      className="triathlon-tracker gap-4 pb-5 sm:gap-5 sm:pb-8"
       width="wide"
     >
       <AppPageHeader
@@ -187,6 +178,7 @@ export function TriathlonTrackerPage() {
         <LoadingState />
       ) : (
         <>
+          <ShellLeadAction Icon={Plus} label={t('triathlon.actual.add')} onClick={() => openActual()} />
           {tracker.actualTrainings.length > 0 && (
             <CurrentWeekSummary week={week} />
           )}
@@ -195,36 +187,16 @@ export function TriathlonTrackerPage() {
             onValueChange={setActiveTab}
             className="relative min-w-0 gap-5"
           >
-            <TabsList
-              aria-label={t('app.triathlonTracker.title')}
-              variant="icon-tabs"
-              className="max-w-full w-full sm:w-fit"
-            >
-              <TabsTrigger
-                value="calendar"
-                icon={CalendarDays}
-                label={t('triathlon.tabs.calendar')}
-              />
-              <TabsTrigger
-                value="records"
-                icon={Trophy}
-                label={t('triathlon.tabs.records')}
-              />
-              <TabsTrigger
-                value="statistics"
-                icon={BarChart3}
-                label={t('triathlon.tabs.statistics')}
-              />
-              <TabsTrigger
-                value="journal"
-                icon={NotebookPen}
-                label={t('triathlon.tabs.journal')}
-              />
+            <TabsList aria-label={t('app.triathlonTracker.title')}>
+              <TabsTrigger value="calendar">{t('triathlon.tabs.calendar')}</TabsTrigger>
+              <TabsTrigger value="records">{t('triathlon.tabs.records')}</TabsTrigger>
+              <TabsTrigger value="statistics">{t('triathlon.tabs.statistics')}</TabsTrigger>
+              <TabsTrigger value="journal">{t('triathlon.tabs.journal')}</TabsTrigger>
             </TabsList>
             <TabsContent
               value="calendar"
               forceMount
-              className="grid gap-4 data-[state=inactive]:hidden"
+              className="tri-calendar-panel grid gap-4 data-[state=inactive]:hidden"
             >
               <RenderWhenActive active={activeTab === 'calendar'}>
                 <PlanCalendar

@@ -7,18 +7,25 @@ test('Dashboard startet mit responsiver Navigation', { tag: '@layout' }, async (
   await expect(page.getByRole('link', { name: 'Scoreboard öffnen' })).toBeVisible()
 
   const viewportWidth = page.viewportSize()?.width ?? 0
-  const mobileNavigation = page.getByRole('button', { name: 'Navigation' })
+  const menu = page.getByRole('button', { name: 'Menü' })
+  await expect(menu).toBeVisible()
+  await menu.click()
+  await expect(page.getByRole('menuitem', { name: 'Dark mode' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeFocused()
 
-  if (viewportWidth < 1024) {
-    await expect(mobileNavigation).toBeVisible()
-    await mobileNavigation.click()
-    await expect(page.getByRole('menuitem', { name: 'App Hub' })).toBeVisible()
-    await page.keyboard.press('Escape')
-    await expect(mobileNavigation).toBeFocused()
-  } else {
-    await expect(mobileNavigation).toBeHidden()
-    await expect(page.getByRole('link', { name: 'App Hub', exact: true })).toBeVisible()
-  }
+  const navigation = page.getByRole('navigation', { name: 'Hauptnavigation' }).filter({ visible: true })
+  await expect(navigation).toHaveCount(1)
+  await expect(navigation.getByRole('link', { name: 'App Hub', exact: true })).toHaveAttribute('aria-current', 'page')
+  await expect(navigation.getByText('App Hub', { exact: true })).toHaveCount(viewportWidth < 768 ? 0 : 1)
+
+  await page.getByRole('link', { name: 'Scoreboard öffnen' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Scoreboard' })).toBeAttached()
+  // Apps gehören zum App-Hub: Home bleibt markiert und führt zurück.
+  const home = navigation.getByRole('link', { name: 'App Hub', exact: true })
+  await expect(home).toHaveAttribute('aria-current', 'page')
+  await home.click()
+  await expect(page.getByRole('heading', { level: 1, name: 'App-Hub' })).toBeVisible()
 
   await app.expectHealthy()
 })
@@ -35,11 +42,11 @@ test('Navigationsmenü öffnet auch nach einem Klick vor dem Nachladen @desktop'
   })
   await app.open('/')
 
-  const navigation = page.getByRole('button', { name: 'Navigation' })
+  const navigation = page.getByRole('button', { name: 'Menü' })
   await navigation.hover()
   await page.mouse.down()
   releaseMenu()
-  await expect(page.getByRole('menuitem', { name: 'App Hub' })).toBeVisible()
+  await expect(page.getByRole('menuitem', { name: 'Dark mode' })).toBeVisible()
   await page.mouse.up()
   await page.keyboard.press('Escape')
   await expect(navigation).toBeFocused()
@@ -61,20 +68,25 @@ test('verschachtelte Scoreboard-Route unterstützt Aktion und Dialog per Tastatu
   const viewport = page.viewportSize()!
   await page.setViewportSize({ width: viewport.width, height: 420 })
   await page.evaluate(() => window.scrollTo(0, 300))
-  await expect(page.getByRole('banner')).toBeHidden()
-  await page.evaluate(() => window.scrollBy(0, -60))
-  await expect(page.getByRole('banner')).toBeVisible()
-  await page.evaluate(() => window.scrollTo(0, 300))
-  await expect(page.getByRole('banner')).toBeHidden()
-  await page.evaluate(() => {
-    const target = [...document.querySelectorAll<HTMLElement>('main button')].find((element) => {
-      const rect = element.getBoundingClientRect()
-      return rect.top > window.innerHeight / 2 && rect.bottom < window.innerHeight
+  // Unter 768 px trägt der Kopf die Hauptaktion und bleibt beim Scrollen stehen.
+  if (viewport.width < 768) {
+    await expect(page.getByRole('banner')).toBeVisible()
+  } else {
+    await expect(page.getByRole('banner')).toBeHidden()
+    await page.evaluate(() => window.scrollBy(0, -60))
+    await expect(page.getByRole('banner')).toBeVisible()
+    await page.evaluate(() => window.scrollTo(0, 300))
+    await expect(page.getByRole('banner')).toBeHidden()
+    await page.evaluate(() => {
+      const target = [...document.querySelectorAll<HTMLElement>('main button')].find((element) => {
+        const rect = element.getBoundingClientRect()
+        return rect.top > window.innerHeight / 2 && rect.bottom < window.innerHeight
+      })
+      target?.focus({ preventScroll: true })
     })
-    target?.focus({ preventScroll: true })
-  })
-  await page.keyboard.press('Shift+Tab')
-  await expect(page.getByRole('banner')).toBeVisible()
+    await page.keyboard.press('Shift+Tab')
+    await expect(page.getByRole('banner')).toBeVisible()
+  }
   await page.setViewportSize(viewport)
   await page.evaluate(() => window.scrollTo(0, 0))
 
@@ -152,7 +164,7 @@ test('Presenter bleibt read-only und stellt den Fokus wieder her', async ({ app,
 
   const inMenu = page.viewportSize()!.width < 640
   const presenterTrigger = inMenu
-    ? page.getByRole('button', { name: 'Navigation' })
+    ? page.getByRole('button', { name: 'Menü' })
     : page.getByRole('button', { name: 'Presenter', exact: true })
   await presenterTrigger.focus()
   await page.keyboard.press('Enter')
