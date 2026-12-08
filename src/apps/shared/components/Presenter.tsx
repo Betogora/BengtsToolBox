@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/dialog'
 import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
+import { useWakeLock } from '@/apps/shared/useWakeLock'
 
 export type PresenterViewDefinition = {
   id: string
@@ -223,6 +224,7 @@ function PresenterStage({
 }) {
   const { t } = useI18n()
   const exitButtonRef = useRef<HTMLButtonElement>(null)
+  useWakeLock()
 
   useEffect(() => {
     const originalOverflow = document.body.style.overflow
@@ -238,6 +240,7 @@ function PresenterStage({
       aria-label={t('presenter.aria', { app: appTitle })}
       aria-labelledby={undefined}
       aria-describedby={undefined}
+      data-no-pull-refresh
       className="fixed inset-0 z-[100] overflow-auto bg-background text-foreground"
       onOpenAutoFocus={(event) => {
         event.preventDefault()

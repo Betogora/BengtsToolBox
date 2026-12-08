@@ -68,25 +68,20 @@ test('verschachtelte Scoreboard-Route unterstützt Aktion und Dialog per Tastatu
   const viewport = page.viewportSize()!
   await page.setViewportSize({ width: viewport.width, height: 420 })
   await page.evaluate(() => window.scrollTo(0, 300))
-  // Unter 768 px trägt der Kopf die Hauptaktion und bleibt beim Scrollen stehen.
-  if (viewport.width < 768) {
-    await expect(page.getByRole('banner')).toBeVisible()
-  } else {
-    await expect(page.getByRole('banner')).toBeHidden()
-    await page.evaluate(() => window.scrollBy(0, -60))
-    await expect(page.getByRole('banner')).toBeVisible()
-    await page.evaluate(() => window.scrollTo(0, 300))
-    await expect(page.getByRole('banner')).toBeHidden()
-    await page.evaluate(() => {
-      const target = [...document.querySelectorAll<HTMLElement>('main button')].find((element) => {
-        const rect = element.getBoundingClientRect()
-        return rect.top > window.innerHeight / 2 && rect.bottom < window.innerHeight
-      })
-      target?.focus({ preventScroll: true })
+  await expect(page.getByRole('banner')).toBeHidden()
+  await page.evaluate(() => window.scrollBy(0, -60))
+  await expect(page.getByRole('banner')).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, 300))
+  await expect(page.getByRole('banner')).toBeHidden()
+  await page.evaluate(() => {
+    const target = [...document.querySelectorAll<HTMLElement>('main button')].find((element) => {
+      const rect = element.getBoundingClientRect()
+      return rect.top > window.innerHeight / 2 && rect.bottom < window.innerHeight
     })
-    await page.keyboard.press('Shift+Tab')
-    await expect(page.getByRole('banner')).toBeVisible()
-  }
+    target?.focus({ preventScroll: true })
+  })
+  await page.keyboard.press('Shift+Tab')
+  await expect(page.getByRole('banner')).toBeVisible()
   await page.setViewportSize(viewport)
   await page.evaluate(() => window.scrollTo(0, 0))
 

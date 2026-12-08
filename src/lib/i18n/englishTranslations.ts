@@ -432,6 +432,9 @@ export const en: Record<TranslationKey, string> = {
   'scoreboard.error.targetHasBookings':
     'Players or teams with bookings cannot be removed from the active scoring.',
   'scoreboard.incrementAria': 'Add one point to {name}',
+  'scoreboard.menu.addPoint': 'Add one point',
+  'scoreboard.menu.remove': 'Remove',
+  'scoreboard.menu.subtractPoint': 'Subtract one point',
   'scoreboard.modeAria': 'Scoring type',
   'scoreboard.modeIndividual': 'Individual',
   'scoreboard.modeTeams': 'Teams',
@@ -468,6 +471,11 @@ export const en: Record<TranslationKey, string> = {
   'common.action': 'Action',
   'common.actions': 'Actions',
   'common.close': 'Close',
+  'common.undo': 'Undo',
+  'common.validation.invalid': 'Please check this value.',
+  'common.validation.max': 'At most {max}.',
+  'common.validation.min': 'At least {min}.',
+  'common.validation.required': 'Please fill in this field.',
   'common.colorPicker.presetAria': 'Colour {color}',
   'common.colorPicker.presetsAria': 'Suggested colours',
   'common.colorPicker.wheelAria':

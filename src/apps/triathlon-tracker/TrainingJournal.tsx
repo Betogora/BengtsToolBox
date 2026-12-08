@@ -8,6 +8,7 @@ import {
   NotebookPen,
   Pencil,
   Plus,
+  Trash2,
   Trophy,
 } from 'lucide-react'
 import { useRef, useState } from 'react'
@@ -36,6 +37,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { EmptyState } from '@/apps/shared/components/EmptyState'
+import { ContextMenuArea } from '@/components/ui/ContextMenuArea'
 import { DeleteButton } from '@/components/ui/DeleteButton'
 import { DisclosureIndicator } from '@/components/ui/disclosure'
 import { useI18n } from '@/lib/i18n'
@@ -72,6 +74,14 @@ export function TrainingJournal({
   const [benchmarksOnly, setBenchmarksOnly] = useState(false)
   const [page, setPage] = useState(0)
   const [error, setError] = useState<string | null>(null)
+  const remove = async (id: string) => {
+    setError(null)
+    try {
+      await onDelete(id)
+    } catch (error) {
+      if (!isEditLocked(error)) setError(t('triathlon.form.saveFailed'))
+    }
+  }
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set())
   const filtered = actualTrainings
     .filter(
@@ -316,7 +326,13 @@ export function TrainingJournal({
                   data-discipline={training.discipline}
                   data-journal-training={training.id}
                 >
-                  <div className="flex items-center pr-1.5 sm:pr-2">
+                  <ContextMenuArea
+                    className="flex items-center pr-1.5 sm:pr-2"
+                    actions={[
+                      { label: t('common.edit'), Icon: Pencil, onSelect: () => onEdit(training) },
+                      { label: t('common.delete'), Icon: Trash2, destructive: true, onSelect: () => void remove(training.id) },
+                    ]}
+                  >
                     <Summary
                       {...(expandable
                         ? {
@@ -409,17 +425,10 @@ export function TrainingJournal({
                             aria-label={`${t('common.delete')}: ${label}`}
                           />
                         }
-                        onConfirm={async () => {
-                          setError(null)
-                          try {
-                            await onDelete(training.id)
-                          } catch (error) {
-                            if (!isEditLocked(error)) setError(t('triathlon.form.saveFailed'))
-                          }
-                        }}
+                        onConfirm={() => remove(training.id)}
                       />
                     </div>
-                  </div>
+                  </ContextMenuArea>
                   {isExpanded && (
                     <JournalTrainingDetails training={training} />
                   )}

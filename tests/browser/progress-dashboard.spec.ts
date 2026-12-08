@@ -94,6 +94,8 @@ test('Fortschritts-Dashboard zeigt Diagramm, Rangliste und zentrale Eintragung r
   const storedColor = page.getByRole('button', { name: 'Person 1 Farbe wählen' }).locator('span')
   await expect(storedColor).toHaveCSS('background-color', 'rgb(250, 204, 21)')
 
+  // Unter 768 px liegt „Eintragen“ im Kopf, der nach dem Herunterscrollen erst beim Hochscrollen zurückkommt.
+  await page.evaluate(() => window.scrollTo(0, 0))
   await page.getByRole('button', { name: 'Eintragen', exact: true }).filter({ visible: true }).click()
   const entryDialog = page.getByRole('dialog', { name: 'Eintragen' })
   await expect(entryDialog.getByRole('button', { name: 'Spieler wählen' })).toBeDisabled()

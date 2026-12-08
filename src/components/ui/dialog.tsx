@@ -1,15 +1,30 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { XIcon } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import type * as React from 'react'
 
+import { dialogHistory } from '@/components/ui/dialogHistory'
 import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 function Dialog({
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Root>) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen)
+  const open = openProp ?? uncontrolledOpen
+  const setOpen = (next: boolean) => {
+    if (openProp === undefined) setUncontrolledOpen(next)
+    onOpenChange?.(next)
+  }
+  const closeFromHistory = useEffectEvent(() => setOpen(false))
+  useEffect(() => {
+    if (open) return dialogHistory?.open(closeFromHistory)
+  }, [open])
+
+  return <DialogPrimitive.Root data-slot="dialog" open={open} onOpenChange={setOpen} {...props} />
 }
 
 function DialogTrigger({

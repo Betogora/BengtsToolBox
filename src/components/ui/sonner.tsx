@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { Toaster as Sonner, type ToasterProps } from 'sonner'
 
+import { useUndoShortcut } from '@/components/ui/undoToast'
 import { useI18n } from '@/lib/i18n'
 
 const belowShell = 'calc(var(--shell-offset) + 0.5rem)'
@@ -8,6 +9,7 @@ const belowShell = 'calc(var(--shell-offset) + 0.5rem)'
 // The tones come from .btb-toast in globals.css and follow the .dark class, so Sonner's own theme stays light.
 function Toaster({ style, toastOptions, ...props }: ToasterProps) {
   const { t } = useI18n()
+  useUndoShortcut()
 
   return (
     <Sonner

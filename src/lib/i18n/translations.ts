@@ -433,6 +433,9 @@ export const de = {
   'scoreboard.error.targetHasBookings':
     'Spieler oder Teams mit Buchungen können im aktiven Scoring nicht entfernt werden.',
   'scoreboard.incrementAria': '{name} einen Punkt hinzufügen',
+  'scoreboard.menu.addPoint': 'Einen Punkt hinzufügen',
+  'scoreboard.menu.remove': 'Entfernen',
+  'scoreboard.menu.subtractPoint': 'Einen Punkt abziehen',
   'scoreboard.modeAria': 'Wertungsart',
   'scoreboard.modeIndividual': 'Einzel',
   'scoreboard.modeTeams': 'Teams',
@@ -469,6 +472,11 @@ export const de = {
   'common.action': 'Aktion',
   'common.actions': 'Aktionen',
   'common.close': 'Schließen',
+  'common.undo': 'Rückgängig',
+  'common.validation.invalid': 'Bitte prüfe die Eingabe.',
+  'common.validation.max': 'Höchstens {max}.',
+  'common.validation.min': 'Mindestens {min}.',
+  'common.validation.required': 'Bitte ausfüllen.',
   'common.colorPicker.presetAria': 'Farbe {color}',
   'common.colorPicker.presetsAria': 'Farbvorschläge',
   'common.colorPicker.wheelAria':

@@ -300,6 +300,11 @@ describe('useTriathlonTracker', () => {
       }),
     )
     expect(stores.actual.deleteItem).toHaveBeenCalledWith('actual-1')
+
+    const [deleted] = tracker.actualTrainings
+    await tracker.restoreActualTraining(deleted)
+    const { id, ...restored } = deleted
+    expect(stores.actual.setItem).toHaveBeenLastCalledWith(id, restored)
   })
 
   it('setzt den Analysezeitpunkt nur bei leistungsrelevanten Änderungen neu', async () => {
@@ -418,6 +423,7 @@ describe('useTriathlonTracker', () => {
       tracker.updatePlannedTraining('planned', { localDate: '2026-08-18' }),
       tracker.deletePlannedTraining('planned'),
       tracker.deleteActualTraining('actual'),
+      tracker.restorePlannedTraining(plannedTraining('planned', '2026-08-17', 1)),
     ])
 
     expect(results.every((result) => isEditLocked(result.error))).toBe(true)

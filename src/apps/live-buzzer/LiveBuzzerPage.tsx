@@ -19,6 +19,7 @@ import { Notice } from '@/components/ui/notice'
 import { syncErrorMessageKey } from '@/lib/firebase/syncError'
 import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
+import { useWakeLock } from '@/apps/shared/useWakeLock'
 
 type BuzzerApp = ReturnType<typeof useLiveBuzzer>
 
@@ -117,6 +118,7 @@ function TeamChoice({ app, value, onChange }: { app: BuzzerApp; value: BuzzerTea
 }
 
 export function LiveBuzzerPage() {
+  useWakeLock()
   const app = useLiveBuzzer()
   const { t } = useI18n()
   const [soundEnabled, setSoundEnabled] = useState(false)
@@ -135,7 +137,7 @@ export function LiveBuzzerPage() {
   }
   const buttonLabel = app.isBuzzPending ? 'liveBuzzer.sending' : app.ownBuzz ? 'liveBuzzer.buzz.saved'
     : !sessionState.isOpen || !app.clockReady ? 'liveBuzzer.status.locked' : winner ? 'liveBuzzer.action.lateBuzz' : 'liveBuzzer.action.buzz'
-  return <AppPage className="gap-3 pb-4 lg:pb-6">
+  return <AppPage data-no-pull-refresh className="gap-3 pb-4 lg:pb-6">
     <AppPageHeader
       Icon={Bell}
       title={t('app.liveBuzzer.title')}

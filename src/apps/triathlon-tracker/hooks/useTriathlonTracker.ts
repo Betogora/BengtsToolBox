@@ -347,6 +347,12 @@ export function useTriathlonTracker(lobbyId?: string) {
   const deleteActualTraining = (id: string) =>
     actualTrainingsStore.deleteItem(id)
 
+  const restoreActualTraining = ({ id, ...training }: ActualTraining) =>
+    actualTrainingsStore.setItem(id, training)
+
+  const restorePlannedTraining = ({ id, ...training }: PlannedTraining) =>
+    plannedTrainingsStore.setItem(id, training)
+
   const previewPlannedWeekCopy = (
     sourceWeekStartLocalDate: string,
     targetWeekStartLocalDate: string,
@@ -407,6 +413,8 @@ export function useTriathlonTracker(lobbyId?: string) {
       actualTrainingsStore.isPending,
     plannedTrainings: plannedTrainingsStore.data,
     previewPlannedWeekCopy,
+    restoreActualTraining: protect(restoreActualTraining),
+    restorePlannedTraining: protect(restorePlannedTraining),
     session,
     settings: settingsStore.data,
     updateActualTraining: protect(updateActualTraining),

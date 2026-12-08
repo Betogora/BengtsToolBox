@@ -2,6 +2,7 @@ import {
   CornerDownLeft,
   Minus,
   Plus,
+  Trash2,
 } from 'lucide-react'
 import { useMemo, useRef, useState, type FormEvent } from 'react'
 
@@ -18,6 +19,7 @@ import { EmptyState } from '@/apps/shared/components/EmptyState'
 import { InlineTextEdit } from '@/apps/shared/components/InlineTextEdit'
 import { RankList, RankRow } from '@/apps/shared/components/RankRow'
 import { Badge } from '@/components/ui/badge'
+import { ContextMenuArea, type ContextMenuAction } from '@/components/ui/ContextMenuArea'
 import { Button } from '@/components/ui/button'
 import { DisclosureIndicator } from '@/components/ui/disclosure'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
@@ -61,6 +63,18 @@ export function RankingBars({ standings }: { standings: ScoreboardStanding[] }) 
   )
 }
 
+function useCardMenu(
+  onScore: (delta: number) => void | Promise<unknown>,
+  onRemove: () => void | Promise<unknown>,
+): ContextMenuAction[] {
+  const { t } = useI18n()
+  return [
+    { label: t('scoreboard.menu.addPoint'), Icon: Plus, onSelect: () => void onScore(1) },
+    { label: t('scoreboard.menu.subtractPoint'), Icon: Minus, onSelect: () => void onScore(-1) },
+    { label: t('scoreboard.menu.remove'), Icon: Trash2, destructive: true, onSelect: () => void onRemove() },
+  ]
+}
+
 export function ScoreTargetCard({
   memberNames,
   onColorChange,
@@ -93,112 +107,116 @@ export function ScoreTargetCard({
     setCustomDelta('')
   }
 
+  const menu = useCardMenu(onScore, onRemove)
+
   return (
-    <Card style={{ backgroundColor: `color-mix(in srgb, ${target.color} 12%, var(--card))` }}>
-      <CardHeader className="p-4 pb-2">
-        <div className="flex items-center gap-2">
-          <div className="min-w-0 flex-1">
-            <InlineTextEdit
-              ariaLabel={t('scoreboard.nameAria', { name: target.name })}
-              className="type-section-title py-1"
-              fallback={
-                target.type === 'team'
-                  ? t('scoreboard.teamFallback', { position: target.position })
-                  : t('scoreboard.playerFallback', { position: target.position })
+    <ContextMenuArea className="grid" actions={menu}>
+      <Card style={{ backgroundColor: `color-mix(in srgb, ${target.color} 12%, var(--card))` }}>
+        <CardHeader className="p-4 pb-2">
+          <div className="flex items-center gap-2">
+            <div className="min-w-0 flex-1">
+              <InlineTextEdit
+                ariaLabel={t('scoreboard.nameAria', { name: target.name })}
+                className="type-section-title py-1"
+                fallback={
+                  target.type === 'team'
+                    ? t('scoreboard.teamFallback', { position: target.position })
+                    : t('scoreboard.playerFallback', { position: target.position })
+                }
+                inputClassName="type-section-title h-11"
+                value={target.name}
+                onSave={onNameChange}
+              />
+            </div>
+            <ColorPicker
+              ariaLabel={t('scoreboard.colorAria', { name: target.name })}
+              className="size-11 shrink-0 cursor-pointer sm:size-9"
+              value={target.color}
+              onValueCommit={onColorChange}
+            />
+            <ConfirmButton
+              mode="popover"
+              title={t('scoreboard.removeTitle')}
+              description={t('scoreboard.removeDescription', { name: target.name })}
+              onConfirm={onRemove}
+              trigger={
+                <DeleteButton
+                  className="size-11 sm:size-9"
+                  aria-label={t('scoreboard.removeAria', { name: target.name })}
+                />
               }
-              inputClassName="type-section-title h-11"
-              value={target.name}
-              onSave={onNameChange}
             />
           </div>
-          <ColorPicker
-            ariaLabel={t('scoreboard.colorAria', { name: target.name })}
-            className="size-11 shrink-0 cursor-pointer sm:size-9"
-            value={target.color}
-            onValueCommit={onColorChange}
-          />
-          <ConfirmButton
-            mode="popover"
-            title={t('scoreboard.removeTitle')}
-            description={t('scoreboard.removeDescription', { name: target.name })}
-            onConfirm={onRemove}
-            trigger={
-              <DeleteButton
-                className="size-11 sm:size-9"
-                aria-label={t('scoreboard.removeAria', { name: target.name })}
-              />
-            }
-          />
-        </div>
-      </CardHeader>
-      <CardContent className="grid gap-3 p-4 pt-0">
-        {target.type === 'team' && (
-          <div className="flex min-h-6 flex-wrap items-center gap-1.5">
-            {memberNames.length === 0 ? (
-              <span className="type-caption text-muted-foreground">
-                {t('scoreboard.noMembers')}
-              </span>
-            ) : (
-              memberNames.map((name, index) => (
-                <Badge key={`${name}-${index}`} variant="outline" className="bg-background/70">
-                  {name}
-                </Badge>
-              ))
-            )}
-          </div>
-        )}
+        </CardHeader>
+        <CardContent className="grid gap-3 p-4 pt-0">
+          {target.type === 'team' && (
+            <div className="flex min-h-6 flex-wrap items-center gap-1.5">
+              {memberNames.length === 0 ? (
+                <span className="type-caption text-muted-foreground">
+                  {t('scoreboard.noMembers')}
+                </span>
+              ) : (
+                memberNames.map((name, index) => (
+                  <Badge key={`${name}-${index}`} variant="outline" className="bg-background/70">
+                    {name}
+                  </Badge>
+                ))
+              )}
+            </div>
+          )}
 
-        <div className="flex items-end justify-between gap-3">
-          <div>
-            <div className="type-metric-lg tabular-nums">{formatNumber(score)}</div>
-            <div className="type-caption text-muted-foreground">
-              {t('scoreboard.points')}
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <div className="type-metric-lg tabular-nums">{formatNumber(score)}</div>
+              <div className="type-caption text-muted-foreground">
+                {t('scoreboard.points')}
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                className="size-11 px-0 sm:size-9"
+                aria-label={t('scoreboard.decrementAria', { name: target.name })}
+                onClick={() => void onScore(-1)}
+              >
+                <Minus className="size-4" />
+                <span className="sr-only">-1</span>
+              </Button>
+              <Button
+                className="size-11 px-0 sm:size-9"
+                aria-label={t('scoreboard.incrementAria', { name: target.name })}
+                onClick={() => void onScore(1)}
+              >
+                <Plus className="size-4" />
+                <span className="sr-only">+1</span>
+              </Button>
             </div>
           </div>
-          <div className="flex gap-2">
+
+          <form className="grid grid-cols-[minmax(0,1fr)_auto] gap-2" onSubmit={handleCustomScore}>
+            <Input
+              ref={customDeltaInputRef}
+              type="number"
+              inputMode="numeric"
+              step="1"
+              aria-label={t('scoreboard.customDeltaAria', { name: target.name })}
+              placeholder={t('scoreboard.customDeltaPlaceholder')}
+              value={customDelta}
+              onChange={(event) => setCustomDelta(event.currentTarget.value)}
+            />
             <Button
+              type="submit"
               variant="outline"
               className="size-11 px-0 sm:size-9"
-              aria-label={t('scoreboard.decrementAria', { name: target.name })}
-              onClick={() => void onScore(-1)}
+              disabled={!Number.isInteger(Number(customDelta)) || Number(customDelta) === 0}
+              aria-label={t('scoreboard.bookDeltaAria', { name: target.name })}
             >
-              <Minus className="size-4" />
-              <span className="sr-only">-1</span>
+              <CornerDownLeft className="size-4" />
             </Button>
-            <Button
-              className="size-11 px-0 sm:size-9"
-              aria-label={t('scoreboard.incrementAria', { name: target.name })}
-              onClick={() => void onScore(1)}
-            >
-              <Plus className="size-4" />
-              <span className="sr-only">+1</span>
-            </Button>
-          </div>
-        </div>
-
-        <form className="grid grid-cols-[minmax(0,1fr)_auto] gap-2" onSubmit={handleCustomScore}>
-          <Input
-            ref={customDeltaInputRef}
-            type="number"
-            inputMode="numeric"
-            step="1"
-            aria-label={t('scoreboard.customDeltaAria', { name: target.name })}
-            placeholder={t('scoreboard.customDeltaPlaceholder')}
-            value={customDelta}
-            onChange={(event) => setCustomDelta(event.currentTarget.value)}
-          />
-          <Button
-            type="submit"
-            variant="outline"
-            className="size-11 px-0 sm:size-9"
-            disabled={!Number.isInteger(Number(customDelta)) || Number(customDelta) === 0}
-            aria-label={t('scoreboard.bookDeltaAria', { name: target.name })}
-          >
-            <CornerDownLeft className="size-4" />
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+          </form>
+        </CardContent>
+      </Card>
+    </ContextMenuArea>
   )
 }
 
@@ -222,82 +240,86 @@ export function RosterPlayerCard({
   const { formatNumber, t } = useI18n()
   const teamColor = teams.find((team) => team.id === player.teamId)?.color
 
+  const menu = useCardMenu(onScore, onRemove)
+
   return (
-    <Card
-      style={teamColor ? { backgroundColor: `color-mix(in srgb, ${teamColor} 12%, var(--card))` } : undefined}
-    >
-      <CardHeader className="p-4 pb-2">
-        <div className="flex items-center gap-2">
-          <div className="min-w-0 flex-1">
-            <InlineTextEdit
-              ariaLabel={t('scoreboard.nameAria', { name: player.name })}
-              className="type-section-title py-1"
-              fallback={t('scoreboard.playerFallback', { position: player.position })}
-              inputClassName="type-section-title h-11"
-              value={player.name}
-              onSave={onNameChange}
+    <ContextMenuArea className="grid" actions={menu}>
+      <Card
+        style={teamColor ? { backgroundColor: `color-mix(in srgb, ${teamColor} 12%, var(--card))` } : undefined}
+      >
+        <CardHeader className="p-4 pb-2">
+          <div className="flex items-center gap-2">
+            <div className="min-w-0 flex-1">
+              <InlineTextEdit
+                ariaLabel={t('scoreboard.nameAria', { name: player.name })}
+                className="type-section-title py-1"
+                fallback={t('scoreboard.playerFallback', { position: player.position })}
+                inputClassName="type-section-title h-11"
+                value={player.name}
+                onSave={onNameChange}
+              />
+            </div>
+            <ConfirmButton
+              mode="popover"
+              title={t('scoreboard.removeTitle')}
+              description={t('scoreboard.removeDescription', { name: player.name })}
+              onConfirm={onRemove}
+              trigger={
+                <DeleteButton
+                  className="size-11 sm:size-9"
+                  aria-label={t('scoreboard.removeAria', { name: player.name })}
+                />
+              }
             />
           </div>
-          <ConfirmButton
-            mode="popover"
-            title={t('scoreboard.removeTitle')}
-            description={t('scoreboard.removeDescription', { name: player.name })}
-            onConfirm={onRemove}
-            trigger={
-              <DeleteButton
-                className="size-11 sm:size-9"
-                aria-label={t('scoreboard.removeAria', { name: player.name })}
-              />
-            }
-          />
-        </div>
-      </CardHeader>
-      <CardContent className="grid gap-3 p-4 pt-0">
-        <Select
-          value={player.teamId ?? 'unassigned'}
-          onValueChange={(value) => void onTeamChange(value === 'unassigned' ? null : value)}
-        >
-          <IftaSelectTrigger label={t('scoreboard.teamAssignment')}>
-            <SelectValue />
-          </IftaSelectTrigger>
-          <SelectContent>
-            <SelectItem value="unassigned">{t('scoreboard.unassigned')}</SelectItem>
-            {teams.map((team) => (
-              <SelectItem key={team.id} value={team.id}>
-                {team.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <div className="flex items-end justify-between gap-3">
-          <div>
-            <div className="type-metric-sm tabular-nums">{formatNumber(score)}</div>
-            <div className="type-caption text-muted-foreground">
-              {t('scoreboard.points')}
+        </CardHeader>
+        <CardContent className="grid gap-3 p-4 pt-0">
+          <Select
+            value={player.teamId ?? 'unassigned'}
+            onValueChange={(value) => void onTeamChange(value === 'unassigned' ? null : value)}
+          >
+            <IftaSelectTrigger label={t('scoreboard.teamAssignment')}>
+              <SelectValue />
+            </IftaSelectTrigger>
+            <SelectContent>
+              <SelectItem value="unassigned">{t('scoreboard.unassigned')}</SelectItem>
+              {teams.map((team) => (
+                <SelectItem key={team.id} value={team.id}>
+                  {team.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <div className="type-metric-sm tabular-nums">{formatNumber(score)}</div>
+              <div className="type-caption text-muted-foreground">
+                {t('scoreboard.points')}
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                className="size-11 px-0 sm:size-9"
+                aria-label={t('scoreboard.decrementAria', { name: player.name })}
+                onClick={() => void onScore(-1)}
+              >
+                <Minus className="size-4" />
+                <span className="sr-only">-1</span>
+              </Button>
+              <Button
+                className="size-11 px-0 sm:size-9"
+                aria-label={t('scoreboard.incrementAria', { name: player.name })}
+                onClick={() => void onScore(1)}
+              >
+                <Plus className="size-4" />
+                <span className="sr-only">+1</span>
+              </Button>
             </div>
           </div>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              className="size-11 px-0 sm:size-9"
-              aria-label={t('scoreboard.decrementAria', { name: player.name })}
-              onClick={() => void onScore(-1)}
-            >
-              <Minus className="size-4" />
-              <span className="sr-only">-1</span>
-            </Button>
-            <Button
-              className="size-11 px-0 sm:size-9"
-              aria-label={t('scoreboard.incrementAria', { name: player.name })}
-              onClick={() => void onScore(1)}
-            >
-              <Plus className="size-4" />
-              <span className="sr-only">+1</span>
-            </Button>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
+    </ContextMenuArea>
   )
 }
 

@@ -33,6 +33,7 @@ import { isEditLocked } from '@/apps/shared/useEditUnlock'
 import { ShellLeadAction } from '@/apps/shared/components/ShellLeadAction'
 import { AppPageHeader } from '@/apps/shared/components/AppPageHeader'
 import { Notice } from '@/components/ui/notice'
+import { undoToast } from '@/components/ui/undoToast'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { syncErrorMessageKey } from '@/lib/firebase/syncError'
 import { useI18n } from '@/lib/i18n'
@@ -156,9 +157,19 @@ export function TriathlonTrackerPage() {
     })
     setActualReturnTab('calendar')
   }
+  const undoDelete = (restore: () => Promise<{ error?: unknown }>) =>
+    undoToast(t('common.undo'), () => {
+      void restore().then(({ error }) => {
+        if (error && !isEditLocked(error)) toast.error(t('triathlon.form.saveFailed'))
+      })
+    })
   const deleteActual = async (id: string) => {
+    const training = tracker.actualTrainings.find((item) => item.id === id)
     await requireSuccessfulSync(tracker.deleteActualTraining(id))
-    toast.success(t('triathlon.actual.deleted'))
+    toast.success(
+      t('triathlon.actual.deleted'),
+      training && undoDelete(() => tracker.restoreActualTraining(training)),
+    )
   }
 
   return (
@@ -325,8 +336,12 @@ export function TriathlonTrackerPage() {
           toast.success(t('triathlon.plan.saved'))
         }}
         onDelete={async (id) => {
+          const training = tracker.plannedTrainings.find((item) => item.id === id)
           await requireSuccessfulSync(tracker.deletePlannedTraining(id))
-          toast.success(t('triathlon.plan.deleted'))
+          toast.success(
+            t('triathlon.plan.deleted'),
+            training && undoDelete(() => tracker.restorePlannedTraining(training)),
+          )
         }}
       />
       <ActualTrainingDialog

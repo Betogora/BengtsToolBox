@@ -10,10 +10,13 @@ import { Link, Outlet, useLocation } from 'react-router-dom'
 
 import { registeredApps } from '@/apps/registry'
 import { Button } from '@/components/ui/button'
+import { FieldValidationMessage } from '@/components/ui/FieldValidationMessage'
 import { useSlidingIndicator } from '@/components/ui/useSlidingIndicator'
 import type { LucideIcon } from 'lucide-react'
 import { ShellHeaderSlotsContext, type ShellMenuAction } from '@/components/layout/shellHeaderSlots'
 import { ShellTitle } from '@/components/layout/ShellTitle'
+import { useHistoryScroll } from '@/components/layout/useHistoryScroll'
+import { useSaveShortcut } from '@/components/layout/useSaveShortcut'
 import { useI18n, type TranslationKey } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
@@ -72,12 +75,12 @@ function useHiddenOnScrollDown(headerRef: RefObject<HTMLElement | null>, pathnam
     const scrollY = () =>
       Math.min(Math.max(window.scrollY, 0), document.documentElement.scrollHeight - window.innerHeight)
     let lastY = scrollY()
-    // Unter 768 px trägt der Kopf die Hauptaktion der Seite und bleibt deshalb stehen.
-    const wide = window.matchMedia('(min-width: 48rem)')
+    headerRef.current?.toggleAttribute('data-scrolled', lastY > 0)
     const onScroll = () => {
       const y = scrollY()
+      headerRef.current?.toggleAttribute('data-scrolled', y > 0)
       if (Math.abs(y - lastY) < 8) return
-      const hide = wide.matches && y > lastY && y > 96 && !headerRef.current?.matches(':has(:focus-visible)')
+      const hide = y > lastY && y > 96 && !headerRef.current?.matches(':has(:focus-visible)')
       setHiddenOnPath(hide ? pathname : null)
       lastY = y
     }
@@ -180,6 +183,14 @@ export function AppShell() {
     [isCompact, titleSlot, actionsSlot, leadSlot, registerMenuAction],
   )
   useIslandActionsWidth(islandInner, actionsSlot)
+  useHistoryScroll()
+  useSaveShortcut()
+
+  const hubLabelKey = navigationItems.find(({ href }) => href === activeNavigationHref(location.pathname))?.labelKey
+  const pageName = isCompact ? fallbackApp && t(fallbackApp.titleKey) : hubLabelKey && t(hubLabelKey)
+  useEffect(() => {
+    document.title = pageName ? `${pageName} – BengtsToolBox` : 'BengtsToolBox'
+  }, [pageName])
 
   // On the root element so toasts and other portals outside the shell can sit below the header.
   useLayoutEffect(() => {
@@ -294,6 +305,7 @@ export function AppShell() {
       </main>
 
       <NavigationLinks className="app-shell-bottom-nav" iconOnly />
+      <FieldValidationMessage />
     </div>
   )
 }

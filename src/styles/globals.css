@@ -223,6 +223,105 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Pulling down at the top would reload a running wheel, buzzer or presentation. */
+:root:has([data-no-pull-refresh]) {
+  overscroll-behavior-y: none;
+}
+
+/* Touch screens keep their overlay scrollbars, which take no room. */
+@media (hover: hover) and (pointer: fine) {
+  /* A scrollbar that came and went with a page's height would shift the page sideways. */
+  @supports (scrollbar-gutter: stable) {
+    :root {
+      scrollbar-gutter: stable;
+    }
+
+    /* Radix's scroll lock (react-remove-scroll-bar) pads the body by the scrollbar width; the gutter already stays. */
+    :root body[data-scroll-locked] {
+      margin-right: 0 !important;
+    }
+  }
+
+  ::-webkit-scrollbar {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  ::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 0.25rem solid transparent;
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--muted-foreground) 45%, transparent) padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--muted-foreground);
+  }
+
+  /* Firefox only knows width and colour; Chromium would drop the pseudo-element styles above for these. */
+  @supports not selector(::-webkit-scrollbar) {
+    :root {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--muted-foreground) 45%, transparent) transparent;
+    }
+  }
+}
+
+/* Spin arrows are too small to hit; arrow keys and the wheel still step. */
+input[type='number'] {
+  appearance: textfield;
+}
+
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+/* Autofill keeps the field's own surface instead of the browser's yellow or blue; the inset shadow is the only way
+   past Chromium's autofill background. */
+input:autofill,
+input:-webkit-autofill {
+  box-shadow: inset 0 0 0 100vmax var(--card), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);
+  -webkit-text-fill-color: var(--foreground);
+  caret-color: var(--foreground);
+}
+
+/* A long press opens ContextMenuArea's menu instead of iOS's link and text callout. */
+[data-context-menu-area] {
+  -webkit-touch-callout: none;
+}
+
+/* Set by FieldValidationMessage, which replaces the browser's validation bubble. */
+[data-field-invalid] {
+  border-color: var(--destructive) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--destructive) 14%, transparent);
+}
+
+.field-validation-message {
+  position: fixed;
+  z-index: 200;
+  max-width: min(20rem, calc(100vw - 1rem));
+  margin: 0;
+  padding: 0.375rem 0.625rem;
+  border-radius: var(--radius-md);
+  background: var(--destructive-soft);
+  color: color-mix(in srgb, var(--destructive) 82%, var(--foreground));
+  font-size: 0.8125rem;
+  font-weight: var(--btb-weight-medium);
+  line-height: 1.35;
+  box-shadow: var(--selection-indicator-shadow);
+  pointer-events: none;
+}
+
 button,
 input,
 select {
@@ -242,8 +341,9 @@ svg.lucide {
 }
 
 /* Menü- und Dialog-Container bekommen den Fokus nur per Code; Chrome zeigt ihn nach Maus oder Touch sonst als
-   Rahmen um den ganzen Container. Optionen mit tabindex="-1" (Select) behalten ihren Tastaturrahmen. */
-:is(button, input, select, textarea, a, summary, [tabindex]:not([role='menu'], [role='dialog'], [role='alertdialog'])):focus-visible {
+   Rahmen um den ganzen Container. Optionen mit tabindex="-1" (Select) behalten ihren Tastaturrahmen.
+   :where hält die Spezifität niedrig, damit beschneidende Container den Rahmen nach innen ziehen können. */
+:where(button, input, select, textarea, a, summary, [tabindex]:not([role='menu'], [role='dialog'], [role='alertdialog'])):focus-visible {
   outline: 2px solid var(--ring) !important;
   outline-offset: 3px !important;
   box-shadow: none !important;
@@ -1364,7 +1464,6 @@ svg.lucide {
 .app-shell-header {
   --shell-ease: cubic-bezier(0.2, 0, 0, 1);
   padding: 0.5rem 1rem 0;
-  background: var(--background);
   transition:
     translate 200ms cubic-bezier(0.4, 0, 0.2, 1),
     visibility 200ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -1637,6 +1736,19 @@ svg.lucide {
     padding-bottom: calc(3.25rem + max(0.25rem, env(safe-area-inset-bottom)));
   }
 
+  /* An element stuck below the header (--shell-offset) would let content show between it and the pills. */
+  .app-shell-header:has(~ .app-shell-main [data-shell-sticky]) {
+    background: var(--background);
+  }
+
+  [data-shell-mode='hub'][data-scrolled] .app-shell-brand {
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 140ms ease,
+      visibility 140ms;
+  }
+
   .app-shell-actions-slot :is(button, a) {
     height: 2.25rem;
     min-width: 2.25rem;
@@ -1665,6 +1777,7 @@ svg.lucide {
   .app-shell-header {
     padding: 0;
     border-bottom: 1px solid var(--border);
+    background: var(--background);
   }
 
   .app-shell-bar {
@@ -2006,6 +2119,8 @@ svg.lucide {
 [data-sonner-toast].btb-toast {
   --toast-bg: var(--primary);
   --toast-fg: #fff;
+  /* Action fills move away from the text colour, so a label keeps at least the toast's own contrast. */
+  --toast-tint: #000;
   --toast-button: 2.25rem;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
@@ -2039,6 +2154,7 @@ svg.lucide {
 
 .dark [data-sonner-toast].btb-toast {
   --toast-fg: var(--primary-foreground);
+  --toast-tint: #fff;
 }
 
 .dark [data-sonner-toast].btb-toast[data-type='success'] {
@@ -2092,14 +2208,14 @@ svg.lucide {
   border: 0;
   border-radius: 0.5rem;
   color: var(--toast-fg);
-  background: color-mix(in srgb, var(--toast-fg) 18%, transparent);
+  background: color-mix(in srgb, var(--toast-tint) 18%, transparent);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 
 [data-sonner-toast].btb-toast .btb-toast-action:hover {
-  background: color-mix(in srgb, var(--toast-fg) 28%, transparent);
+  background: color-mix(in srgb, var(--toast-tint) 28%, transparent);
 }
 
 [data-sonner-toast].btb-toast .btb-toast-close {

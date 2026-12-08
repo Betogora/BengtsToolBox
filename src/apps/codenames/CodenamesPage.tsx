@@ -16,6 +16,7 @@ import type { Team } from '@/apps/codenames/logic/types'
 import { AppPage } from '@/apps/shared/components/AppPage'
 import { AppPageHeader, AppPageStatus } from '@/apps/shared/components/AppPageHeader'
 import { Notice } from '@/components/ui/notice'
+import { undoToast } from '@/components/ui/undoToast'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import {
@@ -66,7 +67,7 @@ export function CodenamesPage() {
       toast(t('codenames.undone'), { duration: 2000 })
     })
 
-  const undoAction = { label: t('codenames.undo'), onClick: () => void undo() }
+  const undoOptions = { ...undoToast(t('codenames.undo'), () => void undo()), duration: UNDO_MS }
 
   const showOutcome = ({ outcome, view: next }: RevealResponse) => {
     const base = {
@@ -79,10 +80,9 @@ export function CodenamesPage() {
       ? next.winner ? t('codenames.wins', { team: teamLabel(next.winner) }) : ''
       : next.phase === 'hinweis' ? t('codenames.toast.turnEnded') : ''
     const text = suffix ? `${base} – ${suffix}` : base
-    const options = { action: undoAction, duration: UNDO_MS }
-    if (outcome.kind === 'richtig') toast.success(text, options)
-    else if (outcome.kind === 'attentaeter') toast.error(text, options)
-    else toast(text, options)
+    if (outcome.kind === 'richtig') toast.success(text, undoOptions)
+    else if (outcome.kind === 'attentaeter') toast.error(text, undoOptions)
+    else toast(text, undoOptions)
   }
 
   const reveal = (index: number) =>
@@ -96,7 +96,7 @@ export function CodenamesPage() {
     act(async () => {
       const team = view?.turn
       await game.pass()
-      toast(t('codenames.passed', { team: team ? teamLabel(team) : '' }), { action: undoAction, duration: UNDO_MS })
+      toast(t('codenames.passed', { team: team ? teamLabel(team) : '' }), undoOptions)
     })
 
   const startGame = () =>

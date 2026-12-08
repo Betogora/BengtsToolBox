@@ -246,6 +246,21 @@ test('Tagebuch erfasst, bearbeitet, speichert und löscht ein Training', async (
   await expect(deletePopover.getByRole('button', { name: 'Bestätigen' })).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.getByText('Noch keine Trainings erfasst')).toBeVisible()
+
+  // Strg+Z löst „Rückgängig“ des Toasts aus; das Kontextmenü führt zu Bearbeiten und Löschen, Strg+S speichert.
+  await page.keyboard.press('ControlOrMeta+z')
+  const restored = page.locator('[data-journal-training]')
+  await expect(restored).toContainText('45 min')
+  await restored.locator('[data-journal-details-toggle]').click({ button: 'right' })
+  await page.getByRole('menuitem', { name: 'Bearbeiten' }).click()
+  const viaMenu = page.getByRole('dialog', { name: 'Training bearbeiten' })
+  await viaMenu.getByLabel('Dauer (m:ss / h:mm:ss)').fill('40')
+  await page.keyboard.press('ControlOrMeta+s')
+  await expect(viaMenu).toBeHidden()
+  await expect(restored).toContainText('40 min')
+  await restored.locator('[data-journal-details-toggle]').click({ button: 'right' })
+  await page.getByRole('menuitem', { name: 'Löschen' }).click()
+  await expect(page.getByText('Noch keine Trainings erfasst')).toBeVisible()
 })
 
 test('Planung kopiert Einheiten und Wochen getrennt vom Tagebuch', { tag: '@layout' }, async ({
@@ -703,6 +718,8 @@ test('Rekorde lassen sich sekundengenau anlegen und bleiben nach Kontextwechsel 
   ).toContainText('20:35')
   await persisted.close()
   await waitForToastsToFade(page)
+  // The floating header partly covers whichever record row ends up beneath it.
+  await page.evaluate(() => window.scrollTo(0, 0))
   await app.expectHealthy()
 })
 

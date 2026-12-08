@@ -27,6 +27,7 @@ import { ConfirmButton } from '@/apps/shared/components/ConfirmButton'
 import { InlineTextEdit } from '@/apps/shared/components/InlineTextEdit'
 import { PresenterLauncher } from '@/apps/shared/components/Presenter'
 import { Badge } from '@/components/ui/badge'
+import { undoToast } from '@/components/ui/undoToast'
 import { Button } from '@/components/ui/button'
 import { DisclosureIndicator } from '@/components/ui/disclosure'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
@@ -39,6 +40,7 @@ import {
 import { Notice } from '@/components/ui/notice'
 import { useI18n } from '@/lib/i18n'
 import { syncErrorMessageKey } from '@/lib/firebase/syncError'
+import { useWakeLock } from '@/apps/shared/useWakeLock'
 
 function ScoreboardPresenter({ standings }: { standings: ScoreboardStanding[] }) {
   const { formatNumber, t } = useI18n()
@@ -82,6 +84,7 @@ function ScoreboardPresenter({ standings }: { standings: ScoreboardStanding[] })
 }
 
 export function ScoreboardPage() {
+  useWakeLock()
   const { formatNumber, t } = useI18n()
   const scoreboard = useScoreboard()
   const [isHistoryOpen, setIsHistoryOpen] = useState(false)
@@ -135,6 +138,7 @@ export function ScoreboardPage() {
         t('scoreboard.scoreSaved', {
           delta: `${delta > 0 ? '+' : ''}${formatNumber(delta)}`,
         }),
+        undoToast(t('scoreboard.undo'), () => void handleUndo()),
       )
     } else {
       toast.error(t(result === 'invalid' ? 'scoreboard.error.invalidDelta' : 'common.syncError'))

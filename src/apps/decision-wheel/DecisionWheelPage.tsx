@@ -58,6 +58,7 @@ import {
 } from '@/components/ui/table'
 import { useI18n } from '@/lib/i18n'
 import { syncErrorMessageKey } from '@/lib/firebase/syncError'
+import { useWakeLock } from '@/apps/shared/useWakeLock'
 
 function DecisionWheelPresenter({
   entries,
@@ -107,6 +108,7 @@ function DecisionWheelPresenter({
 }
 
 export function DecisionWheelPage() {
+  useWakeLock()
   const { formatDateTime, t } = useI18n()
   const {
     addEntry,
@@ -304,7 +306,7 @@ export function DecisionWheelPage() {
   }
 
   return (
-    <AppPage>
+    <AppPage data-no-pull-refresh>
       <ConfettiOverlay color={confetti.color} trigger={confetti.trigger} />
       <WinnerAnnouncement
         result={winnerAnnouncementResult}

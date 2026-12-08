@@ -159,6 +159,7 @@ export function VotingEntryDialog({
             <div className="relative">
               <IftaInput
                 autoComplete="off"
+                spellCheck={false}
                 enterKeyHint="search"
                 label={t('voting.entry.search')}
                 maxLength={maxVotingNameLength}

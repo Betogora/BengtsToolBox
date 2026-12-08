@@ -6,6 +6,7 @@ const specDirectory = 'tests/browser'
 const translationFiles = ['src/lib/i18n/translations.ts', 'src/lib/i18n/englishTranslations.ts']
 
 export const specDependencies = {
+  'browser-interactions': ['src/apps/triathlon-tracker/'],
   'browser-smoke': [
     'src/apps/coinflip/',
     'src/apps/schlag-den-raab/',
