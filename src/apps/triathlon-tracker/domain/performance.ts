@@ -8,7 +8,6 @@ import type {
   DistancePerformanceAnalysis,
   InsufficientPerformanceAnalysis,
   PerformanceEstimate,
-  RunningContext,
   SwimmingContext,
   TrainingContext,
 } from '@/apps/triathlon-tracker/types'
@@ -33,7 +32,7 @@ type LinearFit = {
 }
 
 type DistanceModel = {
-  kind: 'critical-speed' | 'critical-swim-speed' | 'power-law'
+  kind: 'critical-swim-speed' | 'power-law'
   predict: (distanceMeters: number) => number | null
   criticalSpeedMetersPerSecond?: number
   distanceCapacityMeters?: number
@@ -54,12 +53,6 @@ export type DistanceActivityPerformancePoint = {
   activityId: string
   localDate: string
   speedKilometersPerHour: number
-}
-
-export type PowerActivityPerformancePoint = {
-  activityId: string
-  localDate: string
-  averagePowerWatts: number
 }
 
 const maximumModelError = 0.1
@@ -168,43 +161,6 @@ export function getDistanceActivityPerformancePoints(
   })
 }
 
-export function getPowerActivityPerformancePoints(
-  trainings: readonly ActualTraining[],
-  options: {
-    context: CyclingContext
-    fromLocalDate: string
-    asOfLocalDate: string
-  },
-): PowerActivityPerformancePoint[] {
-  return trainings.flatMap((training) => {
-    if (
-      !isComparableContinuousTraining(
-        training,
-        'bike',
-        options.context,
-        options.asOfLocalDate,
-        'power',
-      ) ||
-      training.localDate < options.fromLocalDate ||
-      training.durationSeconds === null ||
-      !Number.isFinite(training.durationSeconds) ||
-      training.durationSeconds <= 0 ||
-      training.averagePowerWatts === null ||
-      !Number.isFinite(training.averagePowerWatts) ||
-      training.averagePowerWatts <= 0
-    ) {
-      return []
-    }
-    return [
-      {
-        activityId: training.id,
-        localDate: training.localDate,
-        averagePowerWatts: training.averagePowerWatts,
-      },
-    ]
-  })
-}
-
 function eligibleDistanceSamples(
   trainings: readonly ActualTraining[],
   discipline: Discipline,
@@ -286,27 +242,6 @@ function hasDistanceDiversity(samples: readonly DistanceSample[]): boolean {
     Math.max(...distances) / Math.min(...distances) >= 1.5 &&
     Math.max(...durations) / Math.min(...durations) >= 2
   )
-}
-
-function fitCriticalSpeed(
-  samples: readonly DistanceSample[],
-  kind: 'critical-speed' | 'critical-swim-speed' = 'critical-speed',
-): DistanceModel | null {
-  const fit = linearRegression(
-    samples.map((sample) => [sample.durationSeconds, sample.distanceMeters]),
-  )
-  if (!fit || fit.slope <= 0 || fit.intercept < 0) {
-    return null
-  }
-  return {
-    kind,
-    criticalSpeedMetersPerSecond: fit.slope,
-    distanceCapacityMeters: fit.intercept,
-    predict: (distanceMeters) => {
-      const duration = (distanceMeters - fit.intercept) / fit.slope
-      return duration > 0 ? duration : null
-    },
-  }
 }
 
 function fitPowerLaw(samples: readonly DistanceSample[]): DistanceModel | null {
@@ -399,122 +334,6 @@ function buildDistanceResult(
   }
 }
 
-const provisionalRunExponent = 1.06
-
-function supportedRunTargets(
-  model: DistanceModel,
-  anchors: readonly DistanceSample[],
-  requestedTargets: readonly number[] | undefined,
-): readonly number[] {
-  if (!requestedTargets) return [5_000, 10_000]
-  const distances = anchors.map((anchor) => anchor.distanceMeters)
-  const minimumDistance = Math.min(...distances)
-  const maximumDistance = Math.max(...distances)
-  return requestedTargets.filter(
-    (distance) =>
-      Number.isFinite(distance) &&
-      distance > 0 &&
-      (distance >= 5_000 || distance >= minimumDistance / 2) &&
-      distance <= maximumDistance * 2 &&
-      // Short CS trials do not establish half-marathon endurance. Riegel alone
-      // systematically underestimates recreational runners' marathon times.
-      (distance <= 10_000 || model.kind === 'power-law') &&
-      (distance < 42_195 || distance <= maximumDistance),
-  )
-}
-
-function fitProvisionalRunModel(samples: readonly DistanceSample[]): {
-  anchor: DistanceSample
-  model: DistanceModel
-  supportingTrainingCount: number
-} | null {
-  let anchor: DistanceSample | null = null
-  let fastestFiveKilometers = Number.POSITIVE_INFINITY
-  let supportingTrainingCount = 0
-  for (const sample of samples) {
-    if (sample.distanceMeters < 5_000 || sample.distanceMeters > 21_100)
-      continue
-    supportingTrainingCount += 1
-    const predictedFiveKilometers =
-      sample.durationSeconds *
-      (5_000 / sample.distanceMeters) ** provisionalRunExponent
-    if (predictedFiveKilometers < fastestFiveKilometers) {
-      anchor = sample
-      fastestFiveKilometers = predictedFiveKilometers
-    }
-  }
-  if (!anchor) return null
-
-  const coefficient =
-    anchor.durationSeconds / anchor.distanceMeters ** provisionalRunExponent
-  return {
-    anchor,
-    model: {
-      kind: 'power-law',
-      powerLawExponent: provisionalRunExponent,
-      predict: (distanceMeters) =>
-        coefficient * distanceMeters ** provisionalRunExponent,
-    },
-    supportingTrainingCount,
-  }
-}
-
-export function analyzeRun(
-  trainings: readonly ActualTraining[],
-  options: DistanceAnalysisOptions<RunningContext>,
-): DistancePerformanceAnalysis | InsufficientPerformanceAnalysis {
-  const samples = preferBenchmarks(
-    eligibleDistanceSamples(
-      trainings,
-      'run',
-      options.context,
-      options.asOfLocalDate,
-    ),
-  )
-  const anchors = selectDistanceAnchors(samples)
-  if (hasDistanceDiversity(anchors)) {
-    const criticalSpeed = anchors.every(
-      (anchor) => anchor.durationSeconds >= 120 && anchor.durationSeconds <= 1_200,
-    )
-      ? fitCriticalSpeed(anchors)
-      : null
-    const powerLaw = fitPowerLaw(anchors)
-    const criticalSpeedError = criticalSpeed
-      ? crossValidationError(anchors, (subset) => fitCriticalSpeed(subset))
-      : Number.POSITIVE_INFINITY
-    const powerLawError = powerLaw
-      ? crossValidationError(anchors, fitPowerLaw)
-      : Number.POSITIVE_INFINITY
-    const model =
-      Math.min(criticalSpeedError, powerLawError) > maximumModelError
-        ? null
-        : criticalSpeed && criticalSpeedError <= powerLawError
-          ? criticalSpeed
-          : powerLaw
-    const result = model
-      ? buildDistanceResult(
-          model,
-          anchors,
-          supportedRunTargets(model, anchors, options.targetDistancesMeters),
-          samples.length,
-          options.targetDistancesMeters !== undefined,
-        )
-      : null
-    if (result) return result
-  }
-
-  const provisional = fitProvisionalRunModel(samples)
-  return provisional
-    ? (buildDistanceResult(
-        provisional.model,
-        [provisional.anchor],
-        supportedRunTargets(provisional.model, [provisional.anchor], options.targetDistancesMeters),
-        provisional.supportingTrainingCount,
-        options.targetDistancesMeters !== undefined,
-      ) ?? insufficient(0, 1))
-    : insufficient(0, 1)
-}
-
 function fastestAtDistance(
   samples: readonly DistanceSample[],
   distanceMeters: number,
@@ -552,18 +371,50 @@ function fitCss(
   }
 }
 
+// Shorter sets such as 50-m drills sit outside the CSS duration range.
+const minimumSwimPhaseMeters = 200
+
+/** Work phases of interval swims from 200 m as separate efforts. */
+function eligibleSwimPhaseSamples(
+  trainings: readonly ActualTraining[],
+  context: SwimmingContext,
+  asOfLocalDate: string,
+): DistanceSample[] {
+  const windowStart = getRollingMonthWindowStart(asOfLocalDate, performanceWindowMonths)
+  return trainings.flatMap((training) =>
+    isComparableContinuousTraining(training, 'swim', context, asOfLocalDate, 'distance', {
+      intervals: true,
+    }) && isInLocalDateWindow(training.localDate, windowStart, asOfLocalDate)
+      ? training.intervals.flatMap((phase) =>
+          phase.kind === 'work' &&
+          (phase.durationSeconds ?? 0) > 0 &&
+          (phase.distanceMeters ?? 0) >= minimumSwimPhaseMeters
+            ? [
+                {
+                  training,
+                  durationSeconds: phase.durationSeconds!,
+                  distanceMeters: phase.distanceMeters!,
+                },
+              ]
+            : [],
+        )
+      : [],
+  )
+}
+
 export function analyzeSwim(
   trainings: readonly ActualTraining[],
   options: DistanceAnalysisOptions<SwimmingContext>,
 ): DistancePerformanceAnalysis | InsufficientPerformanceAnalysis {
-  const samples = preferBenchmarks(
-    eligibleDistanceSamples(
+  const samples = preferBenchmarks([
+    ...eligibleDistanceSamples(
       trainings,
       'swim',
       options.context,
       options.asOfLocalDate,
     ),
-  )
+    ...eligibleSwimPhaseSamples(trainings, options.context, options.asOfLocalDate),
+  ])
   const anchors = selectDistanceAnchors(samples)
   const twoHundred = fastestAtDistance(samples, 200)
   const fourHundred = fastestAtDistance(samples, 400)
@@ -574,9 +425,7 @@ export function analyzeSwim(
       twoHundred,
       fourHundred,
       ...anchors.filter(
-        (sample) =>
-          sample.training.id !== twoHundred.training.id &&
-          sample.training.id !== fourHundred.training.id,
+        (sample) => sample !== twoHundred && sample !== fourHundred,
       ),
     )
   }
@@ -783,29 +632,4 @@ export function analyzeBike(
       ),
     )
   )
-}
-
-export function calculateDisciplineProgressIndex(
-  baselineValue: number,
-  currentValue: number,
-  higherIsBetter: boolean,
-): number | null {
-  if (baselineValue <= 0 || currentValue <= 0) {
-    return null
-  }
-  return higherIsBetter
-    ? (currentValue / baselineValue) * 100
-    : (baselineValue / currentValue) * 100
-}
-
-export function calculateOverallProgressIndex(indices: {
-  swim: number | null
-  bike: number | null
-  run: number | null
-}): number | null {
-  const values = [indices.swim, indices.bike, indices.run]
-  if (values.some((value) => value === null || value <= 0)) {
-    return null
-  }
-  return Math.cbrt(values[0]! * values[1]! * values[2]!)
 }

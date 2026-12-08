@@ -433,9 +433,9 @@ test('Triathlon-Tracker zeigt Modelle und Aktivitätspunkte zugänglich an', asy
       ),
     )
     const trainings = [
-      activity('run-1', 1, 'run', 'road', 300, 1_400),
-      activity('run-2', 2, 'run', 'road', 600, 2_600),
-      activity('run-3', 3, 'run', 'road', 1_200, 5_000),
+      { ...activity('run-1', 1, 'run', 'road', 300, 1_400), averageHeartRateBpm: 178 },
+      { ...activity('run-2', 2, 'run', 'road', 600, 2_600), averageHeartRateBpm: 176 },
+      { ...activity('run-3', 3, 'run', 'road', 1_200, 5_000), averageHeartRateBpm: 182 },
       activity('swim-1', 4, 'swim', 'pool-50', 120, 200),
       activity('swim-2', 5, 'swim', 'pool-50', 260, 400),
       activity('swim-3', 6, 'swim', 'pool-50', 520, 750),
@@ -503,7 +503,12 @@ test('Triathlon-Tracker zeigt Modelle und Aktivitätspunkte zugänglich an', asy
   await expect(
     page.locator('[data-weekly-volume] [role="radiogroup"] [role="radio"]'),
   ).toHaveText(['Zeit pro Woche', 'Distanz pro Woche'])
-  await expect(page.locator('[data-performance-plot]')).toHaveCount(3)
+  const formCard = page.locator('[data-form-card]')
+  await expect(formCard).toHaveAttribute('data-form-card', 'run')
+  await expect(formCard.locator('[data-form-headline]')).toHaveText(/^\d+,\d$/)
+  await formCard.getByRole('radio', { name: 'Schwimmen' }).click()
+  await expect(formCard).toHaveAttribute('data-form-card', 'swim')
+  await expect(formCard.locator('[data-form-headline]')).toHaveText(/^\d+:\d{2}$/)
   await expect(page.locator('[data-weekly-volume] details')).toHaveCount(0)
   await expect(page.getByRole('radio', { name: 'Alles' })).toHaveAttribute(
     'aria-checked',
@@ -535,7 +540,7 @@ test('Triathlon-Tracker zeigt Modelle und Aktivitätspunkte zugänglich an', asy
       order.map((_, index) => index === 0),
     )
     const rank = order.map((segment) =>
-      ['swim', 'bike', 'run', 'strength'].indexOf(segment.discipline ?? ''),
+      ['run', 'bike', 'swim', 'strength'].indexOf(segment.discipline ?? ''),
     )
     expect(rank).toEqual([...rank].sort((a, b) => a - b))
   }
@@ -630,10 +635,6 @@ test(
     await form.getByLabel('Dauer (m:ss / h:mm:ss)').fill('36')
     await form.getByLabel('Maximaler Leistungstest / Wettkampf').check()
     await form.getByRole('button', { name: 'Speichern' }).click()
-    await page.getByRole('tab', { name: 'Rekorde', exact: true }).click()
-    await expect(page.locator('[data-record-card="run"]')).toContainText(
-      '29:40',
-    )
     await page.getByRole('tab', { name: 'Tagebuch', exact: true }).click()
     await page.getByRole('button', { name: 'Bearbeiten: Laufen' }).click()
     const edit = page.getByRole('dialog', { name: 'Training bearbeiten' })
@@ -792,10 +793,6 @@ test(
     await expect(walkDetails.getByText('5 %', { exact: true })).toBeVisible()
     await expect(walkDetails.getByText('300 Hm', { exact: true })).toBeVisible()
     await expect(walkDetails.getByText('5,7', { exact: true })).toBeVisible()
-    await page.getByRole('tab', { name: 'Rekorde', exact: true }).click()
-    await expect(
-      page.locator('[data-walking-record="climbRate"]'),
-    ).toContainText('257 Hm/h')
 
     await page.getByRole('tab', { name: 'Planung', exact: true }).click()
     const strength = page.locator('[data-planned-training="strength-plan"]')

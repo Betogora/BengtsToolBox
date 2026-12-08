@@ -159,7 +159,7 @@ export type InsufficientPerformanceAnalysis = {
 export type DistancePerformanceAnalysis = {
   basis: 'benchmark' | 'training'
   status: 'ready'
-  model: 'critical-speed' | 'critical-swim-speed' | 'power-law'
+  model: 'critical-swim-speed' | 'power-law'
   anchorIds: string[]
   supportingTrainingCount: number
   estimates: PerformanceEstimate[]

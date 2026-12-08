@@ -1,44 +1,8 @@
+import type { ReactNode } from 'react'
+
 import type { Discipline } from '@/apps/triathlon-tracker/types'
 
 export type ChartRange = '4w' | '12w' | '6m' | '1y' | 'all'
-
-export type PerformanceChartPoint = {
-  localDate: string
-  label: string
-  basis: 'benchmark' | 'training' | null
-  primaryValue: number | null
-  secondaryValue: number | null
-  primaryDisplayValue: number | null
-  secondaryDisplayValue: number | null
-}
-
-export type PerformanceActivityPoint = {
-  activityId: string
-  localDate: string
-  label: string
-  value: number
-}
-
-export type PerformancePlot = {
-  id: 'swim' | 'bike' | 'run'
-  title: string
-  primaryLabel: string
-  secondaryLabel: string | null
-  activityLabel: string
-  modelUnit: 'seconds' | 'watts'
-  unit: 'kilometers-per-hour' | 'watts'
-  points: PerformanceChartPoint[]
-  activityPoints: PerformanceActivityPoint[]
-}
-
-export type ProgressChartPoint = {
-  localDate: string
-  label: string
-  swim: number | null
-  bike: number | null
-  run: number | null
-  overall: number | null
-}
 
 export type WeeklyVolumeChartPoint = {
   weekStart: string
@@ -52,23 +16,30 @@ export type WeeklyVolumeChartPoint = {
   runKilometers: number
 }
 
-export type EfficiencyChartPoint = {
-  activityId: string
-  localDate: string
-  averageHeartRateBpm: number
-  speedMetersPerSecond: number
-  normalizedSpeedMetersPerSecond: number
-  trendSpeedMetersPerSecond: number
-  source?: 'continuous' | 'intervals'
-}
+/** `index`: unitless score; pace kinds are seconds per kilometre or per 100 m. */
+export type FormValueKind = 'index' | 'speed' | 'pace-km' | 'pace-100m'
 
-export type EfficiencyPlot = {
-  key: string
+export type FormPlot = {
   id: Discipline
   title: string
-  unitNote?: string
-  referenceHeartRateBpm: number
-  points: EfficiencyChartPoint[]
+  heading: string
+  unitLabel: string
+  valueKind: FormValueKind
+  /** Already formatted; `null` shows a dash. */
+  headline: string | null
+  headlineCaption: ReactNode
+  facts: { label: string; value: ReactNode }[]
+  sessionLabel: string
+  intervalLabel?: string
+  trendLabel: string
+  sessions: {
+    activityId: string
+    localDate: string
+    value: number
+    hollow?: boolean
+    detail?: string
+  }[]
+  trend: { localDate: string; value: number }[]
 }
 
 export type SelectedPoint = {
@@ -78,9 +49,4 @@ export type SelectedPoint = {
   localDate: string
   seriesLabel: string
   isModel: boolean
-  modelDisplayValue?: number | null
-  basis?: 'benchmark' | 'training' | null
-  heartRateBpm?: number
-  actualValue?: number
-  actualLabel?: string
 }

@@ -44,6 +44,25 @@
   flex-direction: column;
 }
 
+.tri-record-card > :first-child {
+  border-bottom-color: transparent;
+  background: color-mix(in srgb, var(--sport-color) 20%, var(--card));
+}
+
+.tri-record-icon {
+  flex-shrink: 0;
+  color: var(--sport-fill);
+}
+
+.dark .tri-record-card > :first-child {
+  background: color-mix(in srgb, var(--sport-color) 80%, #000);
+  color: #fff;
+}
+
+.dark .tri-record-icon {
+  color: inherit;
+}
+
 .tri-record-time {
   font-size: 1.5rem;
   font-weight: 650;
@@ -263,12 +282,15 @@ body:has(.tri-calendar-panel[data-state='inactive']) .tri-calendar-shell-actions
     padding: 1.5rem;
     border-right: 1px solid var(--border);
   }
-  .tri-performance-heading > div:first-child {
+  .tri-performance-tabs {
+    grid-column: 1 / -1;
+  }
+  .tri-performance-heading > .tri-performance-title {
     flex-direction: column;
     align-items: flex-start;
     gap: 0.25rem;
   }
-  .tri-performance-heading > div:last-child {
+  .tri-performance-heading > .tri-performance-summary {
     flex-wrap: wrap;
     align-items: start;
   }
@@ -306,4 +328,14 @@ body:has(.tri-calendar-panel[data-state='inactive']) .tri-calendar-shell-actions
   outline: 2px solid var(--ring);
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tri-volume-canvas .recharts-rectangle,
+  .tri-plot-canvas circle {
+    transition:
+      fill-opacity 180ms ease,
+      stroke-opacity 180ms ease,
+      opacity 180ms ease;
+  }
 }

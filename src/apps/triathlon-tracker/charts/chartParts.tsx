@@ -163,6 +163,11 @@ export function PointDetail({
   )
 }
 
+/** Keeps the card height while no point is hovered or pinned. */
+export function PointDetailSlot() {
+  return <div aria-hidden="true" className="mt-2 min-h-11" data-point-detail-slot />
+}
+
 export function DetailItem({ label, children }: { label?: ReactNode; children: ReactNode }) {
   return (
     <span className="inline-flex items-baseline gap-1 whitespace-nowrap">

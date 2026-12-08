@@ -17,7 +17,7 @@ export const disciplineFillColors = {
 } satisfies Record<Discipline, string>
 
 export const disciplineIcons = { swim: Waves, bike: Bike, run: Footprints }
-export const disciplines = ['swim', 'bike', 'run'] as const
+export const disciplines = ['run', 'bike', 'swim'] as const
 
 export const trainingIcons = { ...disciplineIcons, strength: Dumbbell }
 // Gleicher Wert wie --sport-color für Krafttraining in triathlon-tracker.css.

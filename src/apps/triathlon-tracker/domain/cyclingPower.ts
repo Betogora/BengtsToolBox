@@ -7,6 +7,27 @@ const airDensity = 1.225
 const drivetrainEfficiency = 0.97
 const gravity = 9.81
 
+/** Flat-road power for a steady speed in m/s. */
+export function cyclingPowerAtSpeed(speedMetersPerSecond: number, weightKg: number) {
+  const rolling =
+    rollingResistance * (weightKg + bikeMassKg) * gravity * speedMetersPerSecond
+  const aerodynamic = 0.5 * airDensity * dragAreaSquareMeters * speedMetersPerSecond ** 3
+  return (rolling + aerodynamic) / drivetrainEfficiency
+}
+
+/** Inverse of `cyclingPowerAtSpeed`; the power curve rises monotonically. */
+export function cyclingSpeedAtPower(watts: number, weightKg: number) {
+  if (!(watts > 0)) return 0
+  let slow = 0
+  let fast = 40
+  for (let step = 0; step < 50; step += 1) {
+    const middle = (slow + fast) / 2
+    if (cyclingPowerAtSpeed(middle, weightKg) < watts) slow = middle
+    else fast = middle
+  }
+  return (slow + fast) / 2
+}
+
 export function estimateCyclingPowerWatts(
   training: Pick<ActualTraining, 'discipline' | 'durationSeconds' | 'distanceMeters'>,
   weightKg: number | null,
@@ -23,8 +44,5 @@ export function estimateCyclingPowerWatts(
   ) {
     return null
   }
-  const speed = distanceMeters / durationSeconds
-  const rolling = rollingResistance * (weightKg + bikeMassKg) * gravity * speed
-  const aerodynamic = 0.5 * airDensity * dragAreaSquareMeters * speed ** 3
-  return (rolling + aerodynamic) / drivetrainEfficiency
+  return cyclingPowerAtSpeed(distanceMeters / durationSeconds, weightKg)
 }

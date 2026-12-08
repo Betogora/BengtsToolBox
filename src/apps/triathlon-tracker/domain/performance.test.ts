@@ -7,12 +7,8 @@ import type {
 } from '@/apps/triathlon-tracker/types'
 import {
   analyzeBike,
-  analyzeRun,
   analyzeSwim,
-  calculateDisciplineProgressIndex,
-  calculateOverallProgressIndex,
   getDistanceActivityPerformancePoints,
-  getPowerActivityPerformancePoints,
   isComparableContinuousTraining,
 } from './performance'
 
@@ -40,64 +36,14 @@ function performance(
   }
 }
 
-describe('running performance', () => {
-  it('fits known critical-speed data and predicts 5 km and 10 km', () => {
-    const trainings: ActualTraining[] = [
-      performance('run-1', 'run', 'road', 300, 1_400),
-      performance('run-2', 'run', 'road', 600, 2_600),
-      performance('run-3', 'run', 'road', 1_200, 5_000),
-      performance('old', 'run', 'road', 250, 5_000),
-      performance('slower-5', 'run', 'road', 1_400, 5_000),
-      performance('future-6', 'run', 'road', 900, 10_000),
-      {
-        ...performance('interval-7', 'run', 'road', 200, 5_000),
-        intervals: [
-          {
-            id: 'work',
-            position: 1,
-            kind: 'work',
-            durationSeconds: 200,
-            distanceMeters: 5_000,
-            averageHeartRateBpm: null,
-            averagePowerWatts: null,
-          },
-        ],
-      },
-      { ...performance('walk-8', 'run', 'road', 250, 5_000), isWalk: true },
-    ]
-    trainings[3].localDate = '2025-08-21'
-    trainings[5].localDate = '2026-08-23'
-
-    const result = analyzeRun(trainings, {
-      context: 'road',
-      asOfLocalDate: '2026-08-22',
-    })
-
-    expect(result.status).toBe('ready')
-    if (result.status !== 'ready') return
-    expect(result.model).toBe('critical-speed')
-    expect(result.anchorIds).toEqual(['run-1', 'run-2', 'run-3'])
-    expect(result.estimates).toEqual([
-      { targetDistanceMeters: 5_000, predictedDurationSeconds: 1_200 },
-      { targetDistanceMeters: 10_000, predictedDurationSeconds: 2_450 },
-    ])
-  })
-
-  it('does not mix contexts or project long runs from short-only data', () => {
-    const result = analyzeRun(
-      [
-        performance('run-1', 'run', 'road', 300, 1_400),
-        performance('run-2', 'run', 'road', 600, 2_600),
-        performance('run-3', 'run', 'treadmill', 1_200, 5_000),
-      ],
-      { context: 'road', asOfLocalDate: '2026-08-22' },
-    )
-
-    expect(result).toEqual({
-      status: 'insufficient-data',
-      availableAnchors: 0,
-      requiredAnchors: 1,
-    })
+describe('Vergleichbarkeit und Aktivitätspunkte', () => {
+  it('trennt Distanz- und Leistungsverfügbarkeit nachgetragener Änderungen', () => {
+    const edited = {
+      ...performance('run-3', 'run', 'road', 1_200, 5_000),
+      powerAnalyticsAvailableFromLocalDate: '2026-08-23',
+    }
+    expect(isComparableContinuousTraining(edited, 'run', 'road', '2026-08-22', 'distance')).toBe(true)
+    expect(isComparableContinuousTraining(edited, 'run', 'road', '2026-08-22', 'power')).toBe(false)
   })
 
   it('ordnet ältere Radfahrten ohne Kontext dem Ergometer zu', () => {
@@ -111,78 +57,6 @@ describe('running performance', () => {
     expect(
       isComparableContinuousTraining(ride, 'bike', 'outdoor', '2026-08-22', 'distance'),
     ).toBe(false)
-  })
-
-  it('projects 5 km from one 10 km run and counts repeated efforts as support', () => {
-    const fastest = {
-      ...performance('run-1', 'run', 'road', 2_700, 10_000),
-      averageHeartRateBpm: 172,
-      context: null,
-    }
-    const confirmation = {
-      ...performance('run-2', 'run', 'road', 3_000, 10_000),
-      averageHeartRateBpm: 145,
-      context: null,
-    }
-    const result = analyzeRun(
-      [
-        fastest,
-        confirmation,
-        performance('run-3', 'run', 'treadmill', 2_500, 10_000),
-      ],
-      { context: 'road', asOfLocalDate: '2026-08-22' },
-    )
-
-    expect(result.status).toBe('ready')
-    if (result.status !== 'ready') return
-    expect(result.model).toBe('power-law')
-    expect(result.powerLawExponent).toBe(1.06)
-    expect(result.anchorIds).toEqual(['run-1'])
-    expect(result.supportingTrainingCount).toBe(2)
-    expect(result.estimates).toEqual([
-      {
-        targetDistanceMeters: 5_000,
-        predictedDurationSeconds: expect.closeTo(2_700 * 0.5 ** 1.06, 8),
-      },
-      { targetDistanceMeters: 10_000, predictedDurationSeconds: 2_700 },
-    ])
-  })
-
-  it('does not leak a backdated activity into an earlier model snapshot', () => {
-    const backdated = performance('run-3', 'run', 'road', 1_200, 5_000)
-    backdated.localDate = '2026-08-10'
-    backdated.analyticsAvailableFromLocalDate = '2026-08-23'
-
-    const result = analyzeRun(
-      [
-        performance('run-1', 'run', 'road', 300, 1_400),
-        performance('run-2', 'run', 'road', 600, 2_600),
-        backdated,
-      ],
-      { context: 'road', asOfLocalDate: '2026-08-22' },
-    )
-
-    expect(result).toEqual({
-      status: 'insufficient-data',
-      availableAnchors: 0,
-      requiredAnchors: 1,
-    })
-  })
-
-  it('keeps distance history when only an unused power value was edited', () => {
-    const editedPower = performance('run-3', 'run', 'road', 1_200, 5_000)
-    editedPower.powerAnalyticsAvailableFromLocalDate = '2026-08-23'
-
-    const result = analyzeRun(
-      [
-        performance('run-1', 'run', 'road', 300, 1_400),
-        performance('run-2', 'run', 'road', 600, 2_600),
-        editedPower,
-      ],
-      { context: 'road', asOfLocalDate: '2026-08-22' },
-    )
-
-    expect(result.status).toBe('ready')
   })
 
   it('keeps eligible activity points visible without enough model anchors', () => {
@@ -207,6 +81,33 @@ describe('running performance', () => {
 })
 
 describe('swimming performance', () => {
+  it('nimmt Belastungsphasen ab 200 m als CSS-Anker, kurze Technikserien nicht', () => {
+    const phase = (id: string, distanceMeters: number, durationSeconds: number) => ({
+      id,
+      position: 1,
+      kind: 'work' as const,
+      durationSeconds,
+      distanceMeters,
+      averageHeartRateBpm: null,
+      averagePowerWatts: null,
+    })
+    const set = {
+      ...performance('swim-1', 'swim', 'pool-50', 900, 1_400),
+      intervals: [
+        phase('a', 200, 120),
+        phase('b', 400, 260),
+        phase('c', 800, 560),
+        phase('drill', 50, 55),
+      ],
+    }
+    const result = analyzeSwim([set], { context: 'pool-50', asOfLocalDate: '2026-08-22' })
+
+    expect(result.status).toBe('ready')
+    if (result.status !== 'ready') return
+    expect(result.model).toBe('critical-swim-speed')
+    expect(result.criticalSpeedMetersPerSecond).toBeCloseTo(200 / 140)
+  })
+
   it('uses CSS only for a matching pool context and keeps a third anchor', () => {
     const result = analyzeSwim(
       [
@@ -278,13 +179,6 @@ describe('cycling performance', () => {
     expect(result.criticalPowerWatts).toBeCloseTo(250, 8)
     expect(result.workCapacityJoules).toBeCloseTo(20_000, 8)
     expect(result.criticalPowerWattsPerKg).toBeCloseTo(3.125, 8)
-    expect(
-      getPowerActivityPerformancePoints(trainings, {
-        context: 'indoor',
-        fromLocalDate: '2026-08-01',
-        asOfLocalDate: '2026-08-22',
-      }),
-    ).toHaveLength(3)
   })
 
   it('falls back to an individual distance-time model without power data', () => {
@@ -312,54 +206,7 @@ describe('cycling performance', () => {
   })
 })
 
-describe('progress indices', () => {
-  it('uses direction-aware baselines and a geometric total', () => {
-    const run = calculateDisciplineProgressIndex(1_500, 1_350, false)
-    const swim = calculateDisciplineProgressIndex(600, 540, false)
-    const bike = calculateDisciplineProgressIndex(250, 275, true)
-    expect(run).toBeCloseTo(111.111, 3)
-    expect(calculateOverallProgressIndex({ swim, bike, run })).toBeCloseTo(
-      Math.cbrt(swim! * bike! * run!),
-      8,
-    )
-    expect(calculateOverallProgressIndex({ swim, bike: null, run })).toBeNull()
-  })
-})
-
 describe('wissenschaftliche Modellgrenzen', () => {
-  it('returns supported PR-distance estimates and labels extrapolation without predicting a marathon', () => {
-    const result = analyzeRun(
-      [performance('run-1', 'run', 'road', 4_050, 15_000)],
-      {
-        context: 'road', asOfLocalDate: '2026-08-22',
-        targetDistancesMeters: [1_000, 5_000, 10_000, 21_097.5, 42_195],
-      },
-    )
-    expect(result.status).toBe('ready')
-    if (result.status !== 'ready') return
-    expect(result.basis).toBe('training')
-    expect(result.estimates.map((estimate) => estimate.targetDistanceMeters)).toEqual([5_000, 10_000, 21_097.5])
-    expect(result.estimates.every((estimate) => estimate.extrapolated)).toBe(true)
-    expect(result.estimates[2].predictedDurationSeconds).toBeCloseTo(4_050 * (21_097.5 / 15_000) ** 1.06)
-  })
-
-  it('does not use the short-duration CS asymptote to predict half-marathon endurance', () => {
-    const result = analyzeRun(
-      [
-        performance('run-1', 'run', 'road', 300, 1_400),
-        performance('run-2', 'run', 'road', 600, 2_600),
-        performance('run-3', 'run', 'road', 1_200, 5_000),
-      ],
-      { context: 'road', asOfLocalDate: '2026-08-22', targetDistancesMeters: [1_000, 5_000, 10_000, 21_097.5] },
-    )
-    expect(result.status).toBe('ready')
-    if (result.status !== 'ready') return
-    expect(result.model).toBe('critical-speed')
-    expect(result.estimates.map((estimate) => [estimate.targetDistanceMeters, estimate.extrapolated])).toEqual([
-      [1_000, true], [5_000, false], [10_000, true],
-    ])
-  })
-
   it('allows the maximal 200/400 m CSS benchmark pair and labels longer targets as extrapolations', () => {
     const result = analyzeSwim(
       [
@@ -384,36 +231,6 @@ describe('wissenschaftliche Modellgrenzen', () => {
     expect(result.status).toBe('ready')
     if (result.status !== 'ready') return
     expect(result.anchorIds).toEqual(['bike-1', 'bike-2', 'bike-3'])
-  })
-
-  it('bevorzugt bestätigte Leistungstests gegenüber ungeprüften schnellen Trainings', () => {
-    const result = analyzeRun(
-      [
-        performance('run-1', 'run', 'road', 1800, 6000),
-        {
-          ...performance('run-2', 'run', 'road', 2160, 6000),
-          isBenchmark: true,
-        },
-      ],
-      { context: 'road', asOfLocalDate: '2026-08-22' },
-    )
-    expect(result.status).toBe('ready')
-    if (result.status !== 'ready') return
-    expect(result.basis).toBe('benchmark')
-    expect(result.anchorIds).toEqual(['run-2'])
-  })
-
-  it('verwendet keine veralteten Leistungen für die aktuelle Form', () => {
-    const result = analyzeRun(
-      [
-        {
-          ...performance('run-1', 'run', 'road', 2160, 6000),
-          localDate: '2026-04-01',
-        },
-      ],
-      { context: 'road', asOfLocalDate: '2026-08-22' },
-    )
-    expect(result.status).toBe('insufficient-data')
   })
 
   it('leitet Critical Power nicht aus Sprints oder langen lockeren Ausfahrten ab', () => {

@@ -24,7 +24,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { evenlySpacedTicks, maxTicksForWidth, niceVolumeTicks } from './chartTicks'
-import { AxisBadge, DetailItem, PointDetail } from './chartParts'
+import { AxisBadge, DetailItem, PointDetail, PointDetailSlot } from './chartParts'
+
+const hoverDimmedOpacity = 0.55
 import type { WeeklyVolumeChartPoint } from './chartTypes'
 import {
   canHover,
@@ -119,15 +121,15 @@ export const WeeklyVolumeCard = memo(function WeeklyVolumeCard({
   const unit = isDuration ? 'h' : 'km'
   const allSeries = isDuration
     ? ([
-        { dataKey: 'swimHours', discipline: 'swim' },
-        { dataKey: 'bikeHours', discipline: 'bike' },
         { dataKey: 'runHours', discipline: 'run' },
+        { dataKey: 'bikeHours', discipline: 'bike' },
+        { dataKey: 'swimHours', discipline: 'swim' },
         { dataKey: 'strengthHours', discipline: 'strength' },
       ] as const)
     : ([
-        { dataKey: 'swimKilometers', discipline: 'swim' },
-        { dataKey: 'bikeKilometers', discipline: 'bike' },
         { dataKey: 'runKilometers', discipline: 'run' },
+        { dataKey: 'bikeKilometers', discipline: 'bike' },
+        { dataKey: 'swimKilometers', discipline: 'swim' },
       ] as const)
   const series = allSeries.filter(
     ({ discipline }) => focus === null || focus === discipline,
@@ -154,7 +156,13 @@ export const WeeklyVolumeCard = memo(function WeeklyVolumeCard({
   const accent = focus ? trainingFillColors[focus] : 'var(--foreground)'
   const accentText = focus ? '#fff' : 'var(--background)'
   const barOpacity = (weekStart: string) =>
-    pinnedWeek && weekStart !== pinnedWeek ? dimmedOpacity : 1
+    weekStart === hoveredWeek || weekStart === pinnedWeek
+      ? 1
+      : pinnedWeek
+        ? dimmedOpacity
+        : hoveredWeek
+          ? hoverDimmedOpacity
+          : 1
   const topKey = (point: WeeklyVolumeChartPoint) =>
     series.find(({ dataKey }) => point[dataKey] > 0)?.dataKey
   const bottomKey = (point: WeeklyVolumeChartPoint) =>
@@ -225,7 +233,7 @@ export const WeeklyVolumeCard = memo(function WeeklyVolumeCard({
           <EmptyState>{t('triathlon.charts.noVolume')}</EmptyState>
         ) : (
           <>
-            <div className="h-48 min-w-0 sm:h-56" ref={canvasRef}>
+            <div className="tri-volume-canvas h-48 min-w-0 sm:h-56" ref={canvasRef}>
               <ResponsiveContainer height="100%" width="100%">
                 <BarChart
                   // Recharts stacks bars in registration order, which a filter
@@ -339,7 +347,7 @@ export const WeeklyVolumeCard = memo(function WeeklyVolumeCard({
                 </BarChart>
               </ResponsiveContainer>
             </div>
-            {shownPoint && (
+            {shownPoint ? (
               <PointDetail
                 onClose={pinnedWeek ? () => setPinnedWeek(null) : undefined}
               >
@@ -375,6 +383,8 @@ export const WeeklyVolumeCard = memo(function WeeklyVolumeCard({
                   </DetailItem>
                 )}
               </PointDetail>
+            ) : (
+              <PointDetailSlot />
             )}
           </>
         )}

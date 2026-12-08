@@ -102,7 +102,7 @@ function WeekPoster({
 
 export function CurrentWeekSummary({ week }: { week: WeekStats }) {
   const { locale, t } = useI18n()
-  const disciplines = (['swim', 'bike', 'run'] as const).map((discipline) => ({
+  const disciplines = (['run', 'bike', 'swim'] as const).map((discipline) => ({
     discipline,
     duration: week.byDiscipline[discipline].durationSeconds,
     distance: week.byDiscipline[discipline].distanceMeters,

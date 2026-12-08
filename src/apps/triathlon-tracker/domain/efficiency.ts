@@ -1,10 +1,7 @@
-import type {
-  ActualTraining,
-  Discipline,
-  TrainingContext,
-} from '@/apps/triathlon-tracker/types'
+import type { ActualTraining, CyclingContext } from '@/apps/triathlon-tracker/types'
+import { cyclingPowerAtSpeed, cyclingSpeedAtPower } from './cyclingPower'
 import { addDaysToLocalDate } from './dates'
-import { flatRunningEquivalentSpeed } from './incline'
+import { heartRateTimeConstantSeconds, steadyStateHeartRate } from './heartRateKinetics'
 import { isComparableContinuousTraining, linearRegression } from './performance'
 
 export type EfficiencyPoint = {
@@ -24,13 +21,14 @@ export type EfficiencyTrend = {
 
 const minimumDurationSeconds = 600
 const trendWindowDays = 28
-const heartRateTimeConstantSeconds = 60
 const minimumPhaseSeconds = 2 * heartRateTimeConstantSeconds
-const minimumSpeedSpreadMetersPerSecond = 1 / 3.6
-const walkRunTransitionMetersPerSecond = 2
+const minimumPowerSpreadWatts = 15
 const maximumWeightSeconds = 5_400
 const outlierShare = 0.15
 const minimumHeartRateReserve = 10
+// Without a stored weight the rolling share assumes this rider; it only bends
+// the speed-power curve slightly.
+const fallbackRiderWeightKg = 75
 
 function median(values: readonly number[]) {
   const sorted = [...values].sort((left, right) => left - right)
@@ -38,23 +36,6 @@ function median(values: readonly number[]) {
   return sorted.length % 2
     ? sorted[middle]
     : (sorted[middle - 1] + sorted[middle]) / 2
-}
-
-/**
- * Heart rate a phase was heading towards, from first-order kinetics:
- * HR(t) = HRss + (HRstart − HRss)·e^(−t/τ). Without a start value only
- * phases of three time constants count, where the end value is settled.
- */
-export function steadyStateHeartRate(
-  endBpm: number,
-  startBpm: number | null,
-  durationSeconds: number,
-): number | null {
-  const decay = Math.exp(-durationSeconds / heartRateTimeConstantSeconds)
-  if (startBpm === null) {
-    return durationSeconds >= 3 * heartRateTimeConstantSeconds ? endBpm : null
-  }
-  return (endBpm - startBpm * decay) / (1 - decay)
 }
 
 function robustTrend(
@@ -86,10 +67,7 @@ type Sample = {
   source: EfficiencyPoint['source']
 }
 
-function intervalSample(
-  training: ActualTraining,
-  equivalentSpeed: (rawSpeed: number, isWalk: boolean) => number,
-): Sample | null {
+function intervalSample(training: ActualTraining, weightKg: number): Sample | null {
   const phases = training.intervals.flatMap((phase, index) => {
     const end = phase.endHeartRateBpm ?? null
     if (
@@ -107,29 +85,22 @@ function intervalSample(
       phase.durationSeconds,
     )
     if (heartRate === null || heartRate < 30 || heartRate > 250) return []
-    const rawSpeed = phase.distanceMeters / phase.durationSeconds
+    const speed = phase.distanceMeters / phase.durationSeconds
     return [
       {
         kind: phase.kind,
         durationSeconds: phase.durationSeconds,
         heartRate,
-        speed: equivalentSpeed(
-          rawSpeed,
-          Boolean(training.isWalk) || rawSpeed < walkRunTransitionMetersPerSecond,
-        ),
+        speed,
+        watts: cyclingPowerAtSpeed(speed, weightKg),
       },
     ]
   })
-  const speeds = phases.map((phase) => phase.speed)
-  if (
-    phases.length < 2 ||
-    Math.max(...speeds) - Math.min(...speeds) < minimumSpeedSpreadMetersPerSecond
-  ) {
+  const watts = phases.map((phase) => phase.watts)
+  if (phases.length < 2 || Math.max(...watts) - Math.min(...watts) < minimumPowerSpreadWatts) {
     return null
   }
-  const line = linearRegression(
-    phases.map((phase) => [phase.speed, phase.heartRate]),
-  )
+  const line = linearRegression(phases.map((phase) => [phase.watts, phase.heartRate]))
   if (!line || line.slope <= 0) return null
   const work = phases.filter((phase) => phase.kind === 'work')
   const shown = work.length > 0 ? work : phases
@@ -147,42 +118,43 @@ function intervalSample(
       maximumWeightSeconds,
     ),
     referenceCandidates: phases.map((phase) => phase.heartRate),
-    normalizedAt: (reference) => (reference - line.intercept) / line.slope,
+    normalizedAt: (reference) =>
+      cyclingSpeedAtPower((reference - line.intercept) / line.slope, weightKg),
     source: 'intervals',
   }
 }
 
-/** Efficiency factor (speed / heart rate, Friel); with a resting heart rate only the reserve counts (Karvonen). */
-export function getEfficiencyTrend(
+/**
+ * Bike speed at a reference heart rate. Speed becomes estimated power, power
+ * scales with the heart-rate reserve (efficiency factor, Friel/Karvonen) and
+ * turns back into speed, so air drag does not inflate fast rides.
+ */
+export function getBikeEfficiencyTrend(
   trainings: readonly ActualTraining[],
   options: {
-    discipline: Discipline
-    context: TrainingContext
+    context: CyclingContext
     fromLocalDate: string
     asOfLocalDate: string
-    isWalk?: boolean
     restingHeartRateBpm?: number | null
+    weightKg?: number | null
   },
 ): EfficiencyTrend | null {
   const restingHeartRate = options.restingHeartRateBpm ?? 0
+  const weightKg =
+    options.weightKg && options.weightKg > 0 ? options.weightKg : fallbackRiderWeightKg
   const comparable = (training: ActualTraining, intervals: boolean) =>
     isComparableContinuousTraining(
       training,
-      options.discipline,
+      'bike',
       options.context,
       options.asOfLocalDate,
       'distance',
-      { isWalk: options.isWalk, allowIncline: true, intervals },
+      { intervals },
     )
-  const equivalentSpeed =
-    (training: ActualTraining) => (rawSpeed: number, isWalk: boolean) =>
-      options.discipline === 'run'
-        ? flatRunningEquivalentSpeed(rawSpeed, training.inclinePercent ?? 0, isWalk)
-        : rawSpeed
   const samples = trainings
     .flatMap((training): Sample[] => {
       if (comparable(training, true)) {
-        const sample = intervalSample(training, equivalentSpeed(training))
+        const sample = intervalSample(training, weightKg)
         return sample ? [sample] : []
       }
       const heartRate = training.averageHeartRateBpm
@@ -202,10 +174,8 @@ export function getEfficiencyTrend(
       ) {
         return []
       }
-      const speedMetersPerSecond = equivalentSpeed(training)(
-        training.distanceMeters / training.durationSeconds,
-        training.isWalk ?? false,
-      )
+      const speedMetersPerSecond = training.distanceMeters / training.durationSeconds
+      const watts = cyclingPowerAtSpeed(speedMetersPerSecond, weightKg)
       return [
         {
           activityId: training.id,
@@ -215,8 +185,10 @@ export function getEfficiencyTrend(
           weightSeconds: Math.min(training.durationSeconds, maximumWeightSeconds),
           referenceCandidates: [heartRate],
           normalizedAt: (reference) =>
-            (speedMetersPerSecond * (reference - restingHeartRate)) /
-            (heartRate - restingHeartRate),
+            cyclingSpeedAtPower(
+              (watts * (reference - restingHeartRate)) / (heartRate - restingHeartRate),
+              weightKg,
+            ),
           source: 'continuous',
         },
       ]

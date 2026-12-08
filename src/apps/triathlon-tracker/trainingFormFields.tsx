@@ -60,7 +60,7 @@ export function DisciplineSelect({
         <SelectValue />
       </IftaSelectTrigger>
       <SelectContent className="triathlon-tracker">
-        {(['swim', 'bike', 'run', 'strength'] as const).map((discipline) => (
+        {(['run', 'bike', 'swim', 'strength'] as const).map((discipline) => (
           <SelectItem key={discipline} value={discipline}>
             {getDisciplineLabel(discipline, t)}
           </SelectItem>

@@ -9,7 +9,6 @@ import type {
 } from '@/apps/triathlon-tracker/types'
 import { getCurrentLocalDate } from '@/apps/triathlon-tracker/domain/dates'
 import { getPersonalRecords } from '@/apps/triathlon-tracker/domain/personalRecords'
-import { analyzeRun } from '@/apps/triathlon-tracker/domain/performance'
 
 type StoredActualTraining = Omit<ActualTraining, 'context'> & {
   context: ActualTraining['context'] | 'track'
@@ -231,7 +230,6 @@ describe('useTriathlonTracker', () => {
     expect(
       getPersonalRecords(tracker.actualTrainings, options).distanceRecords[1].record?.trainingId,
     ).toBe('track-run')
-    expect(analyzeRun(tracker.actualTrainings, options).status).toBe('ready')
     expect(
       getPersonalRecords(tracker.actualTrainings, { ...options, context: 'treadmill' }).distanceRecords[1].record,
     ).toBeNull()

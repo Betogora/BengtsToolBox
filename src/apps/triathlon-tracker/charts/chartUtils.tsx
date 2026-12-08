@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-import { useI18n } from '@/lib/i18n'
 import { evenlySpacedTimestamps, maxTicksForWidth } from './chartTicks'
-import type { PerformancePlot, SelectedPoint } from './chartTypes'
+import type { SelectedPoint } from './chartTypes'
 
 export function formatClock(value: number) {
   const rounded = Math.max(0, Math.round(value))
@@ -22,32 +21,6 @@ export function disciplineKey(value: unknown) {
   return 'triathlon.discipline.run' as const
 }
 
-// Gleiche Fläche und Schrift wie der Toolbox-Tooltip (.btb-tooltip in globals.css).
-export const tooltipContentStyle = {
-  background: 'var(--popover)',
-  border: '1px solid var(--border)',
-  borderRadius: 'var(--radius-md)',
-  color: 'var(--popover-foreground)',
-  maxWidth: 'min(320px, calc(100vw - 32px))',
-  padding: '8px 11px 9px',
-  fontSize: 12,
-  lineHeight: '16px',
-  whiteSpace: 'normal' as const,
-  boxShadow: 'var(--btb-shadow-overlay)',
-}
-
-export const tooltipLabelStyle = {
-  fontWeight: 650,
-  marginBottom: 2,
-}
-
-export const tooltipItemStyle = {
-  color: 'var(--popover-foreground)',
-  fontWeight: 500,
-  padding: 0,
-  whiteSpace: 'normal' as const,
-}
-
 export const gridProps = {
   stroke: 'var(--border-strong, var(--border))',
   strokeDasharray: '1 5',
@@ -56,7 +29,6 @@ export const gridProps = {
 }
 export const tickStyle = { fill: 'var(--muted-foreground)', fontSize: 11 }
 export const activityOpacity = 0.45
-export const secondaryOpacity = 0.55
 export const dimmedOpacity = 0.25
 const halfDayMs = 43_200_000
 const dayMs = 2 * halfDayMs
@@ -117,51 +89,6 @@ export function endLabel(lastIndex: number, text: string, color: string, opacity
   }
 }
 
-export function lastIndexWhere<T>(items: readonly T[], predicate: (item: T) => boolean) {
-  for (let index = items.length - 1; index >= 0; index -= 1) {
-    if (predicate(items[index])) return index
-  }
-  return -1
-}
-
-export function useValueFormatters(plot: Pick<PerformancePlot, 'id' | 'modelUnit' | 'unit'>) {
-  const { formatNumber } = useI18n()
-  const isPace = plot.id !== 'bike'
-  const unitLabel = isPace
-    ? plot.id === 'swim'
-      ? '100 m'
-      : 'km'
-    : plot.unit === 'watts'
-      ? 'W'
-      : 'km/h'
-  const axisValue = (value: number) =>
-    isPace
-      ? formatClock(value)
-      : formatNumber(value, {
-          maximumFractionDigits: plot.unit === 'watts' ? 0 : 1,
-        })
-  const valueWithUnit = (value: number) =>
-    isPace ? `${formatClock(value)} /${unitLabel}` : `${axisValue(value)} ${unitLabel}`
-  const modelValue = (value: number) =>
-    plot.modelUnit === 'seconds'
-      ? formatClock(value)
-      : `${formatNumber(value, { maximumFractionDigits: 0 })} W`
-  const difference = (value: number, reference: number) => {
-    const change = value - reference
-    const sign = change > 0 ? '+' : change < 0 ? '−' : '±'
-    return `${sign}${valueWithUnit(Math.abs(change))}`
-  }
-  const delta = (value: number, reference: number) => {
-    const change = value - reference
-    const sign = change > 0 ? '+' : change < 0 ? '−' : '±'
-    const percent = formatNumber(Math.abs((value / reference - 1) * 100), {
-      maximumFractionDigits: 1,
-    })
-    return `${difference(value, reference)} (${sign}${percent} %)`
-  }
-  return { isPace, unitLabel, axisValue, valueWithUnit, modelValue, difference, delta }
-}
-
 export function usePinnedTimeAxis(span: readonly [number, number] | null) {
   const [pinned, setPinned] = useState<SelectedPoint | null>(null)
   const [hovered, setHovered] = useState<SelectedPoint | null>(null)
@@ -173,11 +100,10 @@ export function usePinnedTimeAxis(span: readonly [number, number] | null) {
     const emptyEnd = Date.parse(`${emptyEndDate}T12:00:00Z`)
     const startTimestamp = start ?? emptyEnd - 27 * dayMs
     const endTimestamp = end ?? emptyEnd
+    // Keeps edge points (radius plus pin ring) inside the plot clip.
+    const padding = Math.max(halfDayMs, (endTimestamp - startTimestamp) * 0.03)
     return {
-      domain: [startTimestamp - halfDayMs, endTimestamp + halfDayMs] as [
-        number,
-        number,
-      ],
+      domain: [startTimestamp - padding, endTimestamp + padding] as [number, number],
       ticks: evenlySpacedTimestamps(
         startTimestamp,
         endTimestamp,

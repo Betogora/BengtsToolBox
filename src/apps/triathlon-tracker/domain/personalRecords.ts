@@ -3,7 +3,6 @@ import type {
   Discipline,
   TrainingContext,
 } from '@/apps/triathlon-tracker/types'
-import { climbMeters } from './incline'
 import { isComparableContinuousTraining } from './performance'
 
 export const personalRecordDistances = {
@@ -14,21 +13,45 @@ export const personalRecordDistances = {
 
 export const personalRecordPowerDurations = [300, 1_200] as const
 
+/** `interval`: taken from a work phase at its average speed or power. */
+export type RecordSource = 'training' | 'interval'
+
 export type DistanceRecord = {
   trainingId: string
   localDate: string
   durationSeconds: number
+  source: RecordSource
 }
 
 export type PowerRecord = {
   trainingId: string
   localDate: string
   averagePowerWatts: number
+  source: RecordSource
 }
 
 export type PersonalRecords = {
   distanceRecords: { targetDistanceMeters: number; record: DistanceRecord | null }[]
   powerRecords: { targetDurationSeconds: number; record: PowerRecord | null }[]
+}
+
+type Effort = {
+  training: ActualTraining
+  durationSeconds: number
+  distanceMeters: number | null
+  averagePowerWatts: number | null
+  source: RecordSource
+}
+
+const isPositive = (value: number | null | undefined): value is number =>
+  value !== null && value !== undefined && Number.isFinite(value) && value > 0
+
+function isEarlier(candidate: Effort, current: { localDate: string; trainingId: string }) {
+  return (
+    candidate.training.localDate < current.localDate ||
+    (candidate.training.localDate === current.localDate &&
+      candidate.training.id < current.trainingId)
+  )
 }
 
 export function getPersonalRecords(
@@ -39,38 +62,77 @@ export function getPersonalRecords(
     asOfLocalDate: string
   },
 ): PersonalRecords {
-  const comparable = trainings
-    .filter(
-      (training) =>
-        training.durationSeconds !== null &&
-        Number.isFinite(training.durationSeconds) &&
-        training.durationSeconds > 0 &&
-        isComparableContinuousTraining(
-          training,
-          options.discipline,
-          options.context,
-          options.asOfLocalDate,
-          'distance',
-        ),
+  const comparable = (
+    training: ActualTraining,
+    metric: 'distance' | 'power',
+    intervals: boolean,
+  ) =>
+    isComparableContinuousTraining(
+      training,
+      options.discipline,
+      options.context,
+      options.asOfLocalDate,
+      metric,
+      { intervals },
     )
-    .sort(
-      (left, right) =>
-        left.localDate.localeCompare(right.localDate) ||
-        left.id.localeCompare(right.id),
-    )
+  const efforts = (metric: 'distance' | 'power'): Effort[] =>
+    trainings.flatMap((training): Effort[] => {
+      if (comparable(training, metric, false)) {
+        return isPositive(training.durationSeconds)
+          ? [
+              {
+                training,
+                durationSeconds: training.durationSeconds,
+                distanceMeters: training.distanceMeters,
+                averagePowerWatts: training.averagePowerWatts,
+                source: 'training',
+              },
+            ]
+          : []
+      }
+      if (!comparable(training, metric, true)) return []
+      return training.intervals.flatMap((phase): Effort[] =>
+        phase.kind === 'work' && isPositive(phase.durationSeconds)
+          ? [
+              {
+                training,
+                durationSeconds: phase.durationSeconds,
+                distanceMeters: phase.distanceMeters,
+                averagePowerWatts: phase.averagePowerWatts,
+                source: 'interval',
+              },
+            ]
+          : [],
+      )
+    })
 
+  const distanceEfforts = efforts('distance')
   const distanceRecords = personalRecordDistances[options.discipline].map(
     (targetDistanceMeters) => {
       let record: DistanceRecord | null = null
-      for (const training of comparable) {
+      for (const effort of distanceEfforts) {
+        if (!isPositive(effort.distanceMeters)) continue
+        // Whole sessions count only at their exact distance; a phase holds
+        // its average speed, so any shorter target fits inside it.
+        const durationSeconds =
+          effort.source === 'training'
+            ? effort.distanceMeters === targetDistanceMeters
+              ? effort.durationSeconds
+              : null
+            : effort.distanceMeters >= targetDistanceMeters
+              ? (effort.durationSeconds * targetDistanceMeters) / effort.distanceMeters
+              : null
         if (
-          training.distanceMeters === targetDistanceMeters &&
-          (!record || training.durationSeconds! < record.durationSeconds)
+          durationSeconds !== null &&
+          (!record ||
+            durationSeconds < record.durationSeconds ||
+            (durationSeconds === record.durationSeconds && isEarlier(effort, record)))
         ) {
           record = {
-            trainingId: training.id,
-            localDate: training.localDate,
-            durationSeconds: training.durationSeconds!,
+            trainingId: effort.training.id,
+            localDate: effort.training.localDate,
+            durationSeconds,
+            source: effort.source,
           }
         }
       }
@@ -78,32 +140,28 @@ export function getPersonalRecords(
     },
   )
 
+  const powerEfforts = options.discipline === 'bike' ? efforts('power') : []
   const powerRecords =
     options.discipline === 'bike'
       ? personalRecordPowerDurations.map((targetDurationSeconds) => {
           let record: PowerRecord | null = null
-          for (const training of trainings) {
-            if (
-              training.durationSeconds !== targetDurationSeconds ||
-              training.averagePowerWatts === null ||
-              !Number.isFinite(training.averagePowerWatts) ||
-              training.averagePowerWatts <= 0 ||
-              !isComparableContinuousTraining(
-                training, 'bike', options.context, options.asOfLocalDate, 'power',
-              )
-            ) continue
+          for (const effort of powerEfforts) {
+            const fits =
+              effort.source === 'training'
+                ? effort.durationSeconds === targetDurationSeconds
+                : effort.durationSeconds >= targetDurationSeconds
+            if (!fits || !isPositive(effort.averagePowerWatts)) continue
             if (
               !record ||
-              training.averagePowerWatts > record.averagePowerWatts ||
-              (training.averagePowerWatts === record.averagePowerWatts &&
-                (training.localDate < record.localDate ||
-                  (training.localDate === record.localDate &&
-                    training.id < record.trainingId)))
+              effort.averagePowerWatts > record.averagePowerWatts ||
+              (effort.averagePowerWatts === record.averagePowerWatts &&
+                isEarlier(effort, record))
             ) {
               record = {
-                trainingId: training.id,
-                localDate: training.localDate,
-                averagePowerWatts: training.averagePowerWatts,
+                trainingId: effort.training.id,
+                localDate: effort.training.localDate,
+                averagePowerWatts: effort.averagePowerWatts,
+                source: effort.source,
               }
             }
           }
@@ -112,59 +170,4 @@ export function getPersonalRecords(
       : []
 
   return { distanceRecords, powerRecords }
-}
-
-export type ClimbRecord = {
-  trainingId: string
-  localDate: string
-  value: number
-}
-
-export type WalkingClimbRecords = {
-  climbRate: ClimbRecord | null
-}
-
-const minimumClimbRateDurationSeconds = 1_200
-
-function betterRecord(
-  current: ClimbRecord | null,
-  candidate: ClimbRecord,
-) {
-  return !current ||
-    candidate.value > current.value ||
-    (candidate.value === current.value &&
-      (candidate.localDate < current.localDate ||
-        (candidate.localDate === current.localDate &&
-          candidate.trainingId < current.trainingId)))
-    ? candidate
-    : current
-}
-
-export function getWalkingClimbRecords(
-  trainings: readonly ActualTraining[],
-  asOfLocalDate: string,
-): WalkingClimbRecords {
-  let climbRate: ClimbRecord | null = null
-  for (const training of trainings) {
-    const incline = training.inclinePercent ?? 0
-    if (
-      incline <= 0 ||
-      !training.durationSeconds ||
-      !training.distanceMeters ||
-      training.durationSeconds < minimumClimbRateDurationSeconds ||
-      training.distanceMeters <= 0 ||
-      !isComparableContinuousTraining(
-        training, 'run', 'treadmill', asOfLocalDate, 'distance',
-        { isWalk: true, allowIncline: true },
-      )
-    ) continue
-    climbRate = betterRecord(climbRate, {
-      trainingId: training.id,
-      localDate: training.localDate,
-      value:
-        (climbMeters(training.distanceMeters, incline) / training.durationSeconds) *
-        3_600,
-    })
-  }
-  return { climbRate }
 }

@@ -272,7 +272,9 @@ export function JournalTrainingDetails({ training }: { training: ActualTraining 
       <dl
         className={cn(
           'grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4',
-          hasPhases ? 'lg:grid-cols-2 lg:content-between' : 'lg:grid-cols-6',
+          hasPhases
+            ? 'lg:grid-cols-2 lg:content-between'
+            : 'lg:flex lg:flex-wrap lg:gap-x-10',
         )}
       >
         {metrics.map(([label, value]) => (

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ActualTraining } from '@/apps/triathlon-tracker/types'
-import { getPersonalRecords, getWalkingClimbRecords } from './personalRecords'
+import { getPersonalRecords } from './personalRecords'
 
 function training(overrides: Partial<ActualTraining> = {}): ActualTraining {
   return {
@@ -25,18 +25,18 @@ describe('measured personal records', () => {
     ], options)
     expect(result.distanceRecords).toEqual([
       { targetDistanceMeters: 1_000, record: null },
-      { targetDistanceMeters: 5_000, record: { trainingId: 'run', localDate: '2025-01-10', durationSeconds: 1_200 } },
+      { targetDistanceMeters: 5_000, record: { trainingId: 'run', localDate: '2025-01-10', durationSeconds: 1_200, source: 'training' } },
       { targetDistanceMeters: 10_000, record: null },
-      { targetDistanceMeters: 21_097.5, record: { trainingId: 'half', localDate: '2025-01-10', durationSeconds: 6_000 } },
+      { targetDistanceMeters: 21_097.5, record: { trainingId: 'half', localDate: '2025-01-10', durationSeconds: 6_000, source: 'training' } },
       { targetDistanceMeters: 42_195, record: null },
     ])
     expect(result.powerRecords).toEqual([])
   })
 
-  it('excludes other contexts, structured intervals, future and retrospectively unavailable results', () => {
+  it('excludes other contexts, rest phases, future and retrospectively unavailable results', () => {
     const excluded = [
       training({ context: 'treadmill' }),
-      training({ intervals: [{ id: 'work', position: 1, kind: 'work', durationSeconds: 1_200, distanceMeters: 5_000, averageHeartRateBpm: null, averagePowerWatts: null }] }),
+      training({ intervals: [{ id: 'rest', position: 1, kind: 'rest', durationSeconds: 1_200, distanceMeters: 5_000, averageHeartRateBpm: null, averagePowerWatts: null }] }),
       training({ localDate: '2026-10-04' }),
       training({ analyticsAvailableFromLocalDate: '2026-10-04' }),
       training({ distanceAnalyticsAvailableFromLocalDate: '2026-10-04' }),
@@ -57,27 +57,41 @@ describe('measured personal records', () => {
     ]
     const result = getPersonalRecords(rides, { ...options, discipline: 'bike', context: 'indoor' })
     expect(result.powerRecords).toEqual([
-      { targetDurationSeconds: 300, record: { trainingId: 'five', localDate: '2025-01-10', averagePowerWatts: 350 } },
-      { targetDurationSeconds: 1_200, record: { trainingId: 'twenty', localDate: '2025-01-10', averagePowerWatts: 280 } },
+      { targetDurationSeconds: 300, record: { trainingId: 'five', localDate: '2025-01-10', averagePowerWatts: 350, source: 'training' } },
+      { targetDurationSeconds: 1_200, record: { trainingId: 'twenty', localDate: '2025-01-10', averagePowerWatts: 280, source: 'training' } },
     ])
     expect(result.distanceRecords.every((slot) => slot.record === null)).toBe(true)
   })
 
-  it('wertet Steigungsgehen als Steigrate und hält geneigte Läufe aus Laufrekorden heraus', () => {
-    const walk = (overrides: Partial<ActualTraining>) =>
-      training({ isWalk: true, context: 'treadmill', inclinePercent: 5, durationSeconds: 3_600, distanceMeters: 6_000, ...overrides })
-    const result = getWalkingClimbRecords([
-      walk({ id: 'steady' }),
-      walk({ id: 'short-steep', inclinePercent: 12, durationSeconds: 900, distanceMeters: 1_500 }),
-      walk({ id: 'long', durationSeconds: 5_400, distanceMeters: 8_400 }),
-      walk({ id: 'flat', inclinePercent: 0 }),
-      training({ id: 'incline-run', context: 'treadmill', inclinePercent: 8 }),
-    ], '2026-10-03')
-    expect(result.climbRate).toMatchObject({ trainingId: 'steady' })
-    expect(result.climbRate?.value).toBeCloseTo(299.6, 1)
+  it('nimmt beste Abschnitte aus Belastungsphasen und hält geneigte Läufe heraus', () => {
+    const phase = (kind: 'work' | 'rest', durationSeconds: number, distanceMeters: number) => ({
+      id: `${kind}-${durationSeconds}`, position: 1, kind, durationSeconds, distanceMeters,
+      averageHeartRateBpm: null, averagePowerWatts: null,
+    })
+    const blocks = training({
+      id: 'blocks', context: 'treadmill', durationSeconds: 3_000, distanceMeters: 7_650,
+      intervals: [phase('rest', 900, 1_950), phase('work', 1_800, 5_050), phase('rest', 300, 650)],
+    })
+    const result = getPersonalRecords([blocks], { ...options, context: 'treadmill' })
+
+    expect(result.distanceRecords[0].record).toMatchObject({ trainingId: 'blocks', source: 'interval' })
+    expect(result.distanceRecords[0].record?.durationSeconds).toBeCloseTo(356.4, 1)
+    expect(result.distanceRecords[1].record?.durationSeconds).toBeCloseTo(1_782.2, 1)
+    expect(result.distanceRecords[2].record).toBeNull()
     expect(getPersonalRecords(
-      [training({ context: 'treadmill', inclinePercent: 2 })],
+      [training({ context: 'treadmill', inclinePercent: 2 }), { ...blocks, inclinePercent: 2 }],
       { ...options, context: 'treadmill' },
-    ).distanceRecords[1].record).toBeNull()
+    ).distanceRecords.every((slot) => slot.record === null)).toBe(true)
+  })
+
+  it('wertet längere Belastungsphasen auch als Leistungsrekord', () => {
+    const ride = training({
+      id: 'sweet-spot', discipline: 'bike', context: 'indoor', durationSeconds: 3_600, distanceMeters: null,
+      intervals: [{ id: 'work', position: 1, kind: 'work', durationSeconds: 1_500, distanceMeters: null, averageHeartRateBpm: null, averagePowerWatts: 260 }],
+    })
+    const result = getPersonalRecords([ride], { ...options, discipline: 'bike', context: 'indoor' })
+
+    expect(result.powerRecords.map((slot) => slot.record?.averagePowerWatts)).toEqual([260, 260])
+    expect(result.powerRecords[0].record?.source).toBe('interval')
   })
 })
