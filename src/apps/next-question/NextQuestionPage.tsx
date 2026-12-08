@@ -17,7 +17,6 @@ import { AppPageHeader } from '@/apps/shared/components/AppPageHeader'
 import { EmptyState } from '@/apps/shared/components/EmptyState'
 import { Button } from '@/components/ui/button'
 import {
-  Card,
   CardContent,
   CardDescription,
   CardHeader,
@@ -120,7 +119,7 @@ export function NextQuestionPage() {
         </Notice>
       )}
 
-      <Card aria-busy={isCatalogLoading} className="overflow-hidden">
+      <div aria-busy={isCatalogLoading} className="grid">
         {isCatalogLoading ? (
           <CardHeader
             aria-live="polite"
@@ -155,9 +154,9 @@ export function NextQuestionPage() {
             </Button>
           </CardHeader>
         ) : (
-          <CardContent className="grid gap-7 p-5 sm:p-6">
+          <CardContent className="grid gap-7 p-0">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <span className="type-label inline-flex min-w-0 items-center gap-2 rounded-md bg-secondary px-3 py-2 text-primary">
+            <span className="type-label inline-flex min-w-0 items-center gap-2 rounded-md bg-secondary-hover px-3 py-2 text-primary">
               <Globe2 className="size-4 shrink-0" />
               <span className="truncate">
                 {currentQuestion?.category ?? t('nextQuestion.categoryFallback')}
@@ -286,7 +285,7 @@ export function NextQuestionPage() {
           )}
           </CardContent>
         )}
-      </Card>
+      </div>
     </AppPage>
   )
 }

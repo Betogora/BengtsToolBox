@@ -123,11 +123,11 @@ test('Sushi Map unterstützt Karten-, Dialog- und Tabellenfluss responsiv', { ta
   const historyOpening = await page.getByRole('button', { name: 'Datensatz' }).evaluate(async (button) => {
     button.click()
     await Promise.resolve()
-    const card = button.closest('[data-slot="card"]')
+    const section = button.closest('[data-slot="disclosure-section"]')
     return {
       isExpanded: button.getAttribute('aria-expanded'),
-      isLoading: Boolean(card?.querySelector('[role="status"]')),
-      dateInputs: card?.querySelectorAll('input[aria-label="Datum"]').length,
+      isLoading: Boolean(section?.querySelector('[role="status"]')),
+      dateInputs: section?.querySelectorAll('input[aria-label="Datum"]').length,
     }
   })
   expect(historyOpening).toEqual({ isExpanded: 'true', isLoading: true, dateInputs: 0 })

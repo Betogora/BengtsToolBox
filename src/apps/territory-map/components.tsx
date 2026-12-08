@@ -28,7 +28,6 @@ import type { useTerritoryMap } from '@/apps/territory-map/hooks/useTerritoryMap
 import { ConfirmButton } from '@/apps/shared/components/ConfirmButton'
 import { EmptyState } from '@/apps/shared/components/EmptyState'
 import { Button } from '@/components/ui/button'
-import { CardHeader, CardTitle } from '@/components/ui/card'
 import { DatePicker } from '@/components/ui/DatePicker'
 import {
   Dialog,
@@ -37,7 +36,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { DisclosureIndicator } from '@/components/ui/disclosure'
+import { DisclosureIndicator, DisclosureSectionHeader } from '@/components/ui/disclosure'
 import { IftaSelectTrigger } from '@/components/ui/ifta-field'
 import {
   Select,
@@ -90,22 +89,22 @@ export function CollapsibleCardHeader({
   title: string
 }) {
   return (
-    <CardHeader className="p-4 sm:p-6">
+    <DisclosureSectionHeader>
       <button
         aria-expanded={isOpen}
-        className="flex min-h-11 w-full min-w-0 items-center justify-between gap-3 rounded-md px-0 py-1 text-left outline-none transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+        className="flex min-h-11 w-full min-w-0 items-center justify-between gap-3 rounded-md px-0 py-1 text-left outline-none transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         type="button"
         onClick={onToggle}
       >
         <span className="flex min-w-0 items-center gap-2">
           <span className="shrink-0 text-primary">{icon}</span>
-          <CardTitle className="min-w-0 truncate text-base">
+          <span className="type-action min-w-0 truncate">
             {title}
-          </CardTitle>
+          </span>
         </span>
         <DisclosureIndicator isOpen={isOpen} />
       </button>
-    </CardHeader>
+    </DisclosureSectionHeader>
   )
 }
 

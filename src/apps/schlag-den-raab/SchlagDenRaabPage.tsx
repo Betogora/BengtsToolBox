@@ -22,7 +22,12 @@ import { EmptyState } from '@/apps/shared/components/EmptyState'
 import { InlineTextEdit } from '@/apps/shared/components/InlineTextEdit'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { DisclosureIndicator } from '@/components/ui/disclosure'
+import {
+  DisclosureIndicator,
+  DisclosureSection,
+  DisclosureSectionContent,
+  DisclosureSectionHeader,
+} from '@/components/ui/disclosure'
 import {
   Card,
   CardContent,
@@ -329,8 +334,8 @@ function ArchiveSection({
   const [isOpen, setIsOpen] = useState(false)
 
   return (
-    <Card>
-      <CardHeader>
+    <DisclosureSection>
+      <DisclosureSectionHeader>
         <button
           className="flex min-h-11 w-full min-w-0 items-center gap-2 text-left"
           aria-expanded={isOpen}
@@ -341,9 +346,9 @@ function ArchiveSection({
           <Badge variant="secondary">{archivedDatasets.length}</Badge>
           <DisclosureIndicator isOpen={isOpen} className="ml-auto" />
         </button>
-      </CardHeader>
+      </DisclosureSectionHeader>
       {isOpen && (
-        <CardContent className="grid divide-y">
+        <DisclosureSectionContent className="grid divide-y">
           {archivedDatasets.length === 0 ? (
             <EmptyState>{t('raab.archive.empty')}</EmptyState>
           ) : (
@@ -356,9 +361,9 @@ function ArchiveSection({
               />
             ))
           )}
-        </CardContent>
+        </DisclosureSectionContent>
       )}
-    </Card>
+    </DisclosureSection>
   )
 }
 

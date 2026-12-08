@@ -1,4 +1,5 @@
 import * as TabsPrimitive from '@radix-ui/react-tabs'
+import type { LucideIcon } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
 import type * as React from 'react'
 
@@ -78,16 +79,25 @@ function TabsList({
 function TabsTrigger({
   className,
   children,
+  Icon,
   ...props
-}: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
+}: React.ComponentProps<typeof TabsPrimitive.Trigger> & { Icon?: LucideIcon }) {
+  const label = typeof children === 'string' ? children : undefined
   return (
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
-      data-label={typeof children === 'string' ? children : undefined}
-      className={cn('tabs-trigger', className)}
+      data-label={Icon ? undefined : label}
+      className={cn('tabs-trigger', Icon && 'tabs-trigger-with-icon', className)}
       {...props}
     >
-      {children}
+      {Icon ? (
+        <>
+          <Icon aria-hidden="true" className="size-4 shrink-0" />
+          <span className="tabs-trigger-label" data-label={label}>{children}</span>
+        </>
+      ) : (
+        children
+      )}
     </TabsPrimitive.Trigger>
   )
 }

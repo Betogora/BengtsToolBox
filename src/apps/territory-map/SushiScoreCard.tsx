@@ -11,7 +11,7 @@ import type { SushiScore } from '@/apps/territory-map/sushiScores'
 import type { TerritoryPlayer } from '@/apps/territory-map/types'
 import { InlineTextEdit } from '@/apps/shared/components/InlineTextEdit'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
+import { DisclosureSection, DisclosureSectionContent } from '@/components/ui/disclosure'
 import { ColorPicker } from '@/components/ui/ColorPicker'
 import {
   Table,
@@ -53,7 +53,7 @@ export function SushiScoreCard({
   const removableIds = new Set(players.slice(3).map((player) => player.id))
 
   return (
-    <Card className="min-w-0">
+    <DisclosureSection>
       <CollapsibleCardHeader
         icon={<ListOrdered className="size-5" />}
         isOpen={isOpen}
@@ -61,7 +61,7 @@ export function SushiScoreCard({
         onToggle={onToggle}
       />
       {isOpen && (
-        <CardContent className="grid gap-3 p-4 pt-0 sm:p-6 sm:pt-0">
+        <DisclosureSectionContent className="grid gap-3">
           <Table className="table-fixed">
             <colgroup>
               <col />
@@ -182,8 +182,8 @@ export function SushiScoreCard({
           {!isDatasetReady && (
             <p className="type-ui text-muted-foreground">{t('common.syncing')}</p>
           )}
-        </CardContent>
+        </DisclosureSectionContent>
       )}
-    </Card>
+    </DisclosureSection>
   )
 }

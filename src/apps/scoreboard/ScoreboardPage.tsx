@@ -29,7 +29,12 @@ import { PresenterLauncher } from '@/apps/shared/components/Presenter'
 import { Badge } from '@/components/ui/badge'
 import { undoToast } from '@/components/ui/undoToast'
 import { Button } from '@/components/ui/button'
-import { DisclosureIndicator } from '@/components/ui/disclosure'
+import {
+  DisclosureIndicator,
+  DisclosureSection,
+  DisclosureSectionContent,
+  DisclosureSectionHeader,
+} from '@/components/ui/disclosure'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import {
   Card,
@@ -321,8 +326,8 @@ export function ScoreboardPage() {
         </div>
       </section>
 
-      <Card>
-        <CardHeader>
+      <DisclosureSection>
+        <DisclosureSectionHeader>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <button
               type="button"
@@ -365,16 +370,16 @@ export function ScoreboardPage() {
               />
             </div>
           </div>
-        </CardHeader>
+        </DisclosureSectionHeader>
         {isHistoryOpen && (
-          <CardContent>
+          <DisclosureSectionContent>
             <HistoryList history={scoreboard.history} />
-          </CardContent>
+          </DisclosureSectionContent>
         )}
-      </Card>
+      </DisclosureSection>
 
-      <Card>
-        <CardHeader>
+      <DisclosureSection>
+        <DisclosureSectionHeader>
           <button
             type="button"
             className="flex min-h-11 w-full items-center justify-between gap-3 text-left"
@@ -388,9 +393,9 @@ export function ScoreboardPage() {
             </span>
             <DisclosureIndicator isOpen={isArchiveOpen} />
           </button>
-        </CardHeader>
+        </DisclosureSectionHeader>
         {isArchiveOpen && (
-          <CardContent className="grid divide-y">
+          <DisclosureSectionContent className="grid divide-y">
             {scoreboard.archiveViews.length === 0 ? (
               <EmptyState>{t('scoreboard.emptyArchive')}</EmptyState>
             ) : (
@@ -406,9 +411,9 @@ export function ScoreboardPage() {
                 />
               ))
             )}
-          </CardContent>
+          </DisclosureSectionContent>
         )}
-      </Card>
+      </DisclosureSection>
     </AppPage>
   )
 }

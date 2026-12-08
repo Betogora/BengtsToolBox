@@ -16,17 +16,11 @@ import {
 import type { CoinflipResult } from '@/apps/coinflip/types'
 import { AppPage } from '@/apps/shared/components/AppPage'
 import { AppPageHeader } from '@/apps/shared/components/AppPageHeader'
+import { AppSection } from '@/apps/shared/components/AppSection'
 import { AppResetButton } from '@/apps/shared/components/AppResetButton'
 import { EmptyState } from '@/apps/shared/components/EmptyState'
 import { PresenterLauncher } from '@/apps/shared/components/Presenter'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
 import { Notice } from '@/components/ui/notice'
 import { useI18n } from '@/lib/i18n'
 import { syncErrorMessageKey } from '@/lib/firebase/syncError'
@@ -185,17 +179,14 @@ export function CoinflipPage() {
       )}
 
       <section className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Coins className="size-5 text-primary" />
-              {t('coinflip.section.coin')}
-            </CardTitle>
-            {(isLoading || isPending) && (
-              <CardDescription>{t('common.syncing')}</CardDescription>
-            )}
-          </CardHeader>
-          <CardContent className="grid gap-5">
+        <AppSection
+          Icon={Coins}
+          title={t('coinflip.section.coin')}
+          actions={(isLoading || isPending) && (
+            <span className="type-ui text-muted-foreground">{t('common.syncing')}</span>
+          )}
+        >
+          <div className="grid gap-5">
             <button
               type="button"
               aria-label={
@@ -203,7 +194,7 @@ export function CoinflipPage() {
                   ? t('coinflip.action.flipping')
                   : t('coinflip.action.flip')
               }
-              className="grid w-full gap-4 rounded-lg bg-secondary p-5 text-center transition-colors hover:bg-secondary/80 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none"
+              className="grid w-full gap-4 rounded-lg border bg-card p-5 text-center shadow-xs transition-colors hover:bg-secondary-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none"
               disabled={isFlipping}
               onClick={handleFlip}
             >
@@ -226,35 +217,32 @@ export function CoinflipPage() {
               <Coins className="size-4" />
               {isFlipping ? t('coinflip.action.flipping') : t('coinflip.action.flip')}
             </Button>
-          </CardContent>
-        </Card>
+          </div>
+        </AppSection>
 
-        <Card>
-          <CardHeader>
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <CardTitle className="flex items-center gap-2">
-                <History className="size-5 text-primary" />
-                {t('common.history')}
-              </CardTitle>
-              <AppResetButton
-                disabled={isFlipping}
-                title={t('coinflip.resetTitle')}
-                description={t('coinflip.resetDescription')}
-                onConfirm={clearHistory}
-              />
-            </div>
-          </CardHeader>
-          <CardContent>
+        <AppSection
+          Icon={History}
+          title={t('common.history')}
+          actions={
+            <AppResetButton
+              disabled={isFlipping}
+              title={t('coinflip.resetTitle')}
+              description={t('coinflip.resetDescription')}
+              onConfirm={clearHistory}
+            />
+          }
+        >
+          <div>
             {visibleHistory.length === 0 ? (
               <EmptyState>
                 {t('coinflip.empty')}
               </EmptyState>
             ) : (
-              <div className="divide-y">
+              <div className="divide-y rounded-lg border bg-card px-4">
                 {visibleHistory.map((flipResult, index) => (
                   <div
                     key={flipResult.id}
-                    className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
+                    className="flex items-center justify-between gap-4 py-3"
                   >
                     <div className="type-metric-sm font-medium">
                       {t('coinflip.resultNumber', {
@@ -268,8 +256,8 @@ export function CoinflipPage() {
                 ))}
               </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </AppSection>
       </section>
     </AppPage>
   )

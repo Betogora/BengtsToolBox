@@ -36,16 +36,11 @@ import {
 } from '@/apps/decision-wheel/wheel'
 import { AppPageHeader } from '@/apps/shared/components/AppPageHeader'
 import { AppPage } from '@/apps/shared/components/AppPage'
+import { AppSection } from '@/apps/shared/components/AppSection'
 import { AppResetButton } from '@/apps/shared/components/AppResetButton'
 import { EmptyState } from '@/apps/shared/components/EmptyState'
 import { PresenterLauncher } from '@/apps/shared/components/Presenter'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
 import { Notice } from '@/components/ui/notice'
 import { Separator } from '@/components/ui/separator'
 import {
@@ -346,14 +341,8 @@ export function DecisionWheelPage() {
       )}
 
       <section className="grid gap-4 lg:grid-cols-[1fr_0.9fr]">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <CircleDot className="size-5 text-primary" />
-              {t('decisionWheel.wheel.title')}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="grid gap-5">
+        <AppSection Icon={CircleDot} title={t('decisionWheel.wheel.title')}>
+          <div className="grid gap-5">
             <WheelGraphic
               entries={visibleEntries}
               highlightedEntryId={!isSpinning ? data.lastResult?.entryId : null}
@@ -369,27 +358,22 @@ export function DecisionWheelPage() {
             </Button>
 
             <ResultPanel result={data.lastResult} />
-          </CardContent>
-        </Card>
+          </div>
+        </AppSection>
 
         <div className="grid gap-4">
-          <Card>
-            <CardHeader>
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <CardTitle className="flex items-center gap-2">
-                    <ListChecks className="size-5 text-primary" />
-                    {t('decisionWheel.options')}
-                  </CardTitle>
-                </div>
-                <AppResetButton
-                  title={t('decisionWheel.options.resetTitle')}
-                  description={t('decisionWheel.options.resetDescription')}
-                  onConfirm={handleResetToExamples}
-                />
-              </div>
-            </CardHeader>
-            <CardContent className="grid gap-3">
+          <AppSection
+            Icon={ListChecks}
+            title={t('decisionWheel.options')}
+            actions={
+              <AppResetButton
+                title={t('decisionWheel.options.resetTitle')}
+                description={t('decisionWheel.options.resetDescription')}
+                onConfirm={handleResetToExamples}
+              />
+            }
+          >
+            <div className="grid gap-3">
               {data.entries.length === 0 ? (
                 <EmptyState>
                   {t('decisionWheel.emptyOptions')}
@@ -515,32 +499,27 @@ export function DecisionWheelPage() {
                 <Plus className="size-4" />
                 {t('decisionWheel.addOption')}
               </Button>
-            </CardContent>
-          </Card>
+            </div>
+          </AppSection>
 
-          <Card>
-            <CardHeader>
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <CardTitle className="flex items-center gap-2">
-                    <History className="size-5 text-primary" />
-                    {t('common.history')}
-                  </CardTitle>
-                </div>
-                <AppResetButton
-                  title={t('decisionWheel.history.resetTitle')}
-                  description={t('decisionWheel.history.resetDescription')}
-                  onConfirm={handleClearHistory}
-                />
-              </div>
-            </CardHeader>
-            <CardContent>
+          <AppSection
+            Icon={History}
+            title={t('common.history')}
+            actions={
+              <AppResetButton
+                title={t('decisionWheel.history.resetTitle')}
+                description={t('decisionWheel.history.resetDescription')}
+                onConfirm={handleClearHistory}
+              />
+            }
+          >
+            <div>
               {data.history.length === 0 ? (
                 <EmptyState>
                   {t('decisionWheel.emptyHistory')}
                 </EmptyState>
               ) : (
-                <div className="grid gap-3">
+                <div className="grid gap-3 rounded-lg border bg-card px-4 py-3">
                   {data.history.map((result, index) => (
                     <div key={result.id}>
                       <div className="flex items-center justify-between gap-4">
@@ -563,8 +542,8 @@ export function DecisionWheelPage() {
                   ))}
                 </div>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </AppSection>
         </div>
       </section>
     </AppPage>

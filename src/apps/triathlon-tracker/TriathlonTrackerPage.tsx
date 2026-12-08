@@ -1,6 +1,6 @@
 import './triathlon-tracker.css'
 
-import { Activity, Plus } from 'lucide-react'
+import { Activity, CalendarDays, ChartLine, Medal, NotebookPen, Plus } from 'lucide-react'
 import { lazy, memo, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 
@@ -199,10 +199,10 @@ export function TriathlonTrackerPage() {
             className="relative min-w-0 gap-5"
           >
             <TabsList aria-label={t('app.triathlonTracker.title')}>
-              <TabsTrigger value="calendar">{t('triathlon.tabs.calendar')}</TabsTrigger>
-              <TabsTrigger value="records">{t('triathlon.tabs.records')}</TabsTrigger>
-              <TabsTrigger value="statistics">{t('triathlon.tabs.statistics')}</TabsTrigger>
-              <TabsTrigger value="journal">{t('triathlon.tabs.journal')}</TabsTrigger>
+              <TabsTrigger value="calendar" Icon={CalendarDays}>{t('triathlon.tabs.calendar')}</TabsTrigger>
+              <TabsTrigger value="records" Icon={Medal}>{t('triathlon.tabs.records')}</TabsTrigger>
+              <TabsTrigger value="statistics" Icon={ChartLine}>{t('triathlon.tabs.statistics')}</TabsTrigger>
+              <TabsTrigger value="journal" Icon={NotebookPen}>{t('triathlon.tabs.journal')}</TabsTrigger>
             </TabsList>
             <TabsContent
               value="calendar"

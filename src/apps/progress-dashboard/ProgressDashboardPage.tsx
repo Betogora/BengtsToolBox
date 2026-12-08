@@ -33,12 +33,13 @@ import { EmptyState } from '@/apps/shared/components/EmptyState'
 import { PresenterLauncher } from '@/apps/shared/components/Presenter'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { DisclosureIndicator } from '@/components/ui/disclosure'
 import {
-  Card,
-  CardContent,
-  CardHeader,
-} from '@/components/ui/card'
+  DisclosureIndicator,
+  DisclosureSection,
+  DisclosureSectionContent,
+  DisclosureSectionHeader,
+} from '@/components/ui/disclosure'
+import { Card } from '@/components/ui/card'
 import { Notice } from '@/components/ui/notice'
 import { IftaInput } from '@/components/ui/ifta-field'
 import { Tooltip } from '@/components/ui/tooltip'
@@ -374,8 +375,8 @@ export function ProgressDashboardPage() {
         </section>
       </div>
 
-      <Card>
-        <CardHeader>
+      <DisclosureSection>
+        <DisclosureSectionHeader>
           <button
             className="flex min-h-11 min-w-0 items-center gap-2 text-left"
             aria-expanded={isPlayerSetupOpen}
@@ -388,9 +389,9 @@ export function ProgressDashboardPage() {
             </span>
             <DisclosureIndicator isOpen={isPlayerSetupOpen} className="ml-auto" />
           </button>
-        </CardHeader>
+        </DisclosureSectionHeader>
         {isPlayerSetupOpen && (
-          <CardContent>
+          <DisclosureSectionContent>
             <PlayerSetupList
               playerScores={playerScores}
               unitInput={
@@ -414,12 +415,12 @@ export function ProgressDashboardPage() {
                 toast.success(t('progress.playerRemoved'))
               }}
             />
-          </CardContent>
+          </DisclosureSectionContent>
         )}
-      </Card>
+      </DisclosureSection>
 
-      <Card>
-        <CardHeader>
+      <DisclosureSection>
+        <DisclosureSectionHeader>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <button
               className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left"
@@ -443,9 +444,9 @@ export function ProgressDashboardPage() {
               }}
             />
           </div>
-        </CardHeader>
+        </DisclosureSectionHeader>
         {isActiveDatasetContentOpen && (
-          <CardContent>
+          <DisclosureSectionContent>
           <EventTable
             dataset={activeDataset}
             icons={progressEventIcons}
@@ -455,18 +456,18 @@ export function ProgressDashboardPage() {
             }}
             onUpdateEvent={(eventId, partialValue) => updateEvent(eventId, partialValue)}
           />
-          </CardContent>
+          </DisclosureSectionContent>
         )}
-      </Card>
+      </DisclosureSection>
 
-      <Card>
-        <CardHeader>
+      <DisclosureSection>
+        <DisclosureSectionHeader>
           <h2 className="flex min-h-11 items-center gap-2">
             <Archive className="size-5 text-primary" />
             <span className="type-action">{t('common.oldDatasets')}</span>
           </h2>
-        </CardHeader>
-        <CardContent className="grid divide-y">
+        </DisclosureSectionHeader>
+        <DisclosureSectionContent className="grid divide-y">
           {archivedDatasets.length === 0 ? (
             <EmptyState>
               {t('progress.oldDatasetsEmpty')}
@@ -486,8 +487,8 @@ export function ProgressDashboardPage() {
               />
             ))
           )}
-        </CardContent>
-      </Card>
+        </DisclosureSectionContent>
+      </DisclosureSection>
 
       <ShellLeadAction Icon={Plus} label={t('progress.entry.open')} onClick={openEntry} />
 

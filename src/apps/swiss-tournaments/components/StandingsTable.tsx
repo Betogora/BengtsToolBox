@@ -6,7 +6,7 @@ import { useSwissTournaments } from '@/apps/swiss-tournaments/hooks/useSwissTour
 import type { Tournament } from '@/apps/swiss-tournaments/types';
 import { Badge } from '@/components/ui/badge';
 import { DisclosureIndicator } from '@/components/ui/disclosure';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tooltip } from '@/components/ui/tooltip';
 import { useI18n } from '@/lib/i18n';
@@ -215,17 +215,13 @@ export function StandingsTable({
   )
 
   return (
-    <Card className="swiss-standings-card">
-      <CardHeader>
+    <Card className="swiss-standings-card rounded-none border-0 bg-transparent shadow-none">
+      <CardHeader className="hidden print:flex">
         <div className="swiss-export-title hidden">
           <h1>{tournamentName}</h1>
         </div>
-        <CardTitle className="flex items-center gap-2">
-          <Trophy className="size-5 text-primary" />
-          {t('swiss.ranking')}
-        </CardTitle>
       </CardHeader>
-      <CardContent style={roundCellWidthStyle}>
+      <CardContent className="p-0" style={roundCellWidthStyle}>
         <Table
           className="table-fixed"
           containerClassName="swiss-standings-mobile overflow-x-hidden md:hidden"

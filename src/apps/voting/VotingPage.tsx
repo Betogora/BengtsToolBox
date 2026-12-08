@@ -37,6 +37,11 @@ import { Button } from '@/components/ui/button'
 import { Notice } from '@/components/ui/notice'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import {
+  DisclosureSection,
+  DisclosureSectionContent,
+  DisclosureSectionHeader,
+} from '@/components/ui/disclosure'
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -512,14 +517,14 @@ export function VotingPage() {
         />
       )}
 
-      <Card>
-        <CardHeader>
+      <DisclosureSection>
+        <DisclosureSectionHeader>
           <h2 className="flex min-h-11 items-center gap-2">
             <Archive aria-hidden="true" className="size-5 text-primary" />
             <span className="type-action">{t('voting.archive.title')}</span>
           </h2>
-        </CardHeader>
-        <CardContent className="grid divide-y">
+        </DisclosureSectionHeader>
+        <DisclosureSectionContent className="grid divide-y">
           {archivedRounds.length === 0 ? (
             <EmptyState>{t('voting.archive.none')}</EmptyState>
           ) : (
@@ -533,8 +538,8 @@ export function VotingPage() {
               />
             ))
           )}
-        </CardContent>
-      </Card>
+        </DisclosureSectionContent>
+      </DisclosureSection>
 
       <VotingEntryDialog
         key={entry.key}

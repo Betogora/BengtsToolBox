@@ -9,7 +9,6 @@ import {
   Plus,
   RefreshCw,
   Save,
-  Swords,
   X,
 } from "lucide-react";
 import { Fragment, useMemo, useState, type ReactNode } from "react";
@@ -781,410 +780,398 @@ export function TournamentPairingsWorkflow({
 
   return (
     <TabsContent value="pairings" className="grid gap-4">
-      <Card>
-        <CardHeader>
-          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <CardTitle className="flex items-center gap-2">
-              <Swords className="size-5 text-primary" />
-              {t("swiss.pairings")}
-            </CardTitle>
-          </div>
-        </CardHeader>
-        <CardContent className="grid gap-4">
-          {isMarioKartTournament && (
-            <MarioKartReservationPanel
-              draft={marioKartReservationDraft}
-              tournament={tournament}
-              onSetMarioKartLobbyReservation={onSetMarioKartLobbyReservation}
+      {isMarioKartTournament && (
+        <MarioKartReservationPanel
+          draft={marioKartReservationDraft}
+          tournament={tournament}
+          onSetMarioKartLobbyReservation={onSetMarioKartLobbyReservation}
+        />
+      )}
+      {displayedRounds.length > 0 ? (
+        displayedRounds.map((round, index) => {
+          const isCurrentRound = index === 0;
+          const isMarioKartLobby = tournament.format === "marioKart";
+          const isEditable = isMarioKartLobby
+            ? round.status === "draft"
+            : isCurrentRound && round.status === "draft";
+          const roundInspection = inspection?.rounds.get(round.roundNumber);
+          const roundLabel =
+            roundInspection?.displayLabel ?? `Runde ${round.roundNumber}`;
+          const canCreateNextRound =
+            isCurrentRound &&
+            (isMarioKartLobby
+              ? Boolean(marioKartPlanningAvailability?.canCreate)
+              : Boolean(roundInspection?.isComplete));
+          const marioKartPlanningBlockMessage =
+            isMarioKartLobby && !canCreateNextRound
+              ? t(
+                  marioKartPlanningAvailability?.blockedReason ===
+                    "fixed-lobby-waiting"
+                    ? "swiss.marioKartFixLobbyBlocked"
+                    : "swiss.marioKartPlanningBlocked",
+                )
+              : null;
+          const marioKartPairing = isMarioKartLobby
+            ? round.pairings.find((pairing) => pairing.kind === "marioKart")
+            : undefined;
+          const correctionDraft =
+            marioKartCorrection?.tournamentId === tournament.id &&
+            marioKartCorrection.roundNumber === round.roundNumber
+              ? marioKartCorrection
+              : null;
+          const shownPairings = correctionDraft
+            ? round.pairings.map((pairing) =>
+                pairing.id === marioKartPairing?.id
+                  ? { ...pairing, marioKartRacers: correctionDraft.racers }
+                  : pairing,
+              )
+            : round.pairings;
+          const correctionInspection =
+            correctionDraft && marioKartPairing
+              ? (marioKartCorrectionInspections.get(round) ?? null)
+              : inspection;
+          const correctionIsValid =
+            !correctionDraft ||
+            !marioKartPairing ||
+            correctionInspection?.pairings.get(marioKartPairing.id)
+              ?.marioKartPlacementErrors.size === 0;
+          const canMutateMarioKartLineup =
+            isMarioKartLobby &&
+            Boolean(roundInspection?.isLatestEmptyMarioKartLobby);
+          const canGoBackToRound =
+            index === 1 &&
+            round.status === "completed" &&
+            currentRound?.roundNumber === round.roundNumber + 1;
+
+          return (
+            <Fragment key={round.id}>
+              {isCurrentRound && marioKartPlanningBlockMessage && (
+                <MarioKartPlanningBanner
+                  label={marioKartPlanningBlockMessage}
+                />
+              )}
+              {round.roundNumber === completionBannerBeforeRoundNumber && (
+                <TournamentCompleteBanner
+                  completedRounds={completedRounds}
+                  label={t("swiss.tournamentComplete")}
+                  numberOfRounds={tournament.numberOfRounds}
+                  unitLabel={t(completedUnitLabelKey(tournament.format))}
+                />
+              )}
+              <Card
+                className={cn(
+                  "overflow-hidden shadow-none",
+                  round.status === "draft"
+                    ? "rounded-md border-0 bg-primary-soft"
+                    : "rounded-none border-0 bg-transparent",
+                )}
+              >
+                <CardHeader
+                  className={round.status === "draft" ? "p-4 sm:p-5" : "px-0 pt-4 pb-4"}
+                >
+                  <div className="flex min-w-0 flex-col gap-2 md:flex-row md:items-center md:justify-between">
+                    <div className="flex min-w-0 flex-wrap items-center gap-2">
+                      <CardTitle>{roundLabel}</CardTitle>
+                      <RoundStatusBadge status={round.status} />
+                      {shouldShowPairingCountBadge(tournament.format) && (
+                        <Badge className="type-ui align-middle" variant="outline">
+                          {t("swiss.boardCount", {
+                            count: round.pairings.length,
+                          })}
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="flex w-full min-w-0 flex-row flex-wrap items-center justify-end gap-2 md:w-auto md:flex-nowrap">
+                      {!isMarioKartLobby &&
+                        canGoBackToRound &&
+                        currentRound && (
+                          <ConfirmButton
+                            mode="dialog"
+                            title={t("swiss.backToRoundTitle", {
+                              number: round.roundNumber,
+                            })}
+                            description={t("swiss.backToRoundDescription", {
+                              current: currentRound.roundNumber,
+                              target: round.roundNumber,
+                            })}
+                            confirmLabel={t("swiss.backToRound")}
+                            onConfirm={async () => {
+                              if ((await onGoBackToPreviousRound())?.status !== 'changed') return;
+                              toast.success(
+                                t("swiss.backToRoundSuccess", {
+                                  number: round.roundNumber,
+                                }),
+                              );
+                            }}
+                            trigger={
+                              <Button
+                                aria-label={t("swiss.backToRoundAria")}
+                                className="h-11 min-w-11 md:min-w-0 md:h-8 shrink-0 p-0 md:w-10"
+                                title={t("swiss.backToRoundAria")}
+                                variant="outline"
+                              >
+                                <Pencil className="size-4" />
+                              </Button>
+                            }
+                          />
+                        )}
+                      {isCurrentRound && (
+                        <Button
+                          className="h-11 min-w-11 md:min-w-0 flex-1 basis-[40%] md:h-8 md:flex-none md:basis-auto"
+                          disabled={!canCreateNextRound}
+                          title={marioKartPlanningBlockMessage ?? undefined}
+                          onClick={() => void onGenerateRound()}
+                        >
+                          <Plus className="size-4" />
+                          {t(newUnitLabelKey(tournament.format))}
+                        </Button>
+                      )}
+                      {isMarioKartLobby ? (
+                        <>
+                          {round.status === "completed" &&
+                            !correctionDraft && (
+                              <Button
+                                aria-label={t("swiss.marioKartEditLobby")}
+                                className="h-11 min-w-11 md:min-w-0 md:h-8 p-0 md:w-10"
+                                size="sm"
+                                title={t("swiss.marioKartEditLobby")}
+                                variant="outline"
+                                onClick={() =>
+                                  setMarioKartCorrection({
+                                    tournamentId: tournament.id,
+                                    roundNumber: round.roundNumber,
+                                    racers: [
+                                      ...(inspection?.pairings.get(
+                                        marioKartPairing!.id,
+                                      )?.marioKartRacers ?? []),
+                                    ].map((racer) => ({ ...racer })),
+                                  })
+                                }
+                              >
+                                <Pencil className="size-4" />
+                              </Button>
+                            )}
+                          {correctionDraft && (
+                            <>
+                              <Button
+                                aria-label={t("common.cancel")}
+                                className="h-11 min-w-11 md:min-w-0 md:h-8 p-0 md:w-10"
+                                size="sm"
+                                title={t("common.cancel")}
+                                variant="outline"
+                                onClick={() => setMarioKartCorrection(null)}
+                              >
+                                <X className="size-4" />
+                              </Button>
+                              <Button
+                                aria-label={t(
+                                  "swiss.marioKartSaveCorrection",
+                                )}
+                                className="h-11 min-w-11 md:min-w-0 md:h-8 p-0 md:w-10"
+                                disabled={!correctionIsValid}
+                                size="sm"
+                                title={t("swiss.marioKartSaveCorrection")}
+                                onClick={async () => {
+                                  await onCorrectMarioKartLobby(
+                                    round.roundNumber,
+                                    correctionDraft.racers,
+                                  );
+                                  setMarioKartCorrection(null);
+                                }}
+                              >
+                                <Save className="size-4" />
+                              </Button>
+                            </>
+                          )}
+                          {canMutateMarioKartLineup && (
+                            <>
+                              <Button
+                                className="h-11 min-w-11 md:min-w-0 flex-1 basis-[40%] md:h-8 md:flex-none md:basis-auto"
+                                variant="outline"
+                                onClick={() => void onRegenerateRound()}
+                              >
+                                <RefreshCw className="size-4" />
+                                {t("swiss.regenerate")}
+                              </Button>
+                              <DeleteButton
+                                aria-label={t("swiss.deleteRound")}
+                                className="h-11 min-w-11 md:min-w-0 md:h-8 md:w-10"
+                                title={t("swiss.deleteRound")}
+                                onClick={() => void onDeleteLatestRound()}
+                              />
+                            </>
+                          )}
+                        </>
+                      ) : isCurrentRound ? (
+                        <>
+                          {isEditable && (
+                            <Button
+                              className="h-11 min-w-11 md:min-w-0 flex-1 basis-[40%] md:h-8 md:flex-none md:basis-auto"
+                              disabled={!canRegenerateRound}
+                              variant="outline"
+                              onClick={() => void onRegenerateRound()}
+                            >
+                              <RefreshCw className="size-4" />
+                              {t("swiss.regenerate")}
+                            </Button>
+                          )}
+                          <ConfirmButton
+                            mode="dialog"
+                            title={t("swiss.deleteRoundTitle", {
+                              round: roundLabel,
+                            })}
+                            description={
+                              index + 1 < displayedRounds.length
+                                ? t(
+                                    "swiss.deleteRoundDescriptionWithPrevious",
+                                  )
+                                : t("swiss.deleteRoundDescription")
+                            }
+                            confirmLabel={t("common.delete")}
+                            onConfirm={async () => {
+                              if ((await onDeleteLatestRound())?.status !== 'changed') return;
+                              toast.success(
+                                index + 1 < displayedRounds.length
+                                  ? t(
+                                      "swiss.deleteRoundSuccessWithPrevious",
+                                      {
+                                        round: roundLabel,
+                                      },
+                                    )
+                                  : t("swiss.deleteRoundSuccess", {
+                                      round: roundLabel,
+                                    }),
+                              );
+                            }}
+                            trigger={
+                              <DeleteButton
+                                aria-label={t("swiss.deleteRound")}
+                                className="h-11 min-w-11 md:min-w-0 md:h-8 md:w-10"
+                                title={t("swiss.deleteRound")}
+                              />
+                            }
+                          />
+                        </>
+                      ) : null}
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent
+                  className={cn(
+                    "grid gap-4",
+                    round.status === "draft" ? "p-4 pt-0 sm:p-5 sm:pt-0" : "px-0 pb-0",
+                  )}
+                >
+                  <PairingsTable
+                    editable={isEditable || Boolean(correctionDraft)}
+                    inspection={correctionInspection ?? inspection}
+                    pairings={shownPairings}
+                    resultCorrectionEnabled={
+                      !isEditable && round.status === "completed"
+                    }
+                    showWarnings
+                    tournament={tournament}
+                    onManualPairingRemove={(pairingId) =>
+                      void onRemoveManualPairing(
+                        round.roundNumber,
+                        pairingId,
+                      )
+                    }
+                    onMarioKartResultChange={(
+                      pairingId,
+                      playerId,
+                      partial,
+                    ) => {
+                      if (correctionDraft) {
+                        setMarioKartCorrection((current) =>
+                          current
+                            ? {
+                                ...current,
+                                racers: current.racers.map((racer) =>
+                                  racer.playerId === playerId
+                                    ? { ...racer, ...partial }
+                                    : racer,
+                                ),
+                              }
+                            : current,
+                        );
+                        return;
+                      }
+
+                      void onSetMarioKartResult(
+                        round.roundNumber,
+                        pairingId,
+                        playerId,
+                        partial,
+                      );
+                    }}
+                    onResultCorrection={(pairingId, result) =>
+                      onCorrectResult(round.roundNumber, pairingId, result)
+                    }
+                    shouldConfirmResultCorrection={(pairingId, result) =>
+                      shouldConfirmResultCorrection(
+                        round.roundNumber,
+                        pairingId,
+                        result,
+                      )
+                    }
+                    onResultChange={(pairingId, result) =>
+                      void onSetResult(round.roundNumber, pairingId, result)
+                    }
+                  />
+                  {isEditable &&
+                    draftRound &&
+                    tournament.format !== "marioKart" && (
+                      <ManualPairingForm
+                        draft={manualPairingDraft}
+                        draftRound={draftRound}
+                        tournament={tournament}
+                        onAddManualHandBrainPairing={
+                          onAddManualHandBrainPairing
+                        }
+                        onAddManualPairing={onAddManualPairing}
+                      />
+                    )}
+                </CardContent>
+              </Card>
+            </Fragment>
+          );
+        })
+      ) : (
+        <>
+          {tournament.format === "marioKart" && !canGenerateRound && (
+            <MarioKartPlanningBanner
+              label={t(
+                marioKartPlanningAvailability?.blockedReason ===
+                  "fixed-lobby-waiting"
+                  ? "swiss.marioKartFixLobbyBlocked"
+                  : "swiss.marioKartPlanningBlocked",
+              )}
             />
           )}
-          {displayedRounds.length > 0 ? (
-            displayedRounds.map((round, index) => {
-              const isCurrentRound = index === 0;
-              const isMarioKartLobby = tournament.format === "marioKart";
-              const isEditable = isMarioKartLobby
-                ? round.status === "draft"
-                : isCurrentRound && round.status === "draft";
-              const roundInspection = inspection?.rounds.get(round.roundNumber);
-              const roundLabel =
-                roundInspection?.displayLabel ?? `Runde ${round.roundNumber}`;
-              const canCreateNextRound =
-                isCurrentRound &&
-                (isMarioKartLobby
-                  ? Boolean(marioKartPlanningAvailability?.canCreate)
-                  : Boolean(roundInspection?.isComplete));
-              const marioKartPlanningBlockMessage =
-                isMarioKartLobby && !canCreateNextRound
+          <div className="type-ui flex flex-col gap-3 text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+            <span>{t(firstUnitHintLabelKey(tournament.format))}</span>
+            <Button
+              className="w-full sm:w-auto"
+              disabled={!canGenerateRound}
+              title={
+                tournament.format === "marioKart" && !canGenerateRound
                   ? t(
                       marioKartPlanningAvailability?.blockedReason ===
                         "fixed-lobby-waiting"
                         ? "swiss.marioKartFixLobbyBlocked"
                         : "swiss.marioKartPlanningBlocked",
                     )
-                  : null;
-              const marioKartPairing = isMarioKartLobby
-                ? round.pairings.find((pairing) => pairing.kind === "marioKart")
-                : undefined;
-              const correctionDraft =
-                marioKartCorrection?.tournamentId === tournament.id &&
-                marioKartCorrection.roundNumber === round.roundNumber
-                  ? marioKartCorrection
-                  : null;
-              const shownPairings = correctionDraft
-                ? round.pairings.map((pairing) =>
-                    pairing.id === marioKartPairing?.id
-                      ? { ...pairing, marioKartRacers: correctionDraft.racers }
-                      : pairing,
-                  )
-                : round.pairings;
-              const correctionInspection =
-                correctionDraft && marioKartPairing
-                  ? (marioKartCorrectionInspections.get(round) ?? null)
-                  : inspection;
-              const correctionIsValid =
-                !correctionDraft ||
-                !marioKartPairing ||
-                correctionInspection?.pairings.get(marioKartPairing.id)
-                  ?.marioKartPlacementErrors.size === 0;
-              const canMutateMarioKartLineup =
-                isMarioKartLobby &&
-                Boolean(roundInspection?.isLatestEmptyMarioKartLobby);
-              const canGoBackToRound =
-                index === 1 &&
-                round.status === "completed" &&
-                currentRound?.roundNumber === round.roundNumber + 1;
-
-              return (
-                <Fragment key={round.id}>
-                  {isCurrentRound && marioKartPlanningBlockMessage && (
-                    <MarioKartPlanningBanner
-                      label={marioKartPlanningBlockMessage}
-                    />
-                  )}
-                  {round.roundNumber === completionBannerBeforeRoundNumber && (
-                    <TournamentCompleteBanner
-                      completedRounds={completedRounds}
-                      label={t("swiss.tournamentComplete")}
-                      numberOfRounds={tournament.numberOfRounds}
-                      unitLabel={t(completedUnitLabelKey(tournament.format))}
-                    />
-                  )}
-                  <Card
-                    className={cn(
-                      "overflow-hidden shadow-none",
-                      round.status === "draft"
-                        ? "rounded-md border-0 bg-primary-soft"
-                        : "rounded-none border-0 bg-transparent",
-                    )}
-                  >
-                    <CardHeader
-                      className={round.status === "draft" ? "p-4 sm:p-5" : "px-0 pt-4 pb-4"}
-                    >
-                      <div className="flex min-w-0 flex-col gap-2 md:flex-row md:items-center md:justify-between">
-                        <div className="flex min-w-0 flex-wrap items-center gap-2">
-                          <CardTitle>{roundLabel}</CardTitle>
-                          <RoundStatusBadge status={round.status} />
-                          {shouldShowPairingCountBadge(tournament.format) && (
-                            <Badge className="type-ui align-middle" variant="outline">
-                              {t("swiss.boardCount", {
-                                count: round.pairings.length,
-                              })}
-                            </Badge>
-                          )}
-                        </div>
-                        <div className="flex w-full min-w-0 flex-row flex-wrap items-center justify-end gap-2 md:w-auto md:flex-nowrap">
-                          {!isMarioKartLobby &&
-                            canGoBackToRound &&
-                            currentRound && (
-                              <ConfirmButton
-                                mode="dialog"
-                                title={t("swiss.backToRoundTitle", {
-                                  number: round.roundNumber,
-                                })}
-                                description={t("swiss.backToRoundDescription", {
-                                  current: currentRound.roundNumber,
-                                  target: round.roundNumber,
-                                })}
-                                confirmLabel={t("swiss.backToRound")}
-                                onConfirm={async () => {
-                                  if ((await onGoBackToPreviousRound())?.status !== 'changed') return;
-                                  toast.success(
-                                    t("swiss.backToRoundSuccess", {
-                                      number: round.roundNumber,
-                                    }),
-                                  );
-                                }}
-                                trigger={
-                                  <Button
-                                    aria-label={t("swiss.backToRoundAria")}
-                                    className="h-11 min-w-11 md:min-w-0 md:h-8 shrink-0 p-0 md:w-10"
-                                    title={t("swiss.backToRoundAria")}
-                                    variant="outline"
-                                  >
-                                    <Pencil className="size-4" />
-                                  </Button>
-                                }
-                              />
-                            )}
-                          {isCurrentRound && (
-                            <Button
-                              className="h-11 min-w-11 md:min-w-0 flex-1 basis-[40%] md:h-8 md:flex-none md:basis-auto"
-                              disabled={!canCreateNextRound}
-                              title={marioKartPlanningBlockMessage ?? undefined}
-                              onClick={() => void onGenerateRound()}
-                            >
-                              <Plus className="size-4" />
-                              {t(newUnitLabelKey(tournament.format))}
-                            </Button>
-                          )}
-                          {isMarioKartLobby ? (
-                            <>
-                              {round.status === "completed" &&
-                                !correctionDraft && (
-                                  <Button
-                                    aria-label={t("swiss.marioKartEditLobby")}
-                                    className="h-11 min-w-11 md:min-w-0 md:h-8 p-0 md:w-10"
-                                    size="sm"
-                                    title={t("swiss.marioKartEditLobby")}
-                                    variant="outline"
-                                    onClick={() =>
-                                      setMarioKartCorrection({
-                                        tournamentId: tournament.id,
-                                        roundNumber: round.roundNumber,
-                                        racers: [
-                                          ...(inspection?.pairings.get(
-                                            marioKartPairing!.id,
-                                          )?.marioKartRacers ?? []),
-                                        ].map((racer) => ({ ...racer })),
-                                      })
-                                    }
-                                  >
-                                    <Pencil className="size-4" />
-                                  </Button>
-                                )}
-                              {correctionDraft && (
-                                <>
-                                  <Button
-                                    aria-label={t("common.cancel")}
-                                    className="h-11 min-w-11 md:min-w-0 md:h-8 p-0 md:w-10"
-                                    size="sm"
-                                    title={t("common.cancel")}
-                                    variant="outline"
-                                    onClick={() => setMarioKartCorrection(null)}
-                                  >
-                                    <X className="size-4" />
-                                  </Button>
-                                  <Button
-                                    aria-label={t(
-                                      "swiss.marioKartSaveCorrection",
-                                    )}
-                                    className="h-11 min-w-11 md:min-w-0 md:h-8 p-0 md:w-10"
-                                    disabled={!correctionIsValid}
-                                    size="sm"
-                                    title={t("swiss.marioKartSaveCorrection")}
-                                    onClick={async () => {
-                                      await onCorrectMarioKartLobby(
-                                        round.roundNumber,
-                                        correctionDraft.racers,
-                                      );
-                                      setMarioKartCorrection(null);
-                                    }}
-                                  >
-                                    <Save className="size-4" />
-                                  </Button>
-                                </>
-                              )}
-                              {canMutateMarioKartLineup && (
-                                <>
-                                  <Button
-                                    className="h-11 min-w-11 md:min-w-0 flex-1 basis-[40%] md:h-8 md:flex-none md:basis-auto"
-                                    variant="outline"
-                                    onClick={() => void onRegenerateRound()}
-                                  >
-                                    <RefreshCw className="size-4" />
-                                    {t("swiss.regenerate")}
-                                  </Button>
-                                  <DeleteButton
-                                    aria-label={t("swiss.deleteRound")}
-                                    className="h-11 min-w-11 md:min-w-0 md:h-8 md:w-10"
-                                    title={t("swiss.deleteRound")}
-                                    onClick={() => void onDeleteLatestRound()}
-                                  />
-                                </>
-                              )}
-                            </>
-                          ) : isCurrentRound ? (
-                            <>
-                              {isEditable && (
-                                <Button
-                                  className="h-11 min-w-11 md:min-w-0 flex-1 basis-[40%] md:h-8 md:flex-none md:basis-auto"
-                                  disabled={!canRegenerateRound}
-                                  variant="outline"
-                                  onClick={() => void onRegenerateRound()}
-                                >
-                                  <RefreshCw className="size-4" />
-                                  {t("swiss.regenerate")}
-                                </Button>
-                              )}
-                              <ConfirmButton
-                                mode="dialog"
-                                title={t("swiss.deleteRoundTitle", {
-                                  round: roundLabel,
-                                })}
-                                description={
-                                  index + 1 < displayedRounds.length
-                                    ? t(
-                                        "swiss.deleteRoundDescriptionWithPrevious",
-                                      )
-                                    : t("swiss.deleteRoundDescription")
-                                }
-                                confirmLabel={t("common.delete")}
-                                onConfirm={async () => {
-                                  if ((await onDeleteLatestRound())?.status !== 'changed') return;
-                                  toast.success(
-                                    index + 1 < displayedRounds.length
-                                      ? t(
-                                          "swiss.deleteRoundSuccessWithPrevious",
-                                          {
-                                            round: roundLabel,
-                                          },
-                                        )
-                                      : t("swiss.deleteRoundSuccess", {
-                                          round: roundLabel,
-                                        }),
-                                  );
-                                }}
-                                trigger={
-                                  <DeleteButton
-                                    aria-label={t("swiss.deleteRound")}
-                                    className="h-11 min-w-11 md:min-w-0 md:h-8 md:w-10"
-                                    title={t("swiss.deleteRound")}
-                                  />
-                                }
-                              />
-                            </>
-                          ) : null}
-                        </div>
-                      </div>
-                    </CardHeader>
-                    <CardContent
-                      className={cn(
-                        "grid gap-4",
-                        round.status === "draft" ? "p-4 pt-0 sm:p-5 sm:pt-0" : "px-0 pb-0",
-                      )}
-                    >
-                      <PairingsTable
-                        editable={isEditable || Boolean(correctionDraft)}
-                        inspection={correctionInspection ?? inspection}
-                        pairings={shownPairings}
-                        resultCorrectionEnabled={
-                          !isEditable && round.status === "completed"
-                        }
-                        showWarnings
-                        tournament={tournament}
-                        onManualPairingRemove={(pairingId) =>
-                          void onRemoveManualPairing(
-                            round.roundNumber,
-                            pairingId,
-                          )
-                        }
-                        onMarioKartResultChange={(
-                          pairingId,
-                          playerId,
-                          partial,
-                        ) => {
-                          if (correctionDraft) {
-                            setMarioKartCorrection((current) =>
-                              current
-                                ? {
-                                    ...current,
-                                    racers: current.racers.map((racer) =>
-                                      racer.playerId === playerId
-                                        ? { ...racer, ...partial }
-                                        : racer,
-                                    ),
-                                  }
-                                : current,
-                            );
-                            return;
-                          }
-
-                          void onSetMarioKartResult(
-                            round.roundNumber,
-                            pairingId,
-                            playerId,
-                            partial,
-                          );
-                        }}
-                        onResultCorrection={(pairingId, result) =>
-                          onCorrectResult(round.roundNumber, pairingId, result)
-                        }
-                        shouldConfirmResultCorrection={(pairingId, result) =>
-                          shouldConfirmResultCorrection(
-                            round.roundNumber,
-                            pairingId,
-                            result,
-                          )
-                        }
-                        onResultChange={(pairingId, result) =>
-                          void onSetResult(round.roundNumber, pairingId, result)
-                        }
-                      />
-                      {isEditable &&
-                        draftRound &&
-                        tournament.format !== "marioKart" && (
-                          <ManualPairingForm
-                            draft={manualPairingDraft}
-                            draftRound={draftRound}
-                            tournament={tournament}
-                            onAddManualHandBrainPairing={
-                              onAddManualHandBrainPairing
-                            }
-                            onAddManualPairing={onAddManualPairing}
-                          />
-                        )}
-                    </CardContent>
-                  </Card>
-                </Fragment>
-              );
-            })
-          ) : (
-            <>
-              {tournament.format === "marioKart" && !canGenerateRound && (
-                <MarioKartPlanningBanner
-                  label={t(
-                    marioKartPlanningAvailability?.blockedReason ===
-                      "fixed-lobby-waiting"
-                      ? "swiss.marioKartFixLobbyBlocked"
-                      : "swiss.marioKartPlanningBlocked",
-                  )}
-                />
-              )}
-              <div className="type-ui flex flex-col gap-3 text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-                <span>{t(firstUnitHintLabelKey(tournament.format))}</span>
-                <Button
-                  className="w-full sm:w-auto"
-                  disabled={!canGenerateRound}
-                  title={
-                    tournament.format === "marioKart" && !canGenerateRound
-                      ? t(
-                          marioKartPlanningAvailability?.blockedReason ===
-                            "fixed-lobby-waiting"
-                            ? "swiss.marioKartFixLobbyBlocked"
-                            : "swiss.marioKartPlanningBlocked",
-                        )
-                      : undefined
-                  }
-                  onClick={() => void onGenerateRound()}
-                >
-                  <Plus className="size-4" />
-                  {t(newUnitLabelKey(tournament.format))}
-                </Button>
-              </div>
-            </>
-          )}
-        </CardContent>
-      </Card>
+                  : undefined
+              }
+              onClick={() => void onGenerateRound()}
+            >
+              <Plus className="size-4" />
+              {t(newUnitLabelKey(tournament.format))}
+            </Button>
+          </div>
+        </>
+      )}
     </TabsContent>
   );
 }

@@ -28,3 +28,27 @@ export function DisclosureSummary({ className, children, ...props }: ComponentPr
     <DisclosureIndicator />
   </summary>
 }
+
+export function DisclosureSection({ className, ...props }: ComponentProps<'section'>) {
+  return <section
+    {...props}
+    data-slot="disclosure-section"
+    className={cn('min-w-0 border-t', className)}
+  />
+}
+
+export function DisclosureSectionHeader({ className, ...props }: ComponentProps<'div'>) {
+  return <div
+    {...props}
+    data-slot="disclosure-section-header"
+    className={cn('flex flex-col gap-1 py-2', className)}
+  />
+}
+
+export function DisclosureSectionContent({ className, ...props }: ComponentProps<'div'>) {
+  return <div
+    {...props}
+    data-slot="disclosure-section-content"
+    className={cn('pb-5', className)}
+  />
+}

@@ -6,16 +6,11 @@ import { useRandomizer } from '@/apps/randomizer/hooks/useRandomizer'
 import type { RollResult } from '@/apps/randomizer/types'
 import { AppPageHeader } from '@/apps/shared/components/AppPageHeader'
 import { AppPage } from '@/apps/shared/components/AppPage'
+import { AppSection } from '@/apps/shared/components/AppSection'
 import { AppResetButton } from '@/apps/shared/components/AppResetButton'
 import { EmptyState } from '@/apps/shared/components/EmptyState'
 import { PresenterLauncher } from '@/apps/shared/components/Presenter'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
 import { Notice } from '@/components/ui/notice'
 import { IftaInput } from '@/components/ui/ifta-field'
 import { useI18n } from '@/lib/i18n'
@@ -143,14 +138,8 @@ export function RandomizerPage() {
       )}
 
       <section className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2">
-              <Dice5 className="size-5 text-primary" />
-              Generator
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="grid gap-5">
+        <AppSection Icon={Dice5} title="Generator">
+          <div className="grid gap-5">
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <IftaInput
@@ -183,7 +172,7 @@ export function RandomizerPage() {
                   ? t('randomizer.action.rolling')
                   : t('randomizer.action.roll')
               }
-              className="flex min-h-40 w-full items-center justify-center rounded-lg bg-secondary p-6 text-center transition-colors hover:bg-secondary/80 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none"
+              className="flex min-h-40 w-full items-center justify-center rounded-lg border bg-card p-6 text-center shadow-xs transition-colors hover:bg-secondary-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none"
               disabled={isRolling}
               onClick={handleRoll}
             >
@@ -203,35 +192,32 @@ export function RandomizerPage() {
                 ? t('randomizer.action.rolling')
                 : t('randomizer.action.roll')}
             </Button>
-          </CardContent>
-        </Card>
+          </div>
+        </AppSection>
 
-        <Card>
-          <CardHeader className="pb-3">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <CardTitle className="flex items-center gap-2">
-                <History className="size-5 text-primary" />
-                {t('common.history')}
-              </CardTitle>
-              <AppResetButton
-                disabled={isRolling}
-                title={t('randomizer.resetTitle')}
-                description={t('randomizer.resetDescription')}
-                onConfirm={clearHistory}
-              />
-            </div>
-          </CardHeader>
-          <CardContent>
+        <AppSection
+          Icon={History}
+          title={t('common.history')}
+          actions={
+            <AppResetButton
+              disabled={isRolling}
+              title={t('randomizer.resetTitle')}
+              description={t('randomizer.resetDescription')}
+              onConfirm={clearHistory}
+            />
+          }
+        >
+          <div>
             {visibleHistory.length === 0 ? (
               <EmptyState>
                 {t('randomizer.empty')}
               </EmptyState>
             ) : (
-              <div className="divide-y">
+              <div className="divide-y rounded-lg border bg-card px-4">
                 {visibleHistory.map((rollResult, index) => (
                   <div
                     key={rollResult.id}
-                    className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
+                    className="flex items-center justify-between gap-4 py-3"
                   >
                     <div className="type-metric-sm font-medium">
                       {t('randomizer.resultNumber', {
@@ -245,8 +231,8 @@ export function RandomizerPage() {
                 ))}
               </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </AppSection>
       </section>
     </AppPage>
   )

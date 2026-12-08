@@ -14,6 +14,7 @@ import { useState, type CSSProperties } from "react";
 import { toast } from "sonner";
 import { useSwissTournaments } from "@/apps/swiss-tournaments/hooks/useSwissTournaments";
 import { EmptyState } from "@/apps/shared/components/EmptyState";
+import { AppSection } from "@/apps/shared/components/AppSection";
 import type {
   ByePolicy,
   ByeScore,
@@ -25,7 +26,6 @@ import { Button } from "@/components/ui/button";
 import { DisclosureIndicator } from '@/components/ui/disclosure'
 import {
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -250,177 +250,161 @@ export function TournamentOverviewWorkflow({
         />
       </section>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <ListChecks className="size-5 text-primary" />
-            {t(currentUnitLabelKey(tournament.format))}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {currentRound ? (
-            <PairingsTable
-              inspection={inspection}
-              tournament={tournament}
-              pairings={currentRound.pairings}
-            />
-          ) : (
-            <EmptyState>
-              {t(emptyUnitLabelKey(tournament.format))}
-            </EmptyState>
-          )}
-        </CardContent>
-      </Card>
+      <AppSection Icon={ListChecks} title={t(currentUnitLabelKey(tournament.format))}>
+        {currentRound ? (
+          <PairingsTable
+            inspection={inspection}
+            tournament={tournament}
+            pairings={currentRound.pairings}
+          />
+        ) : (
+          <EmptyState>
+            {t(emptyUnitLabelKey(tournament.format))}
+          </EmptyState>
+        )}
+      </AppSection>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Settings className="size-5 text-primary" />
-            {t("swiss.settingsExport")}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-4">
-          <div className="grid gap-3 md:grid-cols-2">
-            <div
-              className={cn(
-                "grid gap-3",
-                isMarioKartTournament && "md:col-span-2 md:grid-cols-2",
-              )}
-            >
+      <AppSection Icon={Settings} title={t("swiss.settingsExport")}>
+        <div className="grid gap-3 md:grid-cols-2">
+          <div
+            className={cn(
+              "grid gap-3",
+              isMarioKartTournament && "md:col-span-2 md:grid-cols-2",
+            )}
+          >
+            <IftaInput
+              label={t("swiss.tournamentName")}
+              value={tournament.name}
+              onChange={(event) =>
+                void onUpdateTournamentMeta({
+                  name: event.currentTarget.value,
+                })
+              }
+            />
+            {(tournament.format ?? "swiss") !== "roundRobin" && (
               <IftaInput
-                label={t("swiss.tournamentName")}
-                value={tournament.name}
+                label={t(plannedUnitLabelKey(tournament.format))}
+                min={Math.max(
+                  1,
+                  inspection?.progress.minimumSavableUnitCount ?? 1,
+                )}
+                type="number"
+                value={tournament.numberOfRounds}
                 onChange={(event) =>
                   void onUpdateTournamentMeta({
-                    name: event.currentTarget.value,
+                    numberOfRounds: Number(event.currentTarget.value),
                   })
                 }
               />
-              {(tournament.format ?? "swiss") !== "roundRobin" && (
-                <IftaInput
-                  label={t(plannedUnitLabelKey(tournament.format))}
-                  min={Math.max(
-                    1,
-                    inspection?.progress.minimumSavableUnitCount ?? 1,
-                  )}
-                  type="number"
-                  value={tournament.numberOfRounds}
-                  onChange={(event) =>
-                    void onUpdateTournamentMeta({
-                      numberOfRounds: Number(event.currentTarget.value),
-                    })
+            )}
+          </div>
+          {!isMarioKartTournament && (
+            <div className="grid gap-3">
+              <Select
+                value={String(tournament.settings.byeScore)}
+                onValueChange={(value) =>
+                  void onUpdateSettings({
+                    byeScore: Number(value) as ByeScore,
+                  })
+                }
+              >
+                <IftaSelectTrigger
+                  className={singleLineSelectTriggerClass}
+                  label={
+                    byeScoreStartRound
+                      ? t("swiss.byePointsFromRound", {
+                          number: byeScoreStartRound,
+                        })
+                      : t("swiss.pointsPerBye")
                   }
-                />
-              )}
+                >
+                  <SelectValue />
+                </IftaSelectTrigger>
+                <SelectContent>
+                  {byeScoreOptions.map((option) => (
+                    <SelectItem
+                      key={option.value}
+                      value={String(option.value)}
+                    >
+                      {language === "en" ? option.labelEn : option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select
+                value={tournament.settings.byePolicy}
+                onValueChange={(value) =>
+                  void onUpdateSettings({
+                    byePolicy: value as ByePolicy,
+                  })
+                }
+              >
+                <IftaSelectTrigger
+                  className={singleLineSelectTriggerClass}
+                  label={t("swiss.byePolicy")}
+                >
+                  <SelectValue />
+                </IftaSelectTrigger>
+                <SelectContent>
+                  {byePolicyOptions.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {t(option.labelKey)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
-            {!isMarioKartTournament && (
-              <div className="grid gap-3">
-                <Select
-                  value={String(tournament.settings.byeScore)}
-                  onValueChange={(value) =>
-                    void onUpdateSettings({
-                      byeScore: Number(value) as ByeScore,
-                    })
-                  }
-                >
-                  <IftaSelectTrigger
-                    className={singleLineSelectTriggerClass}
-                    label={
-                      byeScoreStartRound
-                        ? t("swiss.byePointsFromRound", {
-                            number: byeScoreStartRound,
-                          })
-                        : t("swiss.pointsPerBye")
-                    }
-                  >
-                    <SelectValue />
-                  </IftaSelectTrigger>
-                  <SelectContent>
-                    {byeScoreOptions.map((option) => (
-                      <SelectItem
-                        key={option.value}
-                        value={String(option.value)}
-                      >
-                        {language === "en" ? option.labelEn : option.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Select
-                  value={tournament.settings.byePolicy}
-                  onValueChange={(value) =>
-                    void onUpdateSettings({
-                      byePolicy: value as ByePolicy,
-                    })
-                  }
-                >
-                  <IftaSelectTrigger
-                    className={singleLineSelectTriggerClass}
-                    label={t("swiss.byePolicy")}
-                  >
-                    <SelectValue />
-                  </IftaSelectTrigger>
-                  <SelectContent>
-                    {byePolicyOptions.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {t(option.labelKey)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
-          </div>
+          )}
+        </div>
 
-          <div className="grid gap-3 md:grid-cols-2">
-            <Button
-              className="w-full"
-              variant="outline"
-              onClick={() => onPrint()}
-            >
-              <Printer className="size-4" />
-              PDF
-            </Button>
-            <Button
-              className="w-full"
-              variant="outline"
-              onClick={() => onExportStandingsCsv()}
-            >
-              <Download className="size-4" />
-              CSV
-            </Button>
-          </div>
+        <div className="grid gap-3 md:grid-cols-2">
+          <Button
+            className="w-full"
+            variant="outline"
+            onClick={() => onPrint()}
+          >
+            <Printer className="size-4" />
+            PDF
+          </Button>
+          <Button
+            className="w-full"
+            variant="outline"
+            onClick={() => onExportStandingsCsv()}
+          >
+            <Download className="size-4" />
+            CSV
+          </Button>
+        </div>
 
-          <div className="grid gap-3 border-t pt-4">
-            <button
-              aria-expanded={isArchiveOpen}
-              className="flex min-h-11 w-full items-center justify-between gap-3 rounded-md px-0 py-1 text-left"
-              type="button"
-              onClick={() => setIsArchiveOpen((current) => !current)}
-            >
-              <span className="flex min-w-0 items-center gap-2">
-                <Archive className="size-5 shrink-0 text-primary" />
-                <span className="type-action truncate">
-                  {t("common.oldDatasets")}
-                </span>
-                <Badge variant="secondary">{archivedEntries.length}</Badge>
+        <div className="grid gap-3 border-t pt-4">
+          <button
+            aria-expanded={isArchiveOpen}
+            className="flex min-h-11 w-full items-center justify-between gap-3 rounded-md px-0 py-1 text-left"
+            type="button"
+            onClick={() => setIsArchiveOpen((current) => !current)}
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <Archive className="size-5 shrink-0 text-primary" />
+              <span className="type-action truncate">
+                {t("common.oldDatasets")}
               </span>
-              <DisclosureIndicator isOpen={isArchiveOpen} />
-            </button>
-            {isArchiveOpen && (
-              <ArchivedTournamentsList
-                entries={archivedEntries}
-                onDelete={async (archivedTournament) => {
-                  if (!(await onDeleteTournament(archivedTournament.id))?.ok) return;
-                  toast.success(t("swiss.tournamentDeleted"));
-                }}
-                onExportCsv={onExportStandingsCsv}
-                onPrint={onPrint}
-              />
-            )}
-          </div>
-        </CardContent>
-      </Card>
+              <Badge variant="secondary">{archivedEntries.length}</Badge>
+            </span>
+            <DisclosureIndicator isOpen={isArchiveOpen} />
+          </button>
+          {isArchiveOpen && (
+            <ArchivedTournamentsList
+              entries={archivedEntries}
+              onDelete={async (archivedTournament) => {
+                if (!(await onDeleteTournament(archivedTournament.id))?.ok) return;
+                toast.success(t("swiss.tournamentDeleted"));
+              }}
+              onExportCsv={onExportStandingsCsv}
+              onPrint={onPrint}
+            />
+          )}
+        </div>
+      </AppSection>
     </TabsContent>
   );
 }

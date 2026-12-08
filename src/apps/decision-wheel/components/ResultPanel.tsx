@@ -13,7 +13,7 @@ export function ResultPanel({ result }: ResultPanelProps) {
 
   return (
     <div
-      className="rounded-md bg-muted p-4"
+      className="rounded-md border bg-card p-4 shadow-xs"
       style={
         result
           ? { backgroundColor: getColorWithAlpha(result.color, '80') }

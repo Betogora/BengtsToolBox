@@ -606,7 +606,6 @@ export const en: Record<TranslationKey, string> = {
     'A player would receive the same color for the third time in a row.',
   'swiss.loadingTitle': 'Loading data',
   'swiss.manualPairingFixed': 'Manual pairing fixed.',
-  'swiss.managePlayers': 'Manage players',
   'swiss.marioKartAveragePlacement': 'Avg. place',
   'swiss.marioKartBye': 'Bye',
   'swiss.marioKartExtra': 'EXTRA',

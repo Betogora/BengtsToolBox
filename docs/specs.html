@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Produkt- und Systemspezifikation der BengtsToolBox">
-  <meta name="specs-source-sha256" content="sha256:bcb31c8a34c13827c44c1d39d78be15cf25e102ba292d8b2b627c0081d8d71dd">
+  <meta name="specs-source-sha256" content="sha256:1a060d471e422942d6497495e95d332cce080a52ca8cdfb90372c4c8a5f889ef">
   <title>BengtsToolBox – Produkt- und Systemspezifikation</title>
   <style>
     :root {
@@ -550,16 +550,16 @@
               <li>Labels, ARIA-Namen, sichtbare Fokuszustände.</li>
               <li>Bestätigung destruktiver Aktionen; Farbe nie allein.</li>
               <li>Freie App-Farben verwenden einen gemeinsamen Farbkreis. Pointer-Bewegungen zeigen eine lokale Vorschau; Loslassen oder ein Pfeiltastenschritt speichert den kanonischen <code>#RRGGBB</code>-Wert direkt, ohne zusätzlichen Bestätigungsbutton.</li>
-              <li>Seiten-Reiter sind Unterstrich-Reiter ohne Icons mit allen Labels; der aktive Reiter ist fett und unterstrichen, bei Platzmangel scrollt die Zeile mit Maskenverlauf und hält ihn sichtbar. Icon-Varianten segmentierter Auswahlen zeigen unter 430 px nur das aktive Label, ab 430 px alle Labels. Die Gesamtbreite bleibt beim Wechsel stabil; die kompakte Variante reserviert den längsten Namen. Zugängliche Namen und ein nach Größenänderungen ausgerichteter Auswahlindikator bleiben erhalten. Gemeinsame Datums-/Uhrzeitpicker bleiben per Tastatur eingebbar.</li>
+              <li>Seiten-Reiter sind Unterstrich-Reiter mit allen Labels; der aktive Reiter ist fett und unterstrichen, bei Platzmangel scrollt die Zeile mit Maskenverlauf und hält ihn sichtbar. Reiter mit Icon teilen sich unter 768 px die Zeile gleich breit, Icon über dem Label; ab 768 px steht es daneben. Icon-Varianten segmentierter Auswahlen zeigen unter 430 px nur das aktive Label, ab 430 px alle Labels. Die Gesamtbreite bleibt beim Wechsel stabil; die kompakte Variante reserviert den längsten Namen. Zugängliche Namen und ein nach Größenänderungen ausgerichteter Auswahlindikator bleiben erhalten. Gemeinsame Datums-/Uhrzeitpicker bleiben per Tastatur eingebbar.</li>
               <li>Auswahlfelder unterscheiden sich durch eine dezente Fläche und ein Listenfilter-Icon von Texteingaben. Team Gelb verwendet eine eigene gelbe Teamfarbe.</li>
-              <li>Aufklappbereiche teilen eine rechts angeordnete Chevron-Anzeige, die den geöffneten Zustand durch Drehung kennzeichnet.</li>
+              <li>Aufklappbereiche teilen eine rechts angeordnete Chevron-Anzeige, die den geöffneten Zustand durch Drehung kennzeichnet. Auf Seitenebene sind sie Akkordeon-Abschnitte ohne Karte: eine Linie darüber, dann Schaltzeile und Inhalt.</li>
               <li>Tastaturfokus verwendet eine klare Kontur. Dialog-Schließen besitzt 44 px Bedienfläche mobil und 36 px ab 640 px.</li>
               <li>Lade-, Leer-, Fehler- und lokaler Modus müssen verständlich darstellbar sein. Globale Typografie verwendet Manrope Variable und semantische <code>type-*</code>-Rollen; Feldlabels und kleine Hinweise teilen 12/16 px, Abschnitts- und Dialogtitel 20/24 px.</li>
               <li>Kompakte Oberflächen; erklärende Untertitel nur auf ausdrücklichen Wunsch oder für notwendige Status- und Fehlermeldungen.</li>
               <li>Gemeinsame Bausteine: <code>AppPageHeader</code> (Zurück-Pill mit Icon und Titel, mit optionalem Kurztitel, wo der Name nicht passt; Aktionen rechts, mobil in der Insel; <code>h1</code> für Screenreader und Status als Text in der Seite; der Kopf blendet beim Herunterscrollen aus und bei Hochscrollen oder Shift+Tab wieder ein, unter 768&nbsp;px ohne eigene Fläche, sodass der Inhalt unter den Pillen durchläuft; mit Maus bleibt der Streifen der schmalen Scrollbar immer frei; Zurück schließt zuerst den obersten Dialog und stellt die Scrollposition wieder her, der Tab-Titel nennt App oder Hub, Strg/⌘+S speichert den vordersten Dialog, Strg/⌘+Z macht die Toast-Aktion rückgängig, eigene Feldmeldungen ersetzen die Browser-Sprechblase und <code>ContextMenuArea</code> öffnet Zeilenaktionen per Rechtsklick oder Langdrücken), <code>ShellLeadAction</code> für die mobile Primäraktion als gefüllter runder Knopf vor der Insel, <code>Notice</code> für Hinweise und Sync-Fehler, <code>RankRow</code> für Ranglisten, <code>EmptyState</code> ohne Kasten.</li>
               <li>Toasts einzeln oben rechts unter dem Kopf (mobil volle Breite), vollflächig getönt (Erfolg dunkelgrün, Fehler dunkelrot, sonst Primärfarbe) mit getönten Aktionen, Schließen-Kreuz und Wischen.</li>
               <li>Markenpalette nach CoRe: Navy <code>#003049</code> als Primärfarbe, Hellblau, Creme und Grau als Flächen, Orange als Akzent, nie als Kachelfläche, Text in der dunkleren Stufe; App-Hubs zeigen randlose Poster mit Icon, Illustration und Titel.</li>
-              <li>Ein Rahmen pro Ebene: in Karten nur Haarlinien, Abstand oder eine randlose Mulde. Löschen ist ruhig, Rot erst in der Bestätigung; kompakte Farbwähler sind runde Farbpunkte.</li>
+              <li>Ein Rahmen pro Ebene: Seitenabschnitte stehen ohne Karte auf dem Seitengrund; Tabellen und Verlaufslisten tragen ihren eigenen Rahmen, Bühnen wie Münze oder Würfel sind weiße, gerahmte Flächen. Karten bleiben für Objekte, Kennzahlkacheln, Ausschnitte wie die Sushi-Karte und Gruppen wie Turnierrunden. Löschen ist ruhig, Rot erst in der Bestätigung; kompakte Farbwähler sind runde Farbpunkte.</li>
             </ul>
           </article>
         </div>

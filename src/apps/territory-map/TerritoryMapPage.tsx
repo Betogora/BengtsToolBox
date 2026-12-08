@@ -28,7 +28,11 @@ import { TerritoryMapPresenter } from '@/apps/territory-map/TerritoryMapPresente
 import { AppPageHeader } from '@/apps/shared/components/AppPageHeader'
 import { AppPage } from '@/apps/shared/components/AppPage'
 import { EditUnlockDialog } from '@/apps/shared/components/EditUnlockDialog'
-import { DisclosureIndicator } from '@/components/ui/disclosure'
+import {
+  DisclosureIndicator,
+  DisclosureSection,
+  DisclosureSectionContent,
+} from '@/components/ui/disclosure'
 import { Tooltip } from '@/components/ui/tooltip'
 import { PresenterLauncher } from '@/apps/shared/components/Presenter'
 import { loadTerritories } from '@/apps/territory-map/data/territories'
@@ -38,10 +42,6 @@ import type {
   Territory,
   TerritoryMapId,
 } from '@/apps/territory-map/types'
-import {
-  Card,
-  CardContent,
-} from '@/components/ui/card'
 import { Notice } from '@/components/ui/notice'
 import { useI18n } from '@/lib/i18n'
 import { dateTimeFormat } from '@/lib/i18n/formatters'
@@ -258,7 +258,7 @@ export function TerritoryMapPage() {
         />
       </section>
 
-      <Card>
+      <DisclosureSection>
         <CollapsibleCardHeader
           icon={<Trophy className="size-5" />}
           isOpen={state.isAchievementsOpen}
@@ -268,7 +268,7 @@ export function TerritoryMapPage() {
           }
         />
         {state.isAchievementsOpen && (
-          <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+          <DisclosureSectionContent>
             <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
               {achievements.map((achievement) => {
                 const Icon = achievement.Icon
@@ -316,11 +316,11 @@ export function TerritoryMapPage() {
                 )
               })}
             </ul>
-          </CardContent>
+          </DisclosureSectionContent>
         )}
-      </Card>
+      </DisclosureSection>
 
-      <Card>
+      <DisclosureSection>
         <CollapsibleCardHeader
           icon={<BarChart3 className="size-5" />}
           isOpen={isDatasetOpen}
@@ -333,15 +333,15 @@ export function TerritoryMapPage() {
           }}
         />
         {isDatasetOpen && (!isDatasetPrepared || !isDatasetVisible) && (
-          <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+          <DisclosureSectionContent>
             <p className="type-ui text-muted-foreground" role="status">
               {t('common.loading')}
             </p>
-          </CardContent>
+          </DisclosureSectionContent>
         )}
         {isDatasetPrepared && (
           <Activity mode={isDatasetOpen && isDatasetVisible ? 'visible' : 'hidden'}>
-            <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+            <DisclosureSectionContent>
               {!isDatasetReady ? (
                 <p className="type-ui text-muted-foreground" role="status">
                   {t('common.syncing')}
@@ -362,10 +362,10 @@ export function TerritoryMapPage() {
                   }
                 />
               )}
-            </CardContent>
+            </DisclosureSectionContent>
           </Activity>
         )}
-      </Card>
+      </DisclosureSection>
 
       <ClaimDialog
         key={selectedTerritory?.id ?? 'empty-territory'}

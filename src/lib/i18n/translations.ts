@@ -607,7 +607,6 @@ export const de = {
     'Ein Spieler würde zum dritten Mal in Folge dieselbe Farbe erhalten.',
   'swiss.loadingTitle': 'Daten werden geladen',
   'swiss.manualPairingFixed': 'Manuelle Paarung fixiert.',
-  'swiss.managePlayers': 'Spieler verwalten',
   'swiss.marioKartAveragePlacement': 'Ø-Platz',
   'swiss.marioKartBye': 'Bye',
   'swiss.marioKartExtra': 'EXTRA',
