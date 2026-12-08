@@ -80,6 +80,12 @@ export const test = base.extend<BrowserFixtures>({
       expectHealthy: async () => {
         await page.evaluate(async () => {
           await document.fonts.ready
+          // Halb eingeblendete Elemente (etwa Toasts) würden den Kontrastscan verfälschen; Endlosanimationen enden nie.
+          const finite = document.getAnimations().filter((animation) => animation.effect?.getTiming().iterations !== Infinity)
+          await Promise.race([
+            Promise.allSettled(finite.map((animation) => animation.finished)),
+            new Promise((resolve) => setTimeout(resolve, 2000)),
+          ])
         })
 
         expect(runtimeErrors, 'unerwartete Browser-Laufzeitfehler').toEqual([])

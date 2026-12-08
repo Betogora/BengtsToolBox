@@ -11,6 +11,8 @@ test('Scoreboard erhält Buchungen bei Moduswechsel, später Zuordnung und Archi
   await expect(undo.first()).toBeDisabled()
 
   await page.getByRole('button', { name: 'Spieler 1 einen Punkt hinzufügen', exact: true }).click()
+  // Der Toast liegt oben rechts über der Wertungsart und pausiert, solange die Maus darüber steht.
+  await page.locator('[data-sonner-toast] [data-close-button]').click()
   await mode.getByRole('radio', { name: 'Teams', exact: true }).click()
   await expect(score('Team 1')).toHaveText('1')
   await page.getByRole('button', { name: 'Spieler hinzufügen', exact: true }).click()
