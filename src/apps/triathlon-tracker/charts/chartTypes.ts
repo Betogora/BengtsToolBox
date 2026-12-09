@@ -17,7 +17,7 @@ export type WeeklyVolumeChartPoint = {
 }
 
 /** `index`: unitless score; pace kinds are seconds per kilometre or per 100 m. */
-export type FormValueKind = 'index' | 'speed' | 'pace-km' | 'pace-100m'
+export type FormValueKind = 'index' | 'watts' | 'pace-km' | 'pace-100m'
 
 export type FormPlot = {
   id: Discipline

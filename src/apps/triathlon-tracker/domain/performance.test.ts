@@ -6,7 +6,6 @@ import type {
   TrainingContext,
 } from '@/apps/triathlon-tracker/types'
 import {
-  analyzeBike,
   analyzeSwim,
   getDistanceActivityPerformancePoints,
   isComparableContinuousTraining,
@@ -127,85 +126,6 @@ describe('swimming performance', () => {
   })
 })
 
-describe('cycling performance', () => {
-  it('keeps independent distance-time estimates alongside CP without a power-to-speed conversion', () => {
-    const trainings = [180, 600, 1_200].map((duration, index) =>
-      performance(`bike-${index + 1}`, 'bike', 'outdoor', duration, duration * 10, 250 + 20_000 / duration),
-    )
-    trainings.push(
-      performance('bike-4', 'bike', 'outdoor', 900, 10_000),
-      performance('bike-5', 'bike', 'outdoor', 1_880, 20_000),
-      performance('bike-6', 'bike', 'outdoor', 3_920, 40_000),
-    )
-    trainings.slice(0, 3).forEach((training) => {
-      training.distanceMeters = null
-      training.isBenchmark = true
-    })
-    const result = analyzeBike(trainings, {
-      context: 'outdoor', asOfLocalDate: '2026-08-22', weightKg: null,
-      targetDistancesMeters: [20_000, 40_000],
-    })
-    expect(result.status).toBe('ready')
-    if (result.status !== 'ready' || result.model !== 'critical-power') return
-    expect(result.criticalPowerWatts).toBeCloseTo(250)
-    expect(result.basis).toBe('benchmark')
-    expect(result.distanceAnalysis?.estimates.map((estimate) => estimate.targetDistanceMeters)).toEqual([20_000, 40_000])
-    expect(result.distanceAnalysis?.estimates.every((estimate) => estimate.extrapolated === false)).toBe(true)
-    expect(result.distanceAnalysis?.basis).toBe('training')
-    expect(result.distanceAnalysis?.anchorIds).toEqual(['bike-4', 'bike-5', 'bike-6'])
-  })
-
-  it('fits CP and W-prime and derives W/kg only with a weight', () => {
-    const cp = 250
-    const workCapacity = 20_000
-    const trainings = [180, 600, 1_200].map((duration, index) =>
-      performance(
-        `bike-${index + 1}`,
-        'bike',
-        'indoor',
-        duration,
-        duration * 10,
-        cp + workCapacity / duration,
-      ),
-    )
-    const result = analyzeBike(trainings, {
-      context: 'indoor',
-      asOfLocalDate: '2026-08-22',
-      weightKg: 80,
-    })
-
-    expect(result.status).toBe('ready')
-    if (result.status !== 'ready' || result.model !== 'critical-power') return
-    expect(result.criticalPowerWatts).toBeCloseTo(250, 8)
-    expect(result.workCapacityJoules).toBeCloseTo(20_000, 8)
-    expect(result.criticalPowerWattsPerKg).toBeCloseTo(3.125, 8)
-  })
-
-  it('falls back to an individual distance-time model without power data', () => {
-    const result = analyzeBike(
-      [
-        performance('bike-1', 'bike', 'outdoor', 900, 10_000),
-        performance('bike-2', 'bike', 'outdoor', 1_880, 20_000),
-        performance('bike-3', 'bike', 'outdoor', 3_920, 40_000),
-      ],
-      {
-        context: 'outdoor',
-        asOfLocalDate: '2026-08-22',
-        weightKg: null,
-      },
-    )
-
-    expect(result.status).toBe('ready')
-    if (result.status !== 'ready') return
-    expect(result.model).toBe('power-law')
-    if (result.model === 'power-law') {
-      expect(
-        result.estimates.map((estimate) => estimate.targetDistanceMeters),
-      ).toEqual([20_000, 40_000])
-    }
-  })
-})
-
 describe('wissenschaftliche Modellgrenzen', () => {
   it('allows the maximal 200/400 m CSS benchmark pair and labels longer targets as extrapolations', () => {
     const result = analyzeSwim(
@@ -221,34 +141,5 @@ describe('wissenschaftliche Modellgrenzen', () => {
     expect(result.basis).toBe('benchmark')
     expect(result.estimates.map((estimate) => estimate.extrapolated)).toEqual([false, false, true, true])
     expect(result.estimates[2].predictedDurationSeconds).toBeCloseTo(505)
-  })
-
-  it('keeps valid power anchors when a benchmark lies outside the CP duration range', () => {
-    const trainings = [300, 600, 1200].map((duration, index) =>
-      performance(`bike-${index + 1}`, 'bike', 'outdoor', duration, duration * 10, 250 + 18000 / duration))
-    trainings.push({ ...performance('bike-4', 'bike', 'outdoor', 1800, 18000, 270), isBenchmark: true })
-    const result = analyzeBike(trainings, { context: 'outdoor', asOfLocalDate: '2026-08-22', weightKg: null })
-    expect(result.status).toBe('ready')
-    if (result.status !== 'ready') return
-    expect(result.anchorIds).toEqual(['bike-1', 'bike-2', 'bike-3'])
-  })
-
-  it('leitet Critical Power nicht aus Sprints oder langen lockeren Ausfahrten ab', () => {
-    const result = analyzeBike(
-      [30, 60, 3600].map((duration, index) => ({
-        ...performance(
-          `bike-${index + 1}`,
-          'bike',
-          'indoor',
-          duration,
-          0,
-          250 + 20000 / duration,
-        ),
-        distanceMeters: null,
-        isBenchmark: true,
-      })),
-      { context: 'indoor', asOfLocalDate: '2026-08-22', weightKg: null },
-    )
-    expect(result.status).toBe('insufficient-data')
   })
 })

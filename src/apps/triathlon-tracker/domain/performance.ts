@@ -1,9 +1,5 @@
 import type {
   ActualTraining,
-  BikeDistanceAnalysis,
-  BikePerformanceAnalysis,
-  BikePowerAnalysis,
-  CyclingContext,
   Discipline,
   DistancePerformanceAnalysis,
   InsufficientPerformanceAnalysis,
@@ -18,12 +14,6 @@ type DistanceSample = {
   training: ActualTraining
   durationSeconds: number
   distanceMeters: number
-}
-
-type PowerSample = {
-  training: ActualTraining
-  durationSeconds: number
-  averagePowerWatts: number
 }
 
 type LinearFit = {
@@ -43,10 +33,6 @@ export type DistanceAnalysisOptions<Context> = {
   context: Context
   asOfLocalDate: string
   targetDistancesMeters?: readonly number[]
-}
-
-export type BikeAnalysisOptions = DistanceAnalysisOptions<CyclingContext> & {
-  weightKg: number | null
 }
 
 export type DistanceActivityPerformancePoint = {
@@ -463,173 +449,5 @@ export function analyzeSwim(
       options.targetDistancesMeters !== undefined,
     ) ??
     insufficient(modelAnchors.length)
-  )
-}
-
-function eligiblePowerSamples(
-  trainings: readonly ActualTraining[],
-  context: CyclingContext,
-  asOfLocalDate: string,
-): PowerSample[] {
-  const windowStart = getRollingMonthWindowStart(
-    asOfLocalDate,
-    performanceWindowMonths,
-  )
-  return trainings.flatMap((training) => {
-    if (
-      !isComparableContinuousTraining(
-        training,
-        'bike',
-        context,
-        asOfLocalDate,
-        'power',
-      ) ||
-      !isInLocalDateWindow(training.localDate, windowStart, asOfLocalDate) ||
-      training.durationSeconds === null ||
-      !Number.isFinite(training.durationSeconds) ||
-      training.durationSeconds <= 0 ||
-      training.averagePowerWatts === null ||
-      !Number.isFinite(training.averagePowerWatts) ||
-      training.averagePowerWatts <= 0
-    ) {
-      return []
-    }
-    return [
-      {
-        training,
-        durationSeconds: training.durationSeconds,
-        averagePowerWatts: training.averagePowerWatts,
-      },
-    ]
-  })
-}
-
-function selectPowerAnchors(samples: readonly PowerSample[]): PowerSample[] {
-  const strongestByDuration = new Map<number, PowerSample>()
-  samples.forEach((sample) => {
-    const bucket = durationBucket(sample.durationSeconds)
-    const current = strongestByDuration.get(bucket)
-    if (!current || sample.averagePowerWatts > current.averagePowerWatts) {
-      strongestByDuration.set(bucket, sample)
-    }
-  })
-  return [...strongestByDuration.values()].sort(
-    (left, right) => left.durationSeconds - right.durationSeconds,
-  )
-}
-
-function analyzeBikePower(
-  anchors: readonly PowerSample[],
-  weightKg: number | null,
-): BikePowerAnalysis | null {
-  if (
-    anchors.length < 3 ||
-    anchors.at(-1)!.durationSeconds / anchors[0].durationSeconds < 2
-  ) {
-    return null
-  }
-  const fit = linearRegression(
-    anchors.map((sample) => [
-      sample.durationSeconds,
-      sample.averagePowerWatts * sample.durationSeconds,
-    ]),
-  )
-  if (
-    !fit ||
-    fit.slope <= 0 ||
-    fit.intercept <= 0 ||
-    anchors.some(
-      (sample) =>
-        Math.abs(
-          fit.slope +
-            fit.intercept / sample.durationSeconds -
-            sample.averagePowerWatts,
-        ) /
-          sample.averagePowerWatts >
-        maximumModelError,
-    )
-  ) {
-    return null
-  }
-  return {
-    status: 'ready',
-    basis: anchors.every((sample) => sample.training.isBenchmark)
-      ? 'benchmark'
-      : 'training',
-    model: 'critical-power',
-    anchorIds: anchors.map((sample) => sample.training.id),
-    criticalPowerWatts: fit.slope,
-    criticalPowerWattsPerKg:
-      weightKg !== null && weightKg > 0 ? fit.slope / weightKg : null,
-    workCapacityJoules: fit.intercept,
-  }
-}
-
-function analyzeBikeDistance(
-  samples: readonly DistanceSample[],
-  targetDistancesMeters: readonly number[] | undefined,
-): BikeDistanceAnalysis | null {
-  const anchors = selectDistanceAnchors(samples)
-  if (!hasDistanceDiversity(anchors)) {
-    return null
-  }
-  const model = fitPowerLaw(anchors)
-  if (
-    !model ||
-    crossValidationError(anchors, fitPowerLaw) > maximumModelError
-  ) {
-    return null
-  }
-  const result = buildDistanceResult(
-    model,
-    anchors,
-    targetDistancesMeters?.filter((distance) =>
-      distance <= Math.max(...anchors.map((anchor) => anchor.distanceMeters)) * 2,
-    ) ?? [20_000, 40_000],
-    samples.length,
-    targetDistancesMeters !== undefined,
-  )
-  return result?.model === 'power-law' ? (result as BikeDistanceAnalysis) : null
-}
-
-export function analyzeBike(
-  trainings: readonly ActualTraining[],
-  options: BikeAnalysisOptions,
-): BikePerformanceAnalysis {
-  const powerSamples = eligiblePowerSamples(
-    trainings,
-    options.context,
-    options.asOfLocalDate,
-  )
-  const powerAnchors = selectPowerAnchors(
-    preferBenchmarks(powerSamples.filter(
-      (sample) =>
-        sample.durationSeconds >= 120 && sample.durationSeconds <= 1200,
-    )),
-  )
-  const powerResult = analyzeBikePower(powerAnchors, options.weightKg)
-  const distanceSamples = eligibleDistanceSamples(
-    trainings,
-    'bike',
-    options.context,
-    options.asOfLocalDate,
-  )
-  const distanceResult = analyzeBikeDistance(
-    preferBenchmarks(distanceSamples),
-    options.targetDistancesMeters,
-  )
-  if (powerResult) {
-    return options.targetDistancesMeters && distanceResult
-      ? { ...powerResult, distanceAnalysis: distanceResult }
-      : powerResult
-  }
-  return (
-    distanceResult ??
-    insufficient(
-      Math.max(
-        powerAnchors.length,
-        selectDistanceAnchors(distanceSamples).length,
-      ),
-    )
   )
 }

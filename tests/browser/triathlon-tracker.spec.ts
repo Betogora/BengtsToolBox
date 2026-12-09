@@ -193,7 +193,7 @@ test('Tagebuch erfasst, bearbeitet, speichert und löscht ein Training', async (
   )
   await expect(page.locator('[data-journal-training]')).toHaveCount(1)
   await expect(page.locator('[data-journal-training]')).toContainText('50 min')
-  await expect(page.locator('[data-journal-training]')).toContainText('Ø 155 bpm')
+  await expect(page.locator('[data-journal-training]')).toContainText('155')
   await expect(page.locator('[data-journal-training]')).not.toContainText('Laufband')
   await page.locator('[data-journal-details-toggle]').click()
   await expect(page.locator('[data-journal-details]')).toContainText('Laufband')
@@ -472,11 +472,17 @@ test('Triathlon-Tracker zeigt Modelle und Aktivitätspunkte zugänglich an', asy
   await expect(page.getByText('HRmax gespeichert.')).toBeVisible()
   await waitForToastsToFade(page)
   await page.getByRole('tab', { name: 'Rekorde', exact: true }).click()
-  await expect(page.getByText(/W\/kg/)).toBeVisible()
+  await expect(
+    page.locator('[data-record-card="bike"] [data-record-distance="180000"]'),
+  ).toBeVisible()
   await expect(page.locator('[data-record-card]')).toHaveCount(3)
   await expect(page.getByRole('combobox', { name: 'Rekordbasis' })).toHaveText(
     'Alle Trainings',
   )
+  const runContext = page.getByRole('combobox', { name: 'Kontext: Laufen' })
+  await expect(runContext).toHaveText('Laufband')
+  await runContext.click()
+  await page.getByRole('option', { name: 'Straße', exact: true }).click()
   await expect(
     page.locator('[data-record-card="run"] [data-record-distance="5000"]'),
   ).toContainText('20:00')
@@ -498,14 +504,26 @@ test('Triathlon-Tracker zeigt Modelle und Aktivitätspunkte zugänglich an', asy
   )
   await page.getByRole('tab', { name: 'Statistik', exact: true }).click()
   await expect(
-    page.getByRole('radio', { name: 'Zeit pro Woche' }),
+    page.getByRole('radio', { name: 'Zeit', exact: true }),
   ).toHaveAttribute('aria-checked', 'true')
   await expect(
     page.locator('[data-weekly-volume] [role="radiogroup"] [role="radio"]'),
-  ).toHaveText(['Zeit pro Woche', 'Distanz pro Woche'])
+  ).toHaveText(['Zeit', 'Distanz'])
   const formCard = page.locator('[data-form-card]')
   await expect(formCard).toHaveAttribute('data-form-card', 'run')
   await expect(formCard.locator('[data-form-headline]')).toHaveText(/^\d+,\d$/)
+  // The plot's right edge, away from the session points, selects today: hovered with a mouse, tapped on touch.
+  const plotCanvas = formCard.locator('.tri-plot-canvas')
+  const plot = (await plotCanvas.boundingBox())!
+  await plotCanvas.click({ position: { x: plot.width - 54, y: plot.height * 0.12 } })
+  await expect(formCard).toContainText(
+    new Intl.DateTimeFormat('de-DE', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'Europe/Berlin',
+    }).format(new Date()),
+  )
   await formCard.getByRole('radio', { name: 'Schwimmen' }).click()
   await expect(formCard).toHaveAttribute('data-form-card', 'swim')
   await expect(formCard.locator('[data-form-headline]')).toHaveText(/^\d+:\d{2}$/)
@@ -690,16 +708,18 @@ test('Rekorde lassen sich sekundengenau anlegen und bleiben nach Kontextwechsel 
     swim.getByRole('button', { name: 'Rekord bearbeiten: Schwimmen · 200 m' }),
   ).toHaveText(/3:10/)
   await page
-    .getByRole('button', { name: 'Rad · 5 min eintragen', exact: true })
+    .getByRole('button', { name: 'Rad · 90 km eintragen', exact: true })
     .click()
-  await expect(form.getByLabel('Dauer (m:ss / h:mm:ss)')).toHaveValue('5:00')
-  await form.getByLabel('Ø Leistung (W)').fill('350')
+  await expect(form.getByLabel('Distanz (km)')).toHaveValue('90')
+  await form.getByLabel('Dauer (m:ss / h:mm:ss)').fill('3:05:00')
   await form.getByRole('button', { name: 'Speichern', exact: true }).click()
-  await expect(page.locator('[data-record-card="bike"]')).toContainText('350 W')
+  await expect(
+    page.locator('[data-record-card="bike"] [data-record-distance="90000"]'),
+  ).toContainText('3:05:00')
   await page.getByRole('tab', { name: 'Tagebuch', exact: true }).click()
   await expect(page.locator('[data-journal-training]')).toHaveCount(3)
   await expect(page.locator('[data-journal-training]')).toContainText([
-    '5 min',
+    '3 h 5 min',
     '3:10',
     '20:35',
   ])

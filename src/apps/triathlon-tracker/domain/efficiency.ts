@@ -1,6 +1,5 @@
 import type { ActualTraining, CyclingContext } from '@/apps/triathlon-tracker/types'
 import { cyclingPowerAtSpeed, cyclingSpeedAtPower } from './cyclingPower'
-import { addDaysToLocalDate } from './dates'
 import { heartRateTimeConstantSeconds, steadyStateHeartRate } from './heartRateKinetics'
 import { isComparableContinuousTraining, linearRegression } from './performance'
 
@@ -10,7 +9,6 @@ export type EfficiencyPoint = {
   averageHeartRateBpm: number
   speedMetersPerSecond: number
   normalizedSpeedMetersPerSecond: number
-  trendSpeedMetersPerSecond: number
   source: 'continuous' | 'intervals'
 }
 
@@ -20,11 +18,8 @@ export type EfficiencyTrend = {
 }
 
 const minimumDurationSeconds = 600
-const trendWindowDays = 28
 const minimumPhaseSeconds = 2 * heartRateTimeConstantSeconds
 const minimumPowerSpreadWatts = 15
-const maximumWeightSeconds = 5_400
-const outlierShare = 0.15
 const minimumHeartRateReserve = 10
 // Without a stored weight the rolling share assumes this rider; it only bends
 // the speed-power curve slightly.
@@ -38,30 +33,11 @@ function median(values: readonly number[]) {
     : (sorted[middle - 1] + sorted[middle]) / 2
 }
 
-function robustTrend(
-  window: readonly { normalizedSpeedMetersPerSecond: number; weightSeconds: number }[],
-) {
-  const center = median(window.map((sample) => sample.normalizedSpeedMetersPerSecond))
-  let weightedSum = 0
-  let totalWeight = 0
-  for (const sample of window) {
-    const deviation =
-      Math.abs(sample.normalizedSpeedMetersPerSecond - center) / center
-    const weight =
-      sample.weightSeconds *
-      (deviation > outlierShare ? outlierShare / deviation : 1)
-    weightedSum += sample.normalizedSpeedMetersPerSecond * weight
-    totalWeight += weight
-  }
-  return weightedSum / totalWeight
-}
-
 type Sample = {
   activityId: string
   localDate: string
   averageHeartRateBpm: number
   speedMetersPerSecond: number
-  weightSeconds: number
   referenceCandidates: number[]
   normalizedAt: (referenceHeartRateBpm: number) => number
   source: EfficiencyPoint['source']
@@ -113,10 +89,6 @@ function intervalSample(training: ActualTraining, weightKg: number): Sample | nu
     localDate: training.localDate,
     averageHeartRateBpm: Math.round(weighted((phase) => phase.heartRate)),
     speedMetersPerSecond: weighted((phase) => phase.speed),
-    weightSeconds: Math.min(
-      phases.reduce((sum, phase) => sum + phase.durationSeconds, 0),
-      maximumWeightSeconds,
-    ),
     referenceCandidates: phases.map((phase) => phase.heartRate),
     normalizedAt: (reference) =>
       cyclingSpeedAtPower((reference - line.intercept) / line.slope, weightKg),
@@ -133,7 +105,6 @@ export function getBikeEfficiencyTrend(
   trainings: readonly ActualTraining[],
   options: {
     context: CyclingContext
-    fromLocalDate: string
     asOfLocalDate: string
     restingHeartRateBpm?: number | null
     weightKg?: number | null
@@ -182,7 +153,6 @@ export function getBikeEfficiencyTrend(
           localDate: training.localDate,
           averageHeartRateBpm: heartRate,
           speedMetersPerSecond,
-          weightSeconds: Math.min(training.durationSeconds, maximumWeightSeconds),
           referenceCandidates: [heartRate],
           normalizedAt: (reference) =>
             cyclingSpeedAtPower(
@@ -209,31 +179,15 @@ export function getBikeEfficiencyTrend(
         ),
       ) / 5,
     ) * 5
-  const normalized = samples.map((sample) => ({
-    ...sample,
-    normalizedSpeedMetersPerSecond: sample.normalizedAt(referenceHeartRateBpm),
-  }))
-  const points = normalized
-    .filter((sample) => sample.localDate >= options.fromLocalDate)
-    .map((sample): EfficiencyPoint => {
-      const windowStart = addDaysToLocalDate(
-        sample.localDate,
-        -(trendWindowDays - 1),
-      )
-      const window = normalized.filter(
-        (candidate) =>
-          candidate.localDate >= windowStart &&
-          candidate.localDate <= sample.localDate,
-      )
-      return {
-        activityId: sample.activityId,
-        localDate: sample.localDate,
-        averageHeartRateBpm: sample.averageHeartRateBpm,
-        speedMetersPerSecond: sample.speedMetersPerSecond,
-        normalizedSpeedMetersPerSecond: sample.normalizedSpeedMetersPerSecond,
-        trendSpeedMetersPerSecond: robustTrend(window),
-        source: sample.source,
-      }
-    })
+  const points = samples.map(
+    (sample): EfficiencyPoint => ({
+      activityId: sample.activityId,
+      localDate: sample.localDate,
+      averageHeartRateBpm: sample.averageHeartRateBpm,
+      speedMetersPerSecond: sample.speedMetersPerSecond,
+      normalizedSpeedMetersPerSecond: sample.normalizedAt(referenceHeartRateBpm),
+      source: sample.source,
+    }),
+  )
   return { referenceHeartRateBpm, points }
 }

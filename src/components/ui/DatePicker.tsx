@@ -169,7 +169,7 @@ export function DatePicker({
           <Input
             aria-label={label}
             title={label}
-            className="h-8 pr-8 text-[0.8rem] tabular-nums"
+            className="h-9 pr-9 text-sm tabular-nums"
             required={required}
             disabled={disabled}
             aria-invalid={Boolean(value && !parseDateInput(value))}
@@ -263,7 +263,7 @@ export function DatePicker({
             disabled={disabled}
             className={cn(
               'absolute text-muted-foreground',
-              compact ? 'right-0 top-0 size-8' : 'right-1 top-1 size-9',
+              compact ? 'right-0 top-0 size-9' : 'right-1 top-1 size-9',
             )}
             aria-label={`${t('ui.picker.openCalendar')}: ${label}`}
           >

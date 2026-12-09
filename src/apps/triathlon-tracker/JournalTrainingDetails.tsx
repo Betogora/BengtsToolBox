@@ -263,7 +263,7 @@ export function JournalTrainingDetails({ training }: { training: ActualTraining 
   return (
     <div
       className={cn(
-        'grid min-w-0 gap-3 border-t bg-background/60 px-3 py-3 sm:pl-[3.75rem] sm:pr-4',
+        'grid min-w-0 gap-3 border-t bg-background/60 px-3 py-3 md:pl-[2.625rem] md:pr-4',
         hasPhases &&
           'lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-x-8',
       )}

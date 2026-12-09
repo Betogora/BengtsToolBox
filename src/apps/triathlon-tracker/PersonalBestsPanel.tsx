@@ -1,9 +1,9 @@
 import { Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
-import { analyzeBike, analyzeSwim } from './domain/performance'
+import { bikeFormAt, getBikeFormSamples, predictBikeRaceSeconds } from './domain/bikeForm'
+import { analyzeSwim } from './domain/performance'
 import { getPersonalRecords, personalRecordDistances } from './domain/personalRecords'
-import type { RecordSource } from './domain/personalRecords'
 import { analyzeRunForm } from './domain/runForm'
 import { formatPace, formatTrainingDurationInput } from './domain/units'
 import type { ActualTrainingInput } from './hooks/useTriathlonTracker'
@@ -28,6 +28,24 @@ import { useI18n } from '@/lib/i18n'
 import { dateTimeFormat } from '@/lib/i18n/formatters'
 import { EstimateMark } from './EstimateMark'
 
+function bikeEstimates(
+  trainings: readonly ActualTraining[],
+  options: Parameters<typeof getBikeFormSamples>[1],
+) {
+  const ftp = bikeFormAt(getBikeFormSamples(trainings, options), options.asOfLocalDate)
+  const weightKg = options.weightKg
+  if (ftp === null || !weightKg) return { status: 'insufficient-data' as const }
+  return {
+    status: 'ready' as const,
+    estimates: personalRecordDistances.bike.flatMap((targetDistanceMeters) => {
+      const seconds = predictBikeRaceSeconds(ftp, targetDistanceMeters, weightKg)
+      return seconds === null
+        ? []
+        : [{ targetDistanceMeters, predictedDurationSeconds: seconds, extrapolated: false }]
+    }),
+  }
+}
+
 export function PersonalBestsPanel({
   actualTrainings,
   settings,
@@ -41,10 +59,10 @@ export function PersonalBestsPanel({
   onAdd: (template: Partial<ActualTrainingInput>) => void
   onEdit: (training: ActualTraining) => void
 }) {
-  const { locale, t } = useI18n()
+  const { formatNumber, locale, t } = useI18n()
   const [selectedContexts, setSelectedContexts] = useState<
     Record<Discipline, TrainingContext>
-  >(defaultTrainingContexts)
+  >({ ...defaultTrainingContexts, run: 'treadmill' })
   const [basis, setBasis] = useState<'benchmark' | 'all'>('all')
   const recordTrainings = useMemo(
     () =>
@@ -60,11 +78,12 @@ export function PersonalBestsPanel({
         asOfLocalDate: today,
         targetDistancesMeters: personalRecordDistances.swim,
       }),
-      bike: analyzeBike(actualTrainings, {
+      bike: bikeEstimates(actualTrainings, {
         context: selectedContexts.bike as 'indoor' | 'outdoor',
         asOfLocalDate: today,
+        maxHeartRateBpm: settings.maxHeartRateBpm,
+        restingHeartRateBpm: settings.restingHeartRateBpm,
         weightKg: settings.weightKg,
-        targetDistancesMeters: personalRecordDistances.bike,
       }),
       run: analyzeRunForm(actualTrainings, {
         asOfLocalDate: today,
@@ -72,7 +91,14 @@ export function PersonalBestsPanel({
         targetDistancesMeters: personalRecordDistances.run,
       }),
     }),
-    [actualTrainings, selectedContexts, settings.maxHeartRateBpm, settings.weightKg, today],
+    [
+      actualTrainings,
+      selectedContexts,
+      settings.maxHeartRateBpm,
+      settings.restingHeartRateBpm,
+      settings.weightKg,
+      today,
+    ],
   )
   const distanceLabel = (distance: number, discipline: Discipline) => {
     if (distance === 21097.5) return t('triathlon.records.halfMarathon')
@@ -87,10 +113,9 @@ export function PersonalBestsPanel({
       month: '2-digit',
       year: '2-digit',
     }).format(new Date(`${date}T12:00:00Z`))
-  const recordDate = (record: { localDate: string; source: RecordSource }) => (
-    <p className="type-caption text-muted-foreground tabular-nums" data-record-source={record.source}>
+  const recordDate = (record: { localDate: string }) => (
+    <p className="type-caption text-muted-foreground tabular-nums">
       {formattedDate(record.localDate)}
-      {record.source === 'interval' && ` · ${t('triathlon.records.fromInterval')}`}
     </p>
   )
 
@@ -124,12 +149,7 @@ export function PersonalBestsPanel({
             context: selectedContexts[discipline],
             asOfLocalDate: today,
           })
-          const estimates =
-            analysis.status !== 'ready'
-              ? []
-              : 'estimates' in analysis
-                ? analysis.estimates
-                : (analysis.distanceAnalysis?.estimates ?? [])
+          const estimates = analysis.status !== 'ready' ? [] : analysis.estimates
           const add = (input: Partial<ActualTrainingInput>) =>
             onAdd({
               discipline,
@@ -237,11 +257,12 @@ export function PersonalBestsPanel({
                           {shownSeconds !== null && (
                             <span className="type-caption flex flex-wrap items-center justify-end gap-x-1.5 text-muted-foreground tabular-nums">
                               <span>
-                                {formatPace(
-                                  (shownSeconds / targetDistanceMeters) *
-                                    (discipline === 'swim' ? 100 : 1000),
-                                )}{' '}
-                                /{discipline === 'swim' ? '100 m' : 'km'}
+                                {discipline === 'bike'
+                                  ? `${formatNumber((targetDistanceMeters / shownSeconds) * 3.6, { maximumFractionDigits: 1 })} km/h`
+                                  : `${formatPace(
+                                      (shownSeconds / targetDistanceMeters) *
+                                        (discipline === 'swim' ? 100 : 1000),
+                                    )} /${discipline === 'swim' ? '100 m' : 'km'}`}
                               </span>
                               {record && estimate && (
                                 <span>
@@ -280,112 +301,6 @@ export function PersonalBestsPanel({
                   },
                 )}
               </ul>
-              {discipline === 'bike' && (
-                <div className="border-t">
-                  <h4 className="type-caption px-4 pt-3 font-semibold text-muted-foreground">
-                    {t('triathlon.records.power')}
-                  </h4>
-                  <ul className="divide-y">
-                    {records.powerRecords.map(
-                      ({ targetDurationSeconds, record }) => {
-                        const cp =
-                          models.bike.status === 'ready' &&
-                          models.bike.model === 'critical-power'
-                            ? models.bike
-                            : null
-                        const predictedPower = cp
-                          ? cp.criticalPowerWatts +
-                            cp.workCapacityJoules / targetDurationSeconds
-                          : null
-                        const durationLabel = `${targetDurationSeconds / 60} min`
-                        return (
-                          <li
-                            className="flex min-h-16 items-center gap-2 py-2.5 pl-4 pr-2"
-                            key={targetDurationSeconds}
-                          >
-                            <div className="min-w-0 flex-1">
-                              <p className="type-ui font-semibold">
-                                {durationLabel}
-                              </p>
-                              {record && recordDate(record)}
-                            </div>
-                            <div className="grid min-w-0 justify-items-end text-right">
-                              {record ? (
-                                <button
-                                  className="tri-record-time rounded-sm hover:text-primary focus-visible:outline-2 focus-visible:outline-ring"
-                                  onClick={() => edit(record.trainingId)}
-                                  aria-label={t('triathlon.records.edit', {
-                                    sport: t('triathlon.discipline.bike'),
-                                    distance: durationLabel,
-                                  })}
-                                >
-                                  {Math.round(record.averagePowerWatts)} W
-                                </button>
-                              ) : predictedPower !== null ? (
-                                <span
-                                  className="tri-record-time"
-                                  data-record-estimate
-                                >
-                                  {Math.round(predictedPower)} W
-                                  <EstimateMark />
-                                </span>
-                              ) : (
-                                <span className="tri-record-time text-subtle-foreground">
-                                  —
-                                </span>
-                              )}
-                              {record && predictedPower !== null && (
-                                <span className="type-caption flex items-center justify-end text-muted-foreground tabular-nums">
-                                  {Math.round(predictedPower)} W
-                                  <EstimateMark />
-                                </span>
-                              )}
-                            </div>
-                            <Button
-                              className="size-8 text-muted-foreground"
-                              size="icon"
-                              variant="ghost"
-                              aria-label={t('triathlon.records.add', {
-                                sport: t('triathlon.discipline.bike'),
-                                distance: durationLabel,
-                              })}
-                              onClick={() =>
-                                add({ durationSeconds: targetDurationSeconds })
-                              }
-                            >
-                              <Plus className="size-4" aria-hidden="true" />
-                            </Button>
-                          </li>
-                        )
-                      },
-                    )}
-                    {models.bike.status === 'ready' &&
-                      models.bike.model === 'critical-power' && (
-                        <li className="flex min-h-16 items-center gap-2 py-2.5 pl-4 pr-12">
-                          <p className="type-ui min-w-0 flex-1 font-semibold">
-                            {t('triathlon.performance.bikeCp')}
-                          </p>
-                          <div className="grid justify-items-end text-right">
-                            <span className="tri-record-time">
-                              {Math.round(models.bike.criticalPowerWatts)} W
-                              <EstimateMark />
-                            </span>
-                            {models.bike.criticalPowerWattsPerKg !== null && (
-                              <span className="type-caption flex items-center justify-end text-muted-foreground tabular-nums">
-                                {models.bike.criticalPowerWattsPerKg.toLocaleString(
-                                  locale,
-                                  { maximumFractionDigits: 2 },
-                                )}{' '}
-                                W/kg
-                                <EstimateMark />
-                              </span>
-                            )}
-                          </div>
-                        </li>
-                      )}
-                  </ul>
-                </div>
-              )}
             </Card>
           )
         })}

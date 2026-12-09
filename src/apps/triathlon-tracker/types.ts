@@ -167,23 +167,3 @@ export type DistancePerformanceAnalysis = {
   distanceCapacityMeters?: number
   powerLawExponent?: number
 }
-
-export type BikePowerAnalysis = {
-  basis: 'benchmark' | 'training'
-  status: 'ready'
-  model: 'critical-power'
-  anchorIds: string[]
-  criticalPowerWatts: number
-  criticalPowerWattsPerKg: number | null
-  workCapacityJoules: number
-  distanceAnalysis?: BikeDistanceAnalysis
-}
-
-export type BikeDistanceAnalysis = DistancePerformanceAnalysis & {
-  model: 'power-law'
-}
-
-export type BikePerformanceAnalysis =
-  | InsufficientPerformanceAnalysis
-  | BikePowerAnalysis
-  | BikeDistanceAnalysis

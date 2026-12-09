@@ -219,7 +219,7 @@ export function PlanCalendar({
       {shellActions &&
         createPortal(<div className="tri-calendar-shell-actions md:hidden">{moreActions}</div>, shellActions)}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1">
+        <div className="flex min-w-0 items-center gap-1">
           <Button
             aria-label={t('common.back')}
             size="icon"
@@ -251,15 +251,13 @@ export function PlanCalendar({
           >
             <ChevronRight aria-hidden="true" />
           </Button>
-          {view === 'month' && (
-            <div className="ml-1 w-36">
-              <CalendarDateJump
-                compact
-                value={activeLocalDate}
-                onValueChange={onDateChange}
-              />
-            </div>
-          )}
+          <div className="min-w-0 flex-[0_1_9rem] sm:ml-1">
+            <CalendarDateJump
+              compact
+              value={activeLocalDate}
+              onValueChange={onDateChange}
+            />
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <SegmentedControl
@@ -318,7 +316,7 @@ export function PlanCalendar({
       >
         {view === 'week' && (
           <div
-            className="grid grid-cols-7 gap-1 border-b p-2"
+            className="grid grid-cols-7 gap-1 border-b p-2 md:hidden"
             data-week-strip
           >
             {Array.from({ length: 7 }, (_, day) => {
@@ -338,10 +336,9 @@ export function PlanCalendar({
                   )}
                   onClick={() => {
                     onDateChange(date)
-                    if (!window.matchMedia('(min-width: 768px)').matches)
-                      document
-                        .querySelector(`[data-calendar-date="${date}"]`)
-                        ?.scrollIntoView({ block: 'nearest' })
+                    document
+                      .querySelector(`[data-calendar-date="${date}"]`)
+                      ?.scrollIntoView({ block: 'nearest' })
                   }}
                 >
                   <span
@@ -363,25 +360,34 @@ export function PlanCalendar({
             })}
           </div>
         )}
-        {view === 'month' && (
-        <div className="hidden grid-cols-[repeat(7,minmax(0,1fr))_9rem] items-center border-b lg:grid">
-          {Array.from({ length: 7 }, (_, day) => (
-            <div
-              className="type-caption px-3 py-3 font-medium text-muted-foreground"
-              key={day}
-            >
-              <span className="inline-block w-8 text-center">
-                {dateLabel(addDaysToLocalDate(firstDay, day), {
-                  weekday: 'short',
-                })}
-              </span>
-            </div>
-          ))}
+        <div
+          className={cn(
+            'hidden border-b lg:grid-cols-[repeat(7,minmax(0,1fr))_9rem]',
+            view === 'week' ? 'md:grid md:grid-cols-7' : 'lg:grid',
+          )}
+        >
+          {Array.from({ length: 7 }, (_, day) => {
+            const date = addDaysToLocalDate(firstDay, day)
+            return (
+              <div
+                className={cn(
+                  'type-caption px-3 py-3 font-medium text-muted-foreground',
+                  view === 'week' &&
+                    date === today &&
+                    'bg-primary/5 text-primary lg:bg-transparent lg:text-muted-foreground',
+                )}
+                key={day}
+              >
+                <span className="inline-block w-8 text-center">
+                  {dateLabel(date, { weekday: 'short' })}
+                </span>
+              </div>
+            )
+          })}
           <div className="type-caption hidden border-l px-3 py-3 font-semibold text-muted-foreground lg:block">
             {t('triathlon.calendar.weekSummary')}
           </div>
         </div>
-        )}
         {weekStarts.map((weekStart) => {
           const days = Array.from({ length: 7 }, (_, day) =>
             addDaysToLocalDate(weekStart, day),
@@ -397,7 +403,7 @@ export function PlanCalendar({
               className={cn(
                 'border-b border-border/50 last:border-b-0 lg:grid lg:grid-cols-[repeat(7,minmax(0,1fr))_9rem]',
                 view === 'month' && !days.includes(activeLocalDate) && 'hidden',
-                view === 'week' && 'md:grid md:grid-cols-7 lg:grid-cols-7',
+                view === 'week' && 'flex flex-col md:grid md:grid-cols-7',
               )}
             >
               {days.map((date) => {
@@ -411,7 +417,8 @@ export function PlanCalendar({
                       'min-w-0 border-b border-border/50 px-3 py-3 last:border-b-0 lg:block lg:min-h-40 lg:border-b-0 lg:border-r',
                       view === 'month' && date !== activeLocalDate && 'hidden',
                       view === 'week' &&
-                        'md:min-h-56 md:border-b-0 md:border-r lg:min-h-64',
+                        'md:min-h-48 md:border-b-0 md:border-r md:last-of-type:border-r-0 md:max-lg:px-1.5 lg:min-h-48 lg:last-of-type:border-r',
+                      view === 'week' && 'last-of-type:border-b-0',
                       date.slice(0, 7) !== activeLocalDate.slice(0, 7) &&
                         view === 'month' &&
                         'bg-muted/40',
@@ -456,12 +463,7 @@ export function PlanCalendar({
                           isToday ? 'text-primary' : 'text-foreground',
                         )}
                       >
-                        <span
-                          className={cn(
-                            'lg:hidden',
-                            view === 'week' && 'md:hidden',
-                          )}
-                        >
+                        <span className={view === 'week' ? 'md:hidden' : 'lg:hidden'}>
                           {dateLabel(date, {
                             weekday: 'short',
                             day: 'numeric',
@@ -470,8 +472,8 @@ export function PlanCalendar({
                         </span>
                         <span
                           className={cn(
-                            'hidden size-8 items-center justify-center rounded-[10px] text-base tabular-nums lg:flex',
-                            view === 'week' && 'lg:hidden',
+                            'hidden size-8 items-center justify-center rounded-[10px] text-base tabular-nums',
+                            view === 'week' ? 'md:flex' : 'lg:flex',
                             isToday &&
                               'bg-primary/10 text-primary ring-1 ring-inset ring-primary/40',
                           )}
@@ -543,13 +545,13 @@ export function PlanCalendar({
                           >
                             <button
                               type="button"
-                              className="flex w-full items-start gap-2 p-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-current"
+                              className="flex w-full items-start gap-2 p-2.5 text-left outline-none @max-[8rem]:gap-0 @max-[8rem]:p-2 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-current"
                               onClick={() => onEdit(training)}
                               aria-label={`${training.label ? `${label} · ${t(trainingLabelKey(training))}` : label}${done ? ` · ${t('triathlon.plan.done')}` : ''} · ${t('common.edit')}`}
                             >
                               <Icon
                                 aria-hidden="true"
-                                className="mt-0.5 size-3.5 shrink-0 opacity-90"
+                                className="mt-0.5 size-3.5 shrink-0 opacity-90 @max-[8rem]:hidden"
                               />
                               <span className="grid min-w-0 flex-1 gap-0.5 @3xs:pr-16">
                                 <span className="type-ui font-semibold leading-snug hyphens-auto [overflow-wrap:anywhere]">
@@ -620,19 +622,6 @@ export function PlanCalendar({
                           </article>
                         )
                       })}
-                      {trainings.length === 0 && (
-                        <button
-                          type="button"
-                          onClick={() => onAdd(date)}
-                          className="type-caption hidden min-h-16 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-ring lg:flex"
-                          aria-label={t('triathlon.calendar.addOnDate', {
-                            date: dateLabel(date, { dateStyle: 'full' }),
-                          })}
-                        >
-                          <Plus aria-hidden="true" className="mr-1 size-3" />
-                          {t('triathlon.calendar.plan')}
-                        </button>
-                      )}
                     </div>
                   </div>
                 )
@@ -641,7 +630,9 @@ export function PlanCalendar({
                 className={cn(
                   'bg-muted/40 p-3',
                   view === 'week' &&
-                    'flex flex-wrap items-center justify-between gap-3 md:col-span-7 md:border-t lg:col-span-7 lg:border-t',
+                    'flex flex-wrap items-center gap-x-4 gap-y-1.5 md:col-span-7 md:justify-between md:border-t lg:col-span-1 lg:block lg:border-t-0',
+                  view === 'week' &&
+                    'max-md:order-first max-md:border-b max-md:border-border/50',
                 )}
                 aria-label={`${t('triathlon.calendar.weekSummary')} ${weekStart}`}
               >
@@ -649,7 +640,7 @@ export function PlanCalendar({
                   <p
                     className={cn(
                       'type-caption w-full font-semibold text-muted-foreground',
-                      view === 'week' && 'md:hidden',
+                      view === 'week' && 'max-lg:hidden',
                     )}
                   >
                     {t('triathlon.calendar.weekNumber', {
@@ -671,7 +662,7 @@ export function PlanCalendar({
                 <div
                   className={cn(
                     'mt-3 flex flex-wrap gap-3 lg:grid lg:gap-2',
-                    view === 'week' && 'mt-0 items-center lg:flex lg:gap-4',
+                    view === 'week' && 'mt-0 items-center gap-x-3 gap-y-1 lg:mt-3',
                   )}
                 >
                   {[...disciplines, 'strength' as const].map((discipline) => {
@@ -718,15 +709,6 @@ export function PlanCalendar({
                       </Tooltip>
                     )
                   })}
-                  {view === 'week' && (
-                    <div className="w-36">
-                      <CalendarDateJump
-                        compact
-                        value={activeLocalDate}
-                        onValueChange={onDateChange}
-                      />
-                    </div>
-                  )}
                 </div>
               </aside>
             </div>

@@ -1,10 +1,10 @@
-import { lazy, memo, Suspense, useMemo, useState } from 'react'
+import { lazy, memo, Suspense, useMemo, useState, type ReactNode } from 'react'
 import {
   addDaysToLocalDate,
   addMonthsToLocalDate,
   getCurrentLocalDate,
 } from './domain/dates'
-import { getBikeEfficiencyTrend } from './domain/efficiency'
+import { bikeFormAt, getBikeFormSamples, predictBikeRaceSeconds } from './domain/bikeForm'
 import { analyzeSwim, getDistanceActivityPerformancePoints } from './domain/performance'
 import {
   analyzeRunForm,
@@ -50,9 +50,14 @@ function shortDate(formatDateTime: I18n['formatDateTime'], localDate: string) {
   return formatDateTime(dateAtNoon(localDate), { day: '2-digit', month: 'short' })
 }
 
-function signedChange(formatNumber: I18n['formatNumber'], change: number, suffix = '') {
+function signedChange(
+  formatNumber: I18n['formatNumber'],
+  change: number,
+  suffix = '',
+  maximumFractionDigits = 1,
+) {
   const sign = change > 0 ? '+' : change < 0 ? '−' : '±'
-  return `${sign}${formatNumber(Math.abs(change), { maximumFractionDigits: 1 })}${suffix}`
+  return `${sign}${formatNumber(Math.abs(change), { maximumFractionDigits })}${suffix}`
 }
 
 function signedPace(change: number, unit: string) {
@@ -69,6 +74,30 @@ function estimatedTime(seconds: number | undefined) {
       <EstimateMark />
     </>
   )
+}
+
+/** One value per day from the first sample (or range start) to today, for day-by-day hovering. */
+function dailyTrend(
+  samples: readonly { localDate: string }[],
+  startLocalDate: string,
+  today: string,
+  valueAt: (localDate: string) => number | null,
+) {
+  const firstSample = samples.reduce<string | null>(
+    (first, sample) => (first === null || sample.localDate < first ? sample.localDate : first),
+    null,
+  )
+  if (firstSample === null) return []
+  const trend: { localDate: string; value: number }[] = []
+  for (
+    let localDate = firstSample > startLocalDate ? firstSample : startLocalDate;
+    localDate <= today;
+    localDate = addDaysToLocalDate(localDate, 1)
+  ) {
+    const value = valueAt(localDate)
+    if (value !== null) trend.push({ localDate, value })
+  }
+  return trend
 }
 
 function useRunPlot(
@@ -104,10 +133,9 @@ function useRunPlot(
     const factor = analysis.status === 'ready' ? analysis.correctionFactor : 1
     const samples = getRunFormSamples(trainings, { asOfLocalDate: today, maxHeartRateBpm })
     const visible = samples.filter((sample) => sample.localDate >= startLocalDate)
-    const trendDates = [...new Set([...visible.map((sample) => sample.localDate), today])]
-    const trend = trendDates.flatMap((localDate) => {
+    const trend = dailyTrend(samples, startLocalDate, today, (localDate) => {
       const shapeAtDate = runFormShape(samples, localDate)
-      return shapeAtDate === null ? [] : [{ localDate, value: shapeAtDate * factor }]
+      return shapeAtDate === null ? null : shapeAtDate * factor
     })
     const trainingsById = new Map(trainings.map((training) => [training.id, training]))
     const sessions = visible.map((sample) => {
@@ -171,64 +199,86 @@ function useBikePlot(
 ): FormPlot {
   const { formatDateTime, formatNumber, t } = useI18n()
   return useMemo(() => {
-    const efficiency = getBikeEfficiencyTrend(trainings, {
-      context: 'indoor',
-      fromLocalDate: startLocalDate,
-      asOfLocalDate: today,
-      restingHeartRateBpm: settings.restingHeartRateBpm ?? null,
-      weightKg: settings.weightKg,
-    })
-    const points = efficiency?.points ?? []
-    const first = points.at(0)
-    const latest = points.at(-1)
-    const kmh = (metersPerSecond: number) => metersPerSecond * 3.6
-    return {
-      id: 'bike',
+    const weightKg = settings.weightKg ?? null
+    const base = {
+      id: 'bike' as const,
       title: t('triathlon.discipline.bike'),
-      heading: t('triathlon.charts.efficiency'),
-      unitLabel: `km/h · ${t('triathlon.context.indoor')}`,
-      valueKind: 'speed',
-      headline: latest
-        ? formatNumber(kmh(latest.trendSpeedMetersPerSecond), { maximumFractionDigits: 1 })
-        : null,
+      heading: t('triathlon.formCard.bike'),
+      unitLabel: `W · ${t('triathlon.formCard.bikeUnit')} · ${t('triathlon.context.indoor')}`,
+      valueKind: 'watts' as const,
+      sessionLabel: t('triathlon.formCard.runSession'),
+      intervalLabel: t('triathlon.charts.efficiencyIntervals'),
+      trendLabel: t('triathlon.formCard.runTrend'),
+    }
+    const samples = getBikeFormSamples(trainings, {
+      context: 'indoor',
+      asOfLocalDate: today,
+      maxHeartRateBpm: settings.maxHeartRateBpm,
+      restingHeartRateBpm: settings.restingHeartRateBpm,
+      weightKg,
+    })
+    if (!weightKg || samples.length === 0) {
+      return {
+        ...base,
+        headline: null,
+        headlineCaption:
+          settings.maxHeartRateBpm && settings.restingHeartRateBpm && weightKg
+            ? null
+            : t('triathlon.formCard.needsBikeSettings'),
+        facts: [],
+        sessions: [],
+        trend: [],
+      }
+    }
+    const trend = dailyTrend(samples, startLocalDate, today, (localDate) =>
+      bikeFormAt(samples, localDate),
+    )
+    const current = bikeFormAt(samples, today)
+    const first = trend.at(0)
+    const watts = (value: number) => `${formatNumber(value, { maximumFractionDigits: 0 })} W`
+    const estimate = (distance: number) =>
+      current === null
+        ? undefined
+        : (predictBikeRaceSeconds(current, distance, weightKg) ?? undefined)
+    return {
+      ...base,
+      headline: current === null ? null : formatNumber(current, { maximumFractionDigits: 0 }),
       headlineCaption:
-        efficiency && latest ? (
+        current !== null && first && trend.length > 1 ? (
           <>
-            {t('triathlon.charts.efficiencyAt', { bpm: efficiency.referenceHeartRateBpm })}
-            {first && points.length > 1 && (
-              <>
-                {' · '}
-                <span className="font-semibold text-foreground">
-                  {signedChange(
-                    formatNumber,
-                    kmh(latest.trendSpeedMetersPerSecond - first.trendSpeedMetersPerSecond),
-                    ' km/h',
-                  )}
-                </span>{' '}
-                {t('triathlon.charts.since', { date: shortDate(formatDateTime, first.localDate) })}
-              </>
-            )}
+            <span className="font-semibold text-foreground">
+              {signedChange(formatNumber, current - first.value, ' W', 0)}
+            </span>{' '}
+            {t('triathlon.charts.since', { date: shortDate(formatDateTime, first.localDate) })}
           </>
         ) : null,
-      facts: [],
-      sessionLabel: t('triathlon.charts.efficiencySession'),
-      intervalLabel: t('triathlon.charts.efficiencyIntervals'),
-      trendLabel: t('triathlon.charts.efficiencyTrend'),
-      sessions: points.map((point) => ({
-        activityId: point.activityId,
-        localDate: point.localDate,
-        value: kmh(point.normalizedSpeedMetersPerSecond),
-        hollow: point.source === 'intervals',
-        detail: `${formatNumber(kmh(point.speedMetersPerSecond), { maximumFractionDigits: 1 })} km/h · ${point.averageHeartRateBpm} bpm`,
-      })),
-      trend: points.map((point) => ({
-        localDate: point.localDate,
-        value: kmh(point.trendSpeedMetersPerSecond),
-      })),
+      facts:
+        current === null
+          ? []
+          : [
+              {
+                label: 'W/kg',
+                value: formatNumber(current / weightKg, { maximumFractionDigits: 1 }),
+              },
+              { label: '40 km', value: estimatedTime(estimate(40_000)) },
+              { label: '90 km', value: estimatedTime(estimate(90_000)) },
+              { label: '180 km', value: estimatedTime(estimate(180_000)) },
+            ],
+      sessions: samples
+        .filter((sample) => sample.localDate >= startLocalDate)
+        .map((sample) => ({
+          activityId: sample.activityId,
+          localDate: sample.localDate,
+          value: sample.ftpWatts,
+          hollow: sample.source === 'intervals',
+          detail: `${formatNumber(sample.speedMetersPerSecond * 3.6, { maximumFractionDigits: 1 })} km/h · ${sample.averageHeartRateBpm} bpm · ${watts(sample.ftpWatts)}`,
+        })),
+      trend,
     }
   }, [
     formatDateTime,
     formatNumber,
+    settings.maxHeartRateBpm,
     settings.restingHeartRateBpm,
     settings.weightKg,
     startLocalDate,
@@ -309,7 +359,7 @@ function TrainingStatistics({
   actualTrainings: ActualTraining[]
   settings: TrackerSettings
 }) {
-  const { formatDateTime, t } = useI18n()
+  const { formatDateTime, formatNumber, t } = useI18n()
   const today = getCurrentLocalDate()
   const [chartRange, setChartRange] = useState<ChartRange>('all')
   const byDiscipline = useMemo(
@@ -391,18 +441,29 @@ function TrainingStatistics({
 
   const rangeSummary = (
     <StatBand className="grid-cols-3">
-      {[
+      {([
         [
           t('triathlon.charts.totalTime'),
-          formatTrainingDuration(totalDuration),
+          <>
+            <span className="sm:hidden">
+              {formatNumber(totalDuration / 3600, { maximumFractionDigits: 1 })} h
+            </span>
+            <span className="max-sm:hidden">
+              {formatTrainingDuration(Math.round(totalDuration / 60) * 60)}
+            </span>
+          </>,
         ],
         [t('triathlon.charts.sessions'), visibleTrainings.length],
         [
           t('triathlon.charts.activeWeeks'),
           weeklyStats.filter((week) => week.totalTrainingCount > 0).length,
         ],
-      ].map(([label, value]) => (
-        <StatBandItem key={label} label={label}>
+      ] satisfies [string, ReactNode][]).map(([label, value]) => (
+        <StatBandItem
+          key={label}
+          label={label}
+          className="flex flex-col justify-between px-3 sm:px-4"
+        >
           {value}
         </StatBandItem>
       ))}

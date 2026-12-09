@@ -140,7 +140,8 @@ function daysBetween(fromLocalDate: string, toLocalDate: string) {
   )
 }
 
-function availableFrom(training: ActualTraining) {
+/** Last of the training date and its analytics availability dates. */
+export function availableFrom(training: ActualTraining) {
   const base = training.analyticsAvailableFromLocalDate ?? training.localDate
   return [training.localDate, base, training.distanceAnalyticsAvailableFromLocalDate ?? base].reduce(
     (latest, date) => (date > latest ? date : latest),

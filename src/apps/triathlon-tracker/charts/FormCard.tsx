@@ -2,6 +2,7 @@ import {
   CartesianGrid,
   ComposedChart,
   Line,
+  ReferenceDot,
   ReferenceLine,
   ResponsiveContainer,
   Scatter,
@@ -27,6 +28,7 @@ import {
 import type { FormPlot, FormValueKind, SelectedPoint } from './chartTypes'
 import {
   activityOpacity,
+  canHover,
   dimmedOpacity,
   endLabel,
   formatClock,
@@ -41,9 +43,11 @@ function useFormFormatters(kind: FormValueKind) {
   const { formatNumber } = useI18n()
   const isPace = kind === 'pace-km' || kind === 'pace-100m'
   const unit =
-    kind === 'pace-km' ? '/km' : kind === 'pace-100m' ? '/100 m' : kind === 'speed' ? 'km/h' : ''
+    kind === 'pace-km' ? '/km' : kind === 'pace-100m' ? '/100 m' : kind === 'watts' ? 'W' : ''
   const axis = (value: number) =>
-    isPace ? formatClock(value) : formatNumber(value, { maximumFractionDigits: 1 })
+    isPace
+      ? formatClock(value)
+      : formatNumber(value, { maximumFractionDigits: kind === 'watts' ? 0 : 1 })
   const withUnit = (value: number) =>
     isPace ? `${axis(value)} ${unit}` : unit ? `${axis(value)} ${unit}` : axis(value)
   const difference = (value: number, reference: number) => {
@@ -57,6 +61,7 @@ function useFormFormatters(kind: FormValueKind) {
 export function FormCard({ plots }: { plots: FormPlot[] }) {
   const { formatDateTime, t } = useI18n()
   const [selectedId, setSelectedId] = useState<Discipline>(plots[0]?.id ?? 'run')
+  const [hoveredDate, setHoveredDate] = useState<string | null>(null)
   const plot = plots.find((candidate) => candidate.id === selectedId) ?? plots[0]
   const sessions = useMemo(
     () => plot.sessions.map((point) => ({ ...point, timestamp: toTimestamp(point.localDate) })),
@@ -90,6 +95,29 @@ export function FormCard({ plots }: { plots: FormPlot[] }) {
     formatDateTime(new Date(timestamp), { day: '2-digit', month: 'short' })
   const shown = hovered ?? pinned
   const shownSession = shown ? sessions.find((point) => point.activityId === shown.key) : undefined
+  const shownDay = shown ? undefined : trend.find((point) => point.localDate === hoveredDate)
+  const shownDaySessions = shownDay
+    ? sessions.filter((point) => point.localDate === shownDay.localDate)
+    : []
+  // Recharts' tooltip index follows the session scatter's own data, not the
+  // daily trend, so the day comes from the pointer over the grid's plot area.
+  const dayAt = (clientX: number) => {
+    const plotArea = canvasRef.current
+      ?.querySelector('.recharts-cartesian-grid')
+      ?.getBoundingClientRect()
+    if (!plotArea || plotArea.width <= 0 || clientX < plotArea.left || clientX > plotArea.right) {
+      return null
+    }
+    const timestamp =
+      domain[0] + ((clientX - plotArea.left) / plotArea.width) * (domain[1] - domain[0])
+    let nearest: (typeof trend)[number] | undefined
+    for (const point of trend) {
+      if (!nearest || Math.abs(point.timestamp - timestamp) < Math.abs(nearest.timestamp - timestamp)) {
+        nearest = point
+      }
+    }
+    return nearest?.localDate ?? null
+  }
 
   const renderSession = (props: unknown) => {
     const { cx, cy, payload } = props as {
@@ -136,6 +164,7 @@ export function FormCard({ plots }: { plots: FormPlot[] }) {
           setSelectedId(value as Discipline)
           setPinned(null)
           setHovered(null)
+          setHoveredDate(null)
         }}
         options={plots.map((candidate) => ({ value: candidate.id, label: candidate.title }))}
       />
@@ -190,7 +219,19 @@ export function FormCard({ plots }: { plots: FormPlot[] }) {
             </span>
           </div>
         </div>
-        <div className="tri-plot-canvas h-56 min-w-0 sm:h-64" ref={canvasRef}>
+        <div
+          className="tri-plot-canvas h-56 min-w-0 sm:h-64"
+          ref={canvasRef}
+          onPointerMove={(event) => {
+            if (event.pointerType === 'mouse' && canHover()) setHoveredDate(dayAt(event.clientX))
+          }}
+          onPointerLeave={() => setHoveredDate(null)}
+          onClick={(event) => {
+            if (canHover()) return
+            const localDate = dayAt(event.clientX)
+            setHoveredDate((current) => (current === localDate ? null : localDate))
+          }}
+        >
           <ResponsiveContainer height="100%" width="100%">
             <ComposedChart
               data={trend}
@@ -222,6 +263,13 @@ export function FormCard({ plots }: { plots: FormPlot[] }) {
                 width={46}
                 tickCount={4}
               />
+              {shownDay && (
+                <ReferenceLine
+                  x={shownDay.timestamp}
+                  stroke="var(--muted-foreground)"
+                  strokeDasharray="2 4"
+                />
+              )}
               {pinned && (
                 <ReferenceLine
                   x={pinned.timestamp}
@@ -252,6 +300,16 @@ export function FormCard({ plots }: { plots: FormPlot[] }) {
                 type="monotone"
                 label={endLabel(trend.length - 1, t('triathlon.charts.trend'), color, pinned ? 0.4 : 1)}
               />
+              {shownDay && (
+                <ReferenceDot
+                  x={shownDay.timestamp}
+                  y={shownDay.value}
+                  r={4}
+                  fill={color}
+                  stroke="var(--card)"
+                  strokeWidth={2}
+                />
+              )}
               <Scatter
                 data={sessions}
                 dataKey="value"
@@ -279,6 +337,23 @@ export function FormCard({ plots }: { plots: FormPlot[] }) {
                 {formatters.difference(shown.value, pinned.value)}
               </DetailItem>
             )}
+          </PointDetail>
+        ) : shownDay ? (
+          <PointDetail color={color}>
+            <DetailItem>
+              {formatDateTime(new Date(shownDay.timestamp), {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+              })}
+            </DetailItem>
+            <DetailItem label={plot.trendLabel}>{formatters.withUnit(shownDay.value)}</DetailItem>
+            {shownDaySessions.map((point) => (
+              <DetailItem key={point.activityId} label={plot.sessionLabel}>
+                {formatters.withUnit(point.value)}
+                {point.detail && ` · ${point.detail}`}
+              </DetailItem>
+            ))}
           </PointDetail>
         ) : (
           <PointDetailSlot />

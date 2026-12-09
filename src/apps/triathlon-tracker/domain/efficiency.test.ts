@@ -29,14 +29,13 @@ function ride(
 
 const options = {
   context: 'indoor' as const,
-  fromLocalDate: '2026-09-01',
   asOfLocalDate: '2026-10-10',
   weightKg: 85,
 }
 const kmh = (metersPerSecond: number) => metersPerSecond * 3.6
 
-describe('Radtempo bei gleichem Puls', () => {
-  it('rechnet über geschätzte Leistung auf den Referenzpuls um und mittelt 28 Tage', () => {
+describe('Radtempo am Referenzpuls', () => {
+  it('rechnet über geschätzte Leistung auf den Referenzpuls um', () => {
     const trend = getBikeEfficiencyTrend(
       [
         ride('a', '2026-09-01', 3_600, 28, 140),
@@ -49,7 +48,6 @@ describe('Radtempo bei gleichem Puls', () => {
     expect(trend?.referenceHeartRateBpm).toBe(140)
     expect(trend?.points.map((point) => point.activityId)).toEqual(['a', 'b', 'c'])
     expect(kmh(trend!.points[0].normalizedSpeedMetersPerSecond)).toBeCloseTo(28)
-    expect(kmh(trend!.points[1].trendSpeedMetersPerSecond)).toBeCloseTo(29)
     const expected = cyclingSpeedAtPower(
       (cyclingPowerAtSpeed(30 / 3.6, 85) * 140) / 150,
       85,
@@ -70,18 +68,6 @@ describe('Radtempo bei gleichem Puls', () => {
     )
 
     expect(trend).toBeNull()
-  })
-
-  it('hält den Referenzpuls stabil, wenn der Zeitraum schrumpft', () => {
-    const trainings = [
-      ride('early', '2026-06-01', 3_600, 26, 120),
-      ride('late', '2026-10-01', 3_600, 30, 160),
-    ]
-    const full = getBikeEfficiencyTrend(trainings, { ...options, fromLocalDate: '2026-01-01' })
-    const recent = getBikeEfficiencyTrend(trainings, options)
-
-    expect(recent?.referenceHeartRateBpm).toBe(full?.referenceHeartRateBpm)
-    expect(recent?.points.map((point) => point.activityId)).toEqual(['late'])
   })
 
   it('liest Intervallfahrten an ihrer Leistungs-Puls-Geraden ab', () => {
@@ -111,22 +97,6 @@ describe('Radtempo bei gleichem Puls', () => {
     expect(kmh(blocks.speedMetersPerSecond)).toBeCloseTo(33)
     expect(kmh(blocks.normalizedSpeedMetersPerSecond)).toBeGreaterThan(25)
     expect(kmh(blocks.normalizedSpeedMetersPerSecond)).toBeLessThan(33)
-  })
-
-  it('gewichtet den Trend nach Dauer und dämpft Ausreißer', () => {
-    const trend = getBikeEfficiencyTrend(
-      [
-        ride('long-1', '2026-09-20', 3_600, 30, 140),
-        ride('long-2', '2026-09-21', 3_600, 30, 140),
-        ride('outlier', '2026-09-22', 600, 40, 140),
-      ],
-      options,
-    )
-    const latest = trend!.points.at(-1)!
-
-    expect(kmh(latest.normalizedSpeedMetersPerSecond)).toBeCloseTo(40)
-    expect(kmh(latest.trendSpeedMetersPerSecond)).toBeGreaterThan(30)
-    expect(kmh(latest.trendSpeedMetersPerSecond)).toBeLessThan(30.6)
   })
 
   it('zählt mit Ruhepuls nur die Pulsreserve', () => {
